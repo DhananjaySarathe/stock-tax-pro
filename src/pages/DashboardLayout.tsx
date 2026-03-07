@@ -1,0 +1,105 @@
+import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
+import { useStore } from '@/store/useStore';
+import { useEffect } from 'react';
+import {
+  LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
+  Sliders, FileText, BarChart2
+} from 'lucide-react';
+
+const navItems = [
+  { to: '/dashboard/overview', icon: LayoutDashboard, label: 'Overview' },
+  { to: '/dashboard/stcg-ltcg', icon: TrendingUp, label: 'STCG / LTCG' },
+  { to: '/dashboard/categories', icon: Shuffle, label: 'Trade Categories' },
+  { to: '/dashboard/harvesting', icon: Scissors, label: 'Tax Harvesting', badge: 'USP', special: true },
+  { to: '/dashboard/carry-forward', icon: RotateCcw, label: 'Carry Forward' },
+  { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation' },
+  { to: '/dashboard/itr-summary', icon: FileText, label: 'ITR Summary' },
+  { to: '/dashboard/year-comparison', icon: BarChart2, label: 'Year Comparison' },
+];
+
+const sectionTitles: Record<string, string> = {
+  '/dashboard/overview': 'Overview',
+  '/dashboard/stcg-ltcg': 'STCG / LTCG Breakdown',
+  '/dashboard/categories': 'Trade Categories',
+  '/dashboard/harvesting': 'Tax Loss Harvesting',
+  '/dashboard/carry-forward': 'Carry Forward Losses',
+  '/dashboard/simulation': 'Tax Simulation',
+  '/dashboard/itr-summary': 'ITR Summary',
+  '/dashboard/year-comparison': 'Year Comparison',
+};
+
+export default function DashboardLayout() {
+  const trades = useStore(s => s.trades);
+  const selectedFY = useStore(s => s.selectedFY);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (trades.length === 0) navigate('/landing');
+  }, [trades, navigate]);
+
+  if (trades.length === 0) return null;
+
+  return (
+    <div className="min-h-screen bg-background grid-bg flex">
+      {/* Sidebar */}
+      <aside className="w-56 bg-[hsl(222,50%,8%)] border-r border-border flex flex-col fixed h-screen">
+        <div className="flex items-center gap-2 px-5 py-5">
+          <TrendingUp className="w-5 h-5 text-primary" />
+          <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+        </div>
+
+        <nav className="flex-1 px-2 space-y-0.5">
+          {navItems.map(item => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              className={({ isActive }) =>
+                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all group relative ${
+                  isActive
+                    ? 'text-primary bg-primary/[0.08]'
+                    : 'text-muted-foreground hover:bg-muted/30'
+                }`
+              }
+            >
+              {({ isActive }) => (
+                <>
+                  {isActive && (
+                    <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
+                  )}
+                  <item.icon className="w-4 h-4" />
+                  <span className="flex-1">{item.label}</span>
+                  {item.badge && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
+                  )}
+                </>
+              )}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="p-4">
+          <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
+        </div>
+      </aside>
+
+      {/* Main content */}
+      <div className="ml-56 flex-1 flex flex-col">
+        {/* Top Bar */}
+        <header className="h-14 bg-[hsl(222,50%,8%)] border-b border-border flex items-center justify-between px-6 sticky top-0 z-10">
+          <h1 className="font-semibold text-foreground">{sectionTitles[location.pathname] || 'Dashboard'}</h1>
+          <div className="flex items-center gap-4">
+            <span className="text-xs px-3 py-1.5 rounded-full bg-muted text-muted-foreground font-mono">{selectedFY}</span>
+            <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary">{trades.length} trades loaded ✓</span>
+            <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">U</div>
+          </div>
+        </header>
+
+        {/* Page content */}
+        <main className="flex-1 p-6">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}
