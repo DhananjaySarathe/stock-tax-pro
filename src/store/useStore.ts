@@ -9,8 +9,41 @@ const emptyTax: TaxSummary = {
   totalTaxLiability: 0, effectiveTaxRate: 0,
 };
 
+/**
+ * Get the start and end dates for a given FY string like "2024-25"
+ */
+export function getFYDateRange(fy: string): { start: Date; end: Date } {
+  const parts = fy.split('-');
+  const startYear = parseInt(parts[0].length === 2 ? '20' + parts[0] : parts[0]);
+  const endYear = startYear + 1;
+  return {
+    start: new Date(startYear, 3, 1),  // April 1
+    end: new Date(endYear, 2, 31, 23, 59, 59, 999),  // March 31
+  };
+}
+
+/**
+ * Filter trades to only those whose sell date falls within the given FY.
+ * Unsold trades (sellDate === null) are excluded from realized calculations.
+ */
+function filterTradesByFY(trades: Trade[], fy: string): Trade[] {
+  const { start, end } = getFYDateRange(fy);
+  return trades.filter(t => {
+    if (!t.sellDate) return false;
+    return t.sellDate >= start && t.sellDate <= end;
+  });
+}
+
+function recomputeTax(allTrades: Trade[], fy: string, losses: CarryForwardLoss[]): { filteredTrades: Trade[]; computedTax: TaxSummary } {
+  const filteredTrades = filterTradesByFY(allTrades, fy);
+  const tax = computeFullTax(filteredTrades);
+  const taxWithCF = losses.length > 0 ? applyCarryForwardLosses(tax, losses) : tax;
+  return { filteredTrades, computedTax: taxWithCF };
+}
+
 interface StoreState {
-  trades: Trade[];
+  allTrades: Trade[]; // unfiltered, all FYs
+  trades: Trade[]; // filtered by selectedFY (use this in UI)
   holdings: Holding[];
   carryForwardLosses: CarryForwardLoss[];
   selectedFY: string;
@@ -31,6 +64,7 @@ interface StoreState {
 }
 
 export const useStore = create<StoreState>((set, get) => ({
+  allTrades: [],
   trades: [],
   holdings: [],
   carryForwardLosses: [],
@@ -42,16 +76,21 @@ export const useStore = create<StoreState>((set, get) => ({
   pnlSummary: null,
 
   setTrades: (trades) => {
-    const tax = computeFullTax(trades);
-    set({ trades, computedTax: tax, simulatedTax: tax });
+    const state = get();
+    const { filteredTrades, computedTax } = recomputeTax(trades, state.selectedFY, state.carryForwardLosses);
+    set({ allTrades: trades, trades: filteredTrades, computedTax, simulatedTax: computedTax });
   },
   setHoldings: (holdings) => set({ holdings }),
   setCarryForwardLosses: (losses) => {
     const state = get();
-    const taxWithCF = applyCarryForwardLosses(state.computedTax, losses);
-    set({ carryForwardLosses: losses, computedTax: taxWithCF, simulatedTax: taxWithCF });
+    const { computedTax } = recomputeTax(state.allTrades, state.selectedFY, losses);
+    set({ carryForwardLosses: losses, computedTax, simulatedTax: computedTax });
   },
-  setSelectedFY: (fy) => set({ selectedFY: fy }),
+  setSelectedFY: (fy) => {
+    const state = get();
+    const { filteredTrades, computedTax } = recomputeTax(state.allTrades, fy, state.carryForwardLosses);
+    set({ selectedFY: fy, trades: filteredTrades, computedTax, simulatedTax: computedTax, simulationState: {} });
+  },
   setSalaryIncome: (income) => set({ salaryIncome: income }),
   setSimulationQty: (symbol, qty) => {
     const state = get();
@@ -64,11 +103,12 @@ export const useStore = create<StoreState>((set, get) => ({
     set({ simulationState: {}, simulatedTax: state.computedTax });
   },
   loadData: (trades, holdings, losses) => {
-    const tax = computeFullTax(trades);
-    const taxWithCF = losses.length > 0 ? applyCarryForwardLosses(tax, losses) : tax;
+    const state = get();
+    const { filteredTrades, computedTax } = recomputeTax(trades, state.selectedFY, losses);
     set({
-      trades, holdings, carryForwardLosses: losses,
-      computedTax: taxWithCF, simulatedTax: taxWithCF,
+      allTrades: trades, trades: filteredTrades, holdings,
+      carryForwardLosses: losses,
+      computedTax, simulatedTax: computedTax,
       simulationState: {},
     });
   },
