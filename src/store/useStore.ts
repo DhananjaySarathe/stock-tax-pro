@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import { Trade, Holding, CarryForwardLoss, TaxSummary, SimulationState } from '@/lib/types';
+import { Trade, Holding, CarryForwardLoss, TaxSummary, SimulationState, PnLSummary } from '@/lib/types';
 import { computeFullTax, simulateSale, applyCarryForwardLosses } from '@/lib/taxEngine';
 
 const emptyTax: TaxSummary = {
@@ -18,6 +18,7 @@ interface StoreState {
   simulationState: SimulationState;
   computedTax: TaxSummary;
   simulatedTax: TaxSummary;
+  pnlSummary: PnLSummary | null;
   setTrades: (trades: Trade[]) => void;
   setHoldings: (holdings: Holding[]) => void;
   setCarryForwardLosses: (losses: CarryForwardLoss[]) => void;
@@ -26,6 +27,7 @@ interface StoreState {
   setSimulationQty: (symbol: string, qty: number) => void;
   resetSimulation: () => void;
   loadData: (trades: Trade[], holdings: Holding[], losses: CarryForwardLoss[]) => void;
+  setPnlSummary: (pnl: PnLSummary) => void;
 }
 
 export const useStore = create<StoreState>((set, get) => ({
@@ -37,6 +39,7 @@ export const useStore = create<StoreState>((set, get) => ({
   simulationState: {},
   computedTax: emptyTax,
   simulatedTax: emptyTax,
+  pnlSummary: null,
 
   setTrades: (trades) => {
     const tax = computeFullTax(trades);
@@ -69,4 +72,5 @@ export const useStore = create<StoreState>((set, get) => ({
       simulationState: {},
     });
   },
+  setPnlSummary: (pnl) => set({ pnlSummary: pnl }),
 }));
