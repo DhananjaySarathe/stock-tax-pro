@@ -30,15 +30,17 @@ const sectionTitles: Record<string, string> = {
 
 export default function DashboardLayout() {
   const trades = useStore(s => s.trades);
+  const allTrades = useStore(s => s.allTrades);
   const selectedFY = useStore(s => s.selectedFY);
+  const setSelectedFY = useStore(s => s.setSelectedFY);
   const navigate = useNavigate();
   const location = useLocation();
 
   useEffect(() => {
-    if (trades.length === 0) navigate('/landing');
-  }, [trades, navigate]);
+    if (allTrades.length === 0) navigate('/landing');
+  }, [allTrades, navigate]);
 
-  if (trades.length === 0) return null;
+  if (allTrades.length === 0) return null;
 
   return (
     <div className="min-h-screen bg-background grid-bg flex">
