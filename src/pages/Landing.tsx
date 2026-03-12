@@ -30,7 +30,7 @@ export default function Landing() {
             <span className="font-bold text-lg text-foreground">StockTax Pro</span>
           </div>
           <div className="flex items-center gap-3">
-            <button className="text-sm text-muted-foreground hover:text-foreground transition-colors px-4 py-2">Sign In</button>
+            <button onClick={() => navigate('/auth')} className="text-sm text-muted-foreground hover:text-foreground transition-colors px-4 py-2">Sign In</button>
             <button onClick={() => navigate('/upload')} className="text-sm bg-primary text-primary-foreground px-5 py-2 rounded-full font-medium hover:opacity-90 transition-opacity">
               Get Started Free
             </button>
