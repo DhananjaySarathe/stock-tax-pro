@@ -164,7 +164,8 @@ export default function UploadPage() {
       })).filter(l => l.stcl + l.ltcl + l.speculativeLoss + l.nonSpeculativeLoss > 0);
     }
 
-    // Store the PnL summary for direct use
+    // Set the selected FY BEFORE loading data so filtering applies correctly
+    useStore.getState().setSelectedFY(fy);
     useStore.getState().setPnlSummary(pnlData);
     loadData(trades, holdings, cfData);
     if (cfData.length > 0) {
