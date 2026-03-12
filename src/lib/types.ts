@@ -12,6 +12,78 @@ export interface Trade {
   holdingPeriod?: number;
 }
 
+export interface RealizedGain {
+  symbol: string;
+  companyName: string;
+  quantity: number;
+  avgBuyPrice: number;
+  buyValue: number;
+  avgSellPrice: number;
+  sellValue: number;
+  grossPnl: number;
+  netPnl: number;
+  longTermPnl: number;
+  shortTermPnl: number;
+  brokerage: number;
+  stt: number;
+}
+
+export interface DerivativeGain {
+  symbol: string;
+  quantity: number;
+  avgBuyPrice: number;
+  buyValue: number;
+  avgSellPrice: number;
+  sellValue: number;
+  grossPnl: number;
+  netPnl: number;
+  brokerage: number;
+  stt: number;
+}
+
+export interface IntradayGain {
+  symbol: string;
+  companyName: string;
+  quantity: number;
+  avgBuyPrice: number;
+  buyValue: number;
+  avgSellPrice: number;
+  sellValue: number;
+  grossPnl: number;
+  netPnl: number;
+  brokerage: number;
+  stt: number;
+}
+
+export interface PnLSummary {
+  totalGrossPnl: number;
+  totalNetPnl: number;
+  intradayNetPnl: number;
+  shortTermNetPnl: number;
+  longTermNetPnl: number;
+  totalBrokerage: number;
+  totalSTT: number;
+  deliveryTrades: RealizedGain[];
+  intradayTrades: IntradayGain[];
+  derivativeTrades: DerivativeGain[];
+  derivativeNetPnl: number;
+}
+
+export interface HoldingLot {
+  id: string;
+  isin: string;
+  scriptName: string;
+  symbol: string; // cleaned symbol for display
+  quantity: number; // closing balance
+  earliestCreditDate: string | null; // for STCG/LTCG classification
+  creditDates: { date: string; quantity: number }[]; // individual credit entries
+  costPrice: number | null; // null = needs manual input
+  currentMarketPrice: number;
+  requiresManualInput: boolean;
+  holdingPeriodDays: number;
+  category: "STCG" | "LTCG";
+}
+
 export interface Holding {
   symbol: string;
   quantity: number;
@@ -20,6 +92,9 @@ export interface Holding {
   unrealizedPnL: number;
   holdingPeriod: number;
   category: "STCG" | "LTCG";
+  isin?: string;
+  requiresManualInput?: boolean;
+  creditDates?: { date: string; quantity: number }[];
 }
 
 export interface CarryForwardLoss {
