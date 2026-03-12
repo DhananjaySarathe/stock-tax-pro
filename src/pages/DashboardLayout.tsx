@@ -91,7 +91,17 @@ export default function DashboardLayout() {
         <header className="h-14 bg-[hsl(222,50%,8%)] border-b border-border flex items-center justify-between px-6 sticky top-0 z-10">
           <h1 className="font-semibold text-foreground">{sectionTitles[location.pathname] || 'Dashboard'}</h1>
           <div className="flex items-center gap-4">
-            <span className="text-xs px-3 py-1.5 rounded-full bg-muted text-muted-foreground font-mono">{selectedFY}</span>
+            <select
+              value={selectedFY}
+              onChange={(e) => setSelectedFY(e.target.value)}
+              className="text-xs px-3 py-1.5 rounded-full bg-muted text-muted-foreground font-mono border-none cursor-pointer focus:ring-1 focus:ring-primary"
+            >
+              <option value="2022-23">FY 2022-23</option>
+              <option value="2023-24">FY 2023-24</option>
+              <option value="2024-25">FY 2024-25</option>
+              <option value="2025-26">FY 2025-26</option>
+              <option value="2026-27">FY 2026-27</option>
+            </select>
             <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary">{trades.length} trades loaded ✓</span>
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">U</div>
           </div>
