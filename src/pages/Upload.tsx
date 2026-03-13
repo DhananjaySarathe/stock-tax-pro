@@ -179,9 +179,16 @@ export default function UploadPage() {
     if (!pnlData) return;
 
     const trades = pnlToTrades(pnlData);
-    const holdings = dpHoldings.length > 0
-      ? holdingLotsToHoldings(dpHoldings)
-      : generateMockHoldings();
+
+    // Use holdings from: 1) DP upload, 2) Tax PnL open holdings, 3) mock data
+    let holdings;
+    if (dpHoldings.length > 0) {
+      holdings = holdingLotsToHoldings(dpHoldings);
+    } else if (pnlData.openHoldings && pnlData.openHoldings.length > 0) {
+      holdings = pnlData.openHoldings;
+    } else {
+      holdings = generateMockHoldings();
+    }
 
     // Apply carry forward losses
     let cfData: any[] = [];
