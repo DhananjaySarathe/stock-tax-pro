@@ -14,6 +14,7 @@ import CarryForward from "./pages/dashboard/CarryForward";
 import Simulation from "./pages/dashboard/Simulation";
 import ItrSummary from "./pages/dashboard/ItrSummary";
 import YearComparison from "./pages/dashboard/YearComparison";
+import Guide from "./pages/dashboard/Guide";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
