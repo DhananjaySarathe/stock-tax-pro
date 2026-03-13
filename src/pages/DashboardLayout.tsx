@@ -3,7 +3,7 @@ import { useStore } from '@/store/useStore';
 import { useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2
+  Sliders, FileText, BarChart2, BookOpen
 } from 'lucide-react';
 
 const navItems = [
