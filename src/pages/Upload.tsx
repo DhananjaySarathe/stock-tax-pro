@@ -252,7 +252,7 @@ export default function UploadPage() {
                 fileName={pnlFileName}
                 error={error}
                 icon={<FileSpreadsheet className={`w-12 h-12 text-primary transition-transform ${pnlDragOver ? 'scale-110' : ''}`} />}
-                label="Drop your AngelOne P&L Statement (Excel/CSV)"
+                label="Drop your AngelOne Tax P&L Statement (Excel .xlsx)"
                 successLabel={`${totalTradeCount} trades loaded — ₹${pnlData?.totalNetPnl?.toLocaleString('en-IN') ?? 0} net P&L`}
                 onDragOver={() => setPnlDragOver(true)}
                 onDragLeave={() => setPnlDragOver(false)}
