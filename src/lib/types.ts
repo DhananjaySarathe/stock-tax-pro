@@ -71,6 +71,8 @@ export interface PnLSummary {
   intradayTrades: IntradayGain[];
   derivativeTrades: DerivativeGain[];
   derivativeNetPnl: number;
+  openHoldings?: Holding[];
+  financialYear?: string;
 }
 
 export interface HoldingLot {
