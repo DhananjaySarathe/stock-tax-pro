@@ -15,6 +15,7 @@ const navItems = [
   { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation' },
   { to: '/dashboard/itr-summary', icon: FileText, label: 'ITR Summary' },
   { to: '/dashboard/year-comparison', icon: BarChart2, label: 'Year Comparison' },
+  { to: '/dashboard/guide', icon: BookOpen, label: 'Guide' },
 ];
 
 const sectionTitles: Record<string, string> = {
