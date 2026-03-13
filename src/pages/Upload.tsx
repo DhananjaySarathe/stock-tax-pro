@@ -240,8 +240,8 @@ export default function UploadPage() {
           {step === 'pnl' && (
             <>
               <div className="text-center space-y-2">
-                <h1 className="text-3xl font-bold text-foreground">Upload your Profit & Loss Statement</h1>
-                <p className="text-muted-foreground">This gives us your realized gains, losses, and trade history across Delivery, Intraday, and F&O.</p>
+                <h1 className="text-3xl font-bold text-foreground">Upload your Tax P&L Statement</h1>
+                <p className="text-muted-foreground">This gives us your realized gains, losses, open holdings, and trade history across Delivery, Intraday, and F&O.</p>
               </div>
 
               <UploadZone
