@@ -286,8 +286,14 @@ export default function UploadPage() {
           {step === 'dp' && (
             <>
               <div className="text-center space-y-2">
-                <h1 className="text-3xl font-bold text-foreground">Upload your DP Holding Statement</h1>
-                <p className="text-muted-foreground">This tells us your current unrealized positions — essential for the Tax Loss Harvesting simulator.</p>
+                <h1 className="text-3xl font-bold text-foreground">
+                  {dpDone ? 'Holdings Loaded' : 'Upload your DP Holding Statement'}
+                </h1>
+                <p className="text-muted-foreground">
+                  {dpDone && dpFileName === 'Extracted from Tax P&L'
+                    ? `We found ${dpHoldings.length} holdings in your Tax P&L file. You can review them below or upload a DP statement for more detail.`
+                    : 'This tells us your current unrealized positions — essential for the Tax Loss Harvesting simulator.'}
+                </p>
               </div>
 
               <UploadZone
