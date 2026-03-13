@@ -50,18 +50,50 @@ export default function UploadPage() {
     try {
       const pnl = await parsePnLFile(file);
       if (pnl.deliveryTrades.length === 0 && pnl.intradayTrades.length === 0 && pnl.derivativeTrades.length === 0) {
-        setError("We couldn't read this P&L file. Make sure it's an AngelOne Profit & Loss Statement export.");
+        setError("We couldn't read this file. Make sure it's an AngelOne Tax P&L Statement export (.xlsx).");
         setPnlUploading(false);
         return;
       }
       setPnlData(pnl);
+
+      // If the Tax PnL file contains open holdings, auto-populate them
+      if (pnl.openHoldings && pnl.openHoldings.length > 0) {
+        const holdingsFromPnl: HoldingLot[] = pnl.openHoldings.map((h, idx) => ({
+          id: `pnl-holding-${idx}`,
+          isin: h.isin || '',
+          scriptName: h.symbol,
+          symbol: h.symbol,
+          quantity: h.quantity,
+          earliestCreditDate: null,
+          creditDates: [],
+          costPrice: h.avgBuyPrice > 0 ? h.avgBuyPrice : null,
+          currentMarketPrice: h.currentPrice,
+          requiresManualInput: h.avgBuyPrice <= 0,
+          holdingPeriodDays: h.holdingPeriod,
+          category: h.category,
+        }));
+        setDpHoldings(holdingsFromPnl);
+        setDpDone(true);
+        setDpFileName('Extracted from Tax P&L');
+      }
+
+      // Auto-detect FY from the file if available
+      if (pnl.financialYear) {
+        const fyMatch = pnl.financialYear.match(/(\d{4})-(\d{4})/);
+        if (fyMatch) {
+          const startYear = fyMatch[1];
+          const endYear = fyMatch[2].slice(-2);
+          setFy(`${startYear}-${endYear}`);
+        }
+      }
+
       setTimeout(() => {
         setPnlUploading(false);
         setPnlDone(true);
       }, 1000);
     } catch (e) {
       console.error('P&L parse error:', e);
-      setError("We couldn't read this P&L file. Make sure it's an AngelOne Profit & Loss Statement export.");
+      setError("We couldn't read this file. Make sure it's an AngelOne Tax P&L Statement export (.xlsx).");
       setPnlUploading(false);
     }
   }, []);
