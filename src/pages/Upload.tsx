@@ -50,18 +50,50 @@ export default function UploadPage() {
     try {
       const pnl = await parsePnLFile(file);
       if (pnl.deliveryTrades.length === 0 && pnl.intradayTrades.length === 0 && pnl.derivativeTrades.length === 0) {
-        setError("We couldn't read this P&L file. Make sure it's an AngelOne Profit & Loss Statement export.");
+        setError("We couldn't read this file. Make sure it's an AngelOne Tax P&L Statement export (.xlsx).");
         setPnlUploading(false);
         return;
       }
       setPnlData(pnl);
+
+      // If the Tax PnL file contains open holdings, auto-populate them
+      if (pnl.openHoldings && pnl.openHoldings.length > 0) {
+        const holdingsFromPnl: HoldingLot[] = pnl.openHoldings.map((h, idx) => ({
+          id: `pnl-holding-${idx}`,
+          isin: h.isin || '',
+          scriptName: h.symbol,
+          symbol: h.symbol,
+          quantity: h.quantity,
+          earliestCreditDate: null,
+          creditDates: [],
+          costPrice: h.avgBuyPrice > 0 ? h.avgBuyPrice : null,
+          currentMarketPrice: h.currentPrice,
+          requiresManualInput: h.avgBuyPrice <= 0,
+          holdingPeriodDays: h.holdingPeriod,
+          category: h.category,
+        }));
+        setDpHoldings(holdingsFromPnl);
+        setDpDone(true);
+        setDpFileName('Extracted from Tax P&L');
+      }
+
+      // Auto-detect FY from the file if available
+      if (pnl.financialYear) {
+        const fyMatch = pnl.financialYear.match(/(\d{4})-(\d{4})/);
+        if (fyMatch) {
+          const startYear = fyMatch[1];
+          const endYear = fyMatch[2].slice(-2);
+          setFy(`${startYear}-${endYear}`);
+        }
+      }
+
       setTimeout(() => {
         setPnlUploading(false);
         setPnlDone(true);
       }, 1000);
     } catch (e) {
       console.error('P&L parse error:', e);
-      setError("We couldn't read this P&L file. Make sure it's an AngelOne Profit & Loss Statement export.");
+      setError("We couldn't read this file. Make sure it's an AngelOne Tax P&L Statement export (.xlsx).");
       setPnlUploading(false);
     }
   }, []);
@@ -147,9 +179,16 @@ export default function UploadPage() {
     if (!pnlData) return;
 
     const trades = pnlToTrades(pnlData);
-    const holdings = dpHoldings.length > 0
-      ? holdingLotsToHoldings(dpHoldings)
-      : generateMockHoldings();
+
+    // Use holdings from: 1) DP upload, 2) Tax PnL open holdings, 3) mock data
+    let holdings;
+    if (dpHoldings.length > 0) {
+      holdings = holdingLotsToHoldings(dpHoldings);
+    } else if (pnlData.openHoldings && pnlData.openHoldings.length > 0) {
+      holdings = pnlData.openHoldings;
+    } else {
+      holdings = generateMockHoldings();
+    }
 
     // Apply carry forward losses
     let cfData: any[] = [];
@@ -208,8 +247,8 @@ export default function UploadPage() {
           {step === 'pnl' && (
             <>
               <div className="text-center space-y-2">
-                <h1 className="text-3xl font-bold text-foreground">Upload your Profit & Loss Statement</h1>
-                <p className="text-muted-foreground">This gives us your realized gains, losses, and trade history across Delivery, Intraday, and F&O.</p>
+                <h1 className="text-3xl font-bold text-foreground">Upload your Tax P&L Statement</h1>
+                <p className="text-muted-foreground">This gives us your realized gains, losses, open holdings, and trade history across Delivery, Intraday, and F&O.</p>
               </div>
 
               <UploadZone
@@ -220,7 +259,7 @@ export default function UploadPage() {
                 fileName={pnlFileName}
                 error={error}
                 icon={<FileSpreadsheet className={`w-12 h-12 text-primary transition-transform ${pnlDragOver ? 'scale-110' : ''}`} />}
-                label="Drop your AngelOne P&L Statement (Excel/CSV)"
+                label="Drop your AngelOne Tax P&L Statement (Excel .xlsx)"
                 successLabel={`${totalTradeCount} trades loaded — ₹${pnlData?.totalNetPnl?.toLocaleString('en-IN') ?? 0} net P&L`}
                 onDragOver={() => setPnlDragOver(true)}
                 onDragLeave={() => setPnlDragOver(false)}
@@ -254,8 +293,14 @@ export default function UploadPage() {
           {step === 'dp' && (
             <>
               <div className="text-center space-y-2">
-                <h1 className="text-3xl font-bold text-foreground">Upload your DP Holding Statement</h1>
-                <p className="text-muted-foreground">This tells us your current unrealized positions — essential for the Tax Loss Harvesting simulator.</p>
+                <h1 className="text-3xl font-bold text-foreground">
+                  {dpDone ? 'Holdings Loaded' : 'Upload your DP Holding Statement'}
+                </h1>
+                <p className="text-muted-foreground">
+                  {dpDone && dpFileName === 'Extracted from Tax P&L'
+                    ? `We found ${dpHoldings.length} holdings in your Tax P&L file. You can review them below or upload a DP statement for more detail.`
+                    : 'This tells us your current unrealized positions — essential for the Tax Loss Harvesting simulator.'}
+                </p>
               </div>
 
               <UploadZone

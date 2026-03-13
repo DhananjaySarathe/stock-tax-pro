@@ -15,11 +15,15 @@ export interface Trade {
 export interface RealizedGain {
   symbol: string;
   companyName: string;
+  isin?: string;
   quantity: number;
+  buyDate: string | null;
+  sellDate: string | null;
   avgBuyPrice: number;
   buyValue: number;
   avgSellPrice: number;
   sellValue: number;
+  costOfAcquisition?: number;
   grossPnl: number;
   netPnl: number;
   longTermPnl: number;
@@ -67,6 +71,8 @@ export interface PnLSummary {
   intradayTrades: IntradayGain[];
   derivativeTrades: DerivativeGain[];
   derivativeNetPnl: number;
+  openHoldings?: Holding[];
+  financialYear?: string;
 }
 
 export interface HoldingLot {
