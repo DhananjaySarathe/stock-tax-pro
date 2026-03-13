@@ -1,0 +1,226 @@
+import { SectionHeader } from '@/components/SectionHeader';
+import {
+  Accordion, AccordionItem, AccordionTrigger, AccordionContent
+} from '@/components/ui/accordion';
+import {
+  LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
+  Sliders, FileText, BarChart2, Lightbulb, AlertTriangle, CheckCircle2, IndianRupee
+} from 'lucide-react';
+
+const whyCards = [
+  {
+    icon: IndianRupee,
+    title: 'Save Real Money on Taxes',
+    desc: 'Most retail investors overpay taxes simply because they don\'t track STCG vs LTCG properly. This tool does it automatically from your broker statements.',
+  },
+  {
+    icon: AlertTriangle,
+    title: 'Avoid Common Mistakes',
+    desc: 'Harvesting LTCL when your LTCG is below ₹1.25L wastes your losses. Our engine enforces Indian IT Act rules so you never make that mistake.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'FIFO-Compliant & Audit-Ready',
+    desc: 'All calculations follow Section 45(2A) FIFO mandate. The ITR Summary tab gives you export-ready numbers for your CA or tax filing.',
+  },
+];
+
+const tabGuides = [
+  {
+    icon: LayoutDashboard,
+    title: 'Overview',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>Your financial snapshot at a glance. This tab shows:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong className="text-foreground">Total Realized P&L</strong> — Net profit/loss from all trades closed in the selected FY.</li>
+          <li><strong className="text-foreground">STCG & LTCG breakup</strong> — How much of your gains are short-term (taxed at 20%) vs long-term (taxed at 12.5%).</li>
+          <li><strong className="text-foreground">Estimated Tax Liability</strong> — What you currently owe before any harvesting.</li>
+        </ul>
+        <p className="pt-1">💡 <em>Use this as your starting point. If your tax liability is high, head to the Tax Harvesting tab.</em></p>
+      </div>
+    ),
+  },
+  {
+    icon: TrendingUp,
+    title: 'STCG / LTCG Breakdown',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>Detailed split of your capital gains by holding period:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong className="text-foreground">STCG (Short-Term)</strong> — Shares held ≤ 12 months. Taxed at <strong>20%</strong>.</li>
+          <li><strong className="text-foreground">LTCG (Long-Term)</strong> — Shares held &gt; 12 months. Taxed at <strong>12.5%</strong> on gains exceeding ₹1,25,000.</li>
+        </ul>
+        <p className="pt-1">This tab helps you understand which trades are costing you the most in taxes.</p>
+      </div>
+    ),
+  },
+  {
+    icon: Shuffle,
+    title: 'Trade Categories',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>All your trades organized by type:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li><strong className="text-foreground">Delivery</strong> — Buy and sell of stocks (STCG/LTCG applies).</li>
+          <li><strong className="text-foreground">Intraday</strong> — Same-day buy & sell, taxed as speculative business income.</li>
+          <li><strong className="text-foreground">F&O</strong> — Futures & Options, taxed as non-speculative business income.</li>
+        </ul>
+        <p className="pt-1">Each category has different tax treatment. This view ensures nothing is misclassified.</p>
+      </div>
+    ),
+  },
+  {
+    icon: Scissors,
+    title: 'Tax Loss Harvesting ⭐',
+    badge: 'Key Feature',
+    content: (
+      <div className="space-y-3 text-sm text-muted-foreground">
+        <div className="p-3 rounded-lg bg-secondary/10 border border-secondary/20">
+          <p className="font-medium text-secondary mb-1">What is Tax Loss Harvesting?</p>
+          <p>It's the strategy of selling loss-making holdings <em>before March 31</em> to book losses that offset your taxable gains — legally reducing your tax bill.</p>
+        </div>
+
+        <p className="font-medium text-foreground">How to use this tab:</p>
+        <ol className="list-decimal pl-5 space-y-2">
+          <li><strong className="text-foreground">Review your holdings</strong> — Loss positions appear first with red indicators. Gain positions are shown but can't be harvested.</li>
+          <li><strong className="text-foreground">Drag the sliders</strong> — For any loss position, drag the slider to set how many shares you want to sell. The right panel updates in real-time.</li>
+          <li><strong className="text-foreground">Watch the savings</strong> — The "You Save" card shows exactly how much tax you'll save by selling those positions.</li>
+          <li><strong className="text-foreground">Check net savings</strong> — The tool deducts estimated brokerage & STT so you see the <em>real</em> benefit, not just the gross saving.</li>
+        </ol>
+
+        <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 space-y-2">
+          <p className="font-medium text-primary">Offset Rules (Indian IT Act)</p>
+          <ul className="list-disc pl-5 space-y-1">
+            <li><strong className="text-foreground">STCL → STCG first, then LTCG</strong> — Short-term losses offset short-term gains first (saves 20%). Remaining STCL can offset LTCG.</li>
+            <li><strong className="text-foreground">LTCL → LTCG only</strong> — Long-term losses can only offset long-term gains.</li>
+            <li><strong className="text-foreground">₹1.25L exemption guard</strong> — The engine will NOT suggest harvesting LTCL if your LTCG is below the exemption limit.</li>
+          </ul>
+        </div>
+
+        <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
+          <p className="font-medium text-destructive">⚠️ Important</p>
+          <p>You must actually execute the sell orders through your broker before March 31 of the FY. This tool only simulates — it does not place trades.</p>
+        </div>
+      </div>
+    ),
+  },
+  {
+    icon: RotateCcw,
+    title: 'Carry Forward Losses',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>Losses that couldn't be fully offset in the current year can be carried forward for up to <strong className="text-foreground">8 assessment years</strong>.</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>STCL carried forward can offset future STCG or LTCG.</li>
+          <li>LTCL carried forward can only offset future LTCG.</li>
+          <li>You must have filed your ITR on time to claim carry-forward benefits.</li>
+        </ul>
+        <p className="pt-1">💡 <em>If you have prior-year losses, enter them during upload to see their impact on your current liability.</em></p>
+      </div>
+    ),
+  },
+  {
+    icon: Sliders,
+    title: 'Simulation',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>A sandbox to model "what-if" scenarios:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Adjust income slabs to see how your total tax changes.</li>
+          <li>Toggle different harvesting strategies to compare outcomes.</li>
+          <li>Experiment freely — nothing here affects your actual data.</li>
+        </ul>
+      </div>
+    ),
+  },
+  {
+    icon: FileText,
+    title: 'ITR Summary',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>A ready-to-use summary formatted for your Income Tax Return:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Schedule CG (Capital Gains) values pre-filled.</li>
+          <li>Turnover calculations for F&O audit threshold (₹10 Cr).</li>
+          <li>Export or share with your CA for filing.</li>
+        </ul>
+      </div>
+    ),
+  },
+  {
+    icon: BarChart2,
+    title: 'Year Comparison',
+    content: (
+      <div className="space-y-2 text-sm text-muted-foreground">
+        <p>Compare your trading performance and tax liability across financial years. Useful for:</p>
+        <ul className="list-disc pl-5 space-y-1">
+          <li>Spotting trends in your trading behaviour.</li>
+          <li>Tracking if your tax efficiency is improving year over year.</li>
+          <li>Planning future harvesting based on historical patterns.</li>
+        </ul>
+      </div>
+    ),
+  },
+];
+
+export default function Guide() {
+  return (
+    <div className="space-y-8 animate-fade-in max-w-3xl">
+      <SectionHeader
+        title="How to Use StockTax Pro"
+        subtitle="A complete walkthrough of every feature — and why smart tax planning matters."
+      />
+
+      {/* Why section */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
+          <Lightbulb className="w-5 h-5 text-secondary" />
+          Why You Need This
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-3">
+          {whyCards.map(card => (
+            <div key={card.title} className="card-finance p-4 space-y-2">
+              <card.icon className="w-5 h-5 text-primary" />
+              <h3 className="text-sm font-semibold text-foreground">{card.title}</h3>
+              <p className="text-xs text-muted-foreground leading-relaxed">{card.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Tab-by-tab guide */}
+      <div className="space-y-4">
+        <h2 className="text-lg font-semibold text-foreground">Feature Guide</h2>
+        <Accordion type="single" collapsible className="space-y-2">
+          {tabGuides.map((guide, i) => (
+            <AccordionItem key={guide.title} value={`item-${i}`} className="border border-border rounded-lg px-4 overflow-hidden">
+              <AccordionTrigger className="hover:no-underline gap-3">
+                <div className="flex items-center gap-3">
+                  <guide.icon className="w-4 h-4 text-primary shrink-0" />
+                  <span className="text-foreground">{guide.title}</span>
+                  {guide.badge && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{guide.badge}</span>
+                  )}
+                </div>
+              </AccordionTrigger>
+              <AccordionContent>{guide.content}</AccordionContent>
+            </AccordionItem>
+          ))}
+        </Accordion>
+      </div>
+
+      {/* Quick start */}
+      <div className="card-finance p-5 space-y-3">
+        <h3 className="text-sm font-semibold text-foreground">🚀 Quick Start</h3>
+        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-muted-foreground">
+          <li>Upload your <strong className="text-foreground">Tax P&L Excel</strong> from AngelOne (or use Demo Mode).</li>
+          <li>Optionally upload your <strong className="text-foreground">DP Holding Statement</strong> PDF for unrealized positions.</li>
+          <li>Check <strong className="text-foreground">Overview</strong> for your current tax liability.</li>
+          <li>Head to <strong className="text-foreground">Tax Harvesting</strong> and drag sliders on loss positions to see real-time savings.</li>
+          <li>Use <strong className="text-foreground">ITR Summary</strong> to export numbers for your tax filing.</li>
+        </ol>
+      </div>
+    </div>
+  );
+}

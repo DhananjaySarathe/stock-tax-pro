@@ -14,6 +14,7 @@ import CarryForward from "./pages/dashboard/CarryForward";
 import Simulation from "./pages/dashboard/Simulation";
 import ItrSummary from "./pages/dashboard/ItrSummary";
 import YearComparison from "./pages/dashboard/YearComparison";
+import Guide from "./pages/dashboard/Guide";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,6 +39,7 @@ const App = () => (
             <Route path="simulation" element={<Simulation />} />
             <Route path="itr-summary" element={<ItrSummary />} />
             <Route path="year-comparison" element={<YearComparison />} />
+            <Route path="guide" element={<Guide />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>
