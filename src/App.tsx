@@ -39,6 +39,7 @@ const App = () => (
             <Route path="simulation" element={<Simulation />} />
             <Route path="itr-summary" element={<ItrSummary />} />
             <Route path="year-comparison" element={<YearComparison />} />
+            <Route path="guide" element={<Guide />} />
           </Route>
           <Route path="*" element={<NotFound />} />
         </Routes>

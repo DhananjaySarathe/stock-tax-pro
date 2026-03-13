@@ -27,6 +27,7 @@ const sectionTitles: Record<string, string> = {
   '/dashboard/simulation': 'Tax Simulation',
   '/dashboard/itr-summary': 'ITR Summary',
   '/dashboard/year-comparison': 'Year Comparison',
+  '/dashboard/guide': 'Guide',
 };
 
 export default function DashboardLayout() {
