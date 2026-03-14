@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { CloudUpload, Check, ChevronDown, TrendingUp, FileText, FileSpreadsheet, AlertTriangle, Pencil, Lock } from 'lucide-react';
 import { parsePnLFile, pnlToTrades } from '@/lib/pnlParser';
 import { parsePortfolioFile, mergePortfolioWithPnlHoldings, PortfolioParseResult } from '@/lib/portfolioParser';
+import { readExcelFile, parseHoldingsFile } from '@/lib/angelOneHoldingsParser';
 import { useStore } from '@/store/useStore';
 import { generateMockTrades, generateMockHoldings, generateMockCarryForwardLosses } from '@/lib/mockData';
 import { PnLSummary, Holding } from '@/lib/types';
@@ -88,19 +89,61 @@ export default function UploadPage() {
     setPortUploading(true);
     setNeedsPassword(false);
     try {
-      const result = await parsePortfolioFile(file, pwd);
-      if (result.holdings.length === 0) {
-        setError("No holdings found in this file. Make sure it's your AngelOne Portfolio / Holding Details export.");
-        setPortUploading(false);
+      // Try the new Angel One holdings parser first
+      try {
+        const workbook = await readExcelFile(file);
+        const { summary, holdings } = parseHoldingsFile(workbook);
+        
+        // Convert holdings format to legacy Holding format for compatibility
+        const convertedHoldings: Holding[] = holdings.map(h => ({
+          symbol: h.companyName,
+          isin: h.isin,
+          quantity: h.totalQty,
+          avgBuyPrice: h.avgPrice,
+          currentPrice: h.ltp,
+          unrealizedPnL: h.gainLoss,
+          holdingPeriod: 0, // Will be calculated elsewhere if needed
+          category: h.ltcgQty > 0 ? 'LTCG' : 'STCG',
+          requiresManualInput: false,
+        }));
+
+        const result: PortfolioParseResult = {
+          holdings: convertedHoldings,
+          totalInvestment: summary.totalInvested,
+          totalCurrentValue: summary.totalMarketValue,
+          totalPnL: summary.overallGainLoss,
+        };
+
+        if (result.holdings.length === 0) {
+          setError("No holdings found in this file. Make sure it's your AngelOne Portfolio / Holding Details export.");
+          setPortUploading(false);
+          return;
+        }
+        setPortData(result);
+        setPendingPortFile(null);
+        setPassword('');
+        setTimeout(() => {
+          setPortUploading(false);
+          setPortDone(true);
+        }, 1000);
         return;
+      } catch (e) {
+        // If the new parser fails, fall back to the old parser
+        console.log('New holdings parser failed, trying legacy parser:', e);
+        const result = await parsePortfolioFile(file, pwd);
+        if (result.holdings.length === 0) {
+          setError("No holdings found in this file. Make sure it's your AngelOne Portfolio / Holding Details export.");
+          setPortUploading(false);
+          return;
+        }
+        setPortData(result);
+        setPendingPortFile(null);
+        setPassword('');
+        setTimeout(() => {
+          setPortUploading(false);
+          setPortDone(true);
+        }, 1000);
       }
-      setPortData(result);
-      setPendingPortFile(null);
-      setPassword('');
-      setTimeout(() => {
-        setPortUploading(false);
-        setPortDone(true);
-      }, 1000);
     } catch (e: any) {
       if (e.message === 'PASSWORD_REQUIRED') {
         setPortUploading(false);

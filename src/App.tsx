@@ -7,6 +7,7 @@ import Landing from "./pages/Landing";
 import UploadPage from "./pages/Upload";
 import DashboardLayout from "./pages/DashboardLayout";
 import Overview from "./pages/dashboard/Overview";
+import Portfolio from "./pages/dashboard/Portfolio";
 import StcgLtcg from "./pages/dashboard/StcgLtcg";
 import Categories from "./pages/dashboard/Categories";
 import Harvesting from "./pages/dashboard/Harvesting";
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Navigate to="overview" replace />} />
             <Route path="overview" element={<Overview />} />
+            <Route path="portfolio" element={<Portfolio />} />
             <Route path="stcg-ltcg" element={<StcgLtcg />} />
             <Route path="categories" element={<Categories />} />
             <Route path="harvesting" element={<Harvesting />} />

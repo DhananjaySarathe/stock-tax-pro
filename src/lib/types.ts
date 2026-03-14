@@ -129,3 +129,68 @@ export interface TaxSummary {
 export interface SimulationState {
   [stockSymbol: string]: number;
 }
+
+export interface Dividend {
+  isin: string;
+  scripName: string;
+  dividendDate: string;
+  qty: number;
+  dividendRate: number;
+  dividendAmount: number;
+}
+
+export interface TaxPnlSummary {
+  netPnl: number;
+  ltcg: number;
+  stcg: number;
+  intradayPnl: number;
+  totalCharges: number;
+  totalStt: number;
+}
+
+export interface PortfolioSummary {
+  clientName: string;
+  clientId: string;
+  totalInvested: number;
+  totalMarketValue: number;
+  overallGainLoss: number;
+  overallGainLossPct: number;
+  totalScrips: number;
+  downloadDate: string;
+}
+
+export interface HoldingsFileHolding {
+  companyName: string;
+  isin: string;
+  marketCap: string;
+  sector: string;
+  totalQty: number;
+  freeQty: number;
+  avgPrice: number;
+  ltp: number;
+  investedValue: number;
+  marketValue: number;
+  gainLoss: number;
+  ltcgQty: number;
+  ltcgValue: number;
+  stcgQty: number;
+  stcgValue: number;
+}
+
+export interface TaxPnlTrade {
+  isin: string;
+  scripName: string;
+  qty: number;
+  buyDate: string;
+  sellDate: string;
+  avgBuyPrice: number;
+  buyValue: number;
+  avgSellPrice: number;
+  sellValue: number;
+  charges: number;
+  stt: number;
+  netPnl: number;
+  ltcgTaxable: number;
+  stcgTaxable: number;
+  purchaseType: string;
+}

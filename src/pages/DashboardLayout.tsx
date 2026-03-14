@@ -3,11 +3,12 @@ import { useStore } from '@/store/useStore';
 import { useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2, BookOpen
+  Sliders, FileText, BarChart2, BookOpen, Briefcase
 } from 'lucide-react';
 
 const navItems = [
   { to: '/dashboard/overview', icon: LayoutDashboard, label: 'Overview' },
+  { to: '/dashboard/portfolio', icon: Briefcase, label: 'Portfolio' },
   { to: '/dashboard/stcg-ltcg', icon: TrendingUp, label: 'STCG / LTCG' },
   { to: '/dashboard/categories', icon: Shuffle, label: 'Trade Categories' },
   { to: '/dashboard/harvesting', icon: Scissors, label: 'Tax Harvesting', badge: 'USP', special: true },
@@ -20,6 +21,7 @@ const navItems = [
 
 const sectionTitles: Record<string, string> = {
   '/dashboard/overview': 'Overview',
+  '/dashboard/portfolio': 'Portfolio',
   '/dashboard/stcg-ltcg': 'STCG / LTCG Breakdown',
   '/dashboard/categories': 'Trade Categories',
   '/dashboard/harvesting': 'Tax Loss Harvesting',
