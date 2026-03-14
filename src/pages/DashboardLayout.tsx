@@ -1,10 +1,20 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2, BookOpen, Briefcase
+  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2
 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const navItems = [
   { to: '/dashboard/overview', icon: LayoutDashboard, label: 'Overview' },
@@ -15,7 +25,6 @@ const navItems = [
   { to: '/dashboard/carry-forward', icon: RotateCcw, label: 'Carry Forward' },
   { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation' },
   { to: '/dashboard/itr-summary', icon: FileText, label: 'ITR Summary' },
-  { to: '/dashboard/year-comparison', icon: BarChart2, label: 'Year Comparison' },
   { to: '/dashboard/guide', icon: BookOpen, label: 'Guide' },
 ];
 
@@ -28,7 +37,6 @@ const sectionTitles: Record<string, string> = {
   '/dashboard/carry-forward': 'Carry Forward Losses',
   '/dashboard/simulation': 'Tax Simulation',
   '/dashboard/itr-summary': 'ITR Summary',
-  '/dashboard/year-comparison': 'Year Comparison',
   '/dashboard/guide': 'Guide',
 };
 
@@ -37,8 +45,11 @@ export default function DashboardLayout() {
   const allTrades = useStore(s => s.allTrades);
   const selectedFY = useStore(s => s.selectedFY);
   const setSelectedFY = useStore(s => s.setSelectedFY);
+  const clearData = useStore(s => s.clearData);
   const navigate = useNavigate();
   const location = useLocation();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [showClearDialog, setShowClearDialog] = useState(false);
 
   useEffect(() => {
     if (allTrades.length === 0) navigate('/landing');
@@ -49,48 +60,78 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-screen bg-background grid-bg flex">
       {/* Sidebar */}
-      <aside className="w-56 bg-[hsl(222,50%,8%)] border-r border-border flex flex-col fixed h-screen">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <TrendingUp className="w-5 h-5 text-primary" />
-          <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+      <aside className={`${isSidebarCollapsed ? 'w-20' : 'w-56'} bg-[hsl(222,50%,8%)] border-r border-border flex flex-col fixed h-screen transition-all duration-300`}>
+        <div className="flex items-center justify-between px-5 py-5">
+          {!isSidebarCollapsed && (
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+            </div>
+          )}
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="p-1.5 hover:bg-muted/30 rounded-lg transition-colors ml-auto"
+            title={isSidebarCollapsed ? 'Expand' : 'Collapse'}
+          >
+            {isSidebarCollapsed ? (
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            ) : (
+              <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+            )}
+          </button>
         </div>
 
         <nav className="flex-1 px-2 space-y-0.5">
           {navItems.map(item => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all group relative ${
-                  isActive
-                    ? 'text-primary bg-primary/[0.08]'
-                    : 'text-muted-foreground hover:bg-muted/30'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
-                  )}
-                  <item.icon className="w-4 h-4" />
-                  <span className="flex-1">{item.label}</span>
-                  {item.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
-                  )}
-                </>
+            <div key={item.to} className="relative group">
+              <NavLink
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    isActive
+                      ? 'text-primary bg-primary/[0.08]'
+                      : 'text-muted-foreground hover:bg-muted/30'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
+                    )}
+                    <item.icon className="w-4 h-4 flex-shrink-0" />
+                    {!isSidebarCollapsed && (
+                      <>
+                        <span className="flex-1">{item.label}</span>
+                        {item.badge && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </NavLink>
+              
+              {/* Tooltip on hover when collapsed */}
+              {isSidebarCollapsed && (
+                <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  {item.label}
+                  {item.badge && <span className="ml-2 text-secondary">({item.badge})</span>}
+                </div>
               )}
-            </NavLink>
+            </div>
           ))}
         </nav>
 
-        <div className="p-4">
-          <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
-        </div>
+        {!isSidebarCollapsed && (
+          <div className="p-4">
+            <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
+          </div>
+        )}
       </aside>
 
       {/* Main content */}
-      <div className="ml-56 flex-1 flex flex-col">
+      <div className={`${isSidebarCollapsed ? 'ml-20' : 'ml-56'} flex-1 flex flex-col transition-all duration-300`}>
         {/* Top Bar */}
         <header className="h-14 bg-[hsl(222,50%,8%)] border-b border-border flex items-center justify-between px-6 sticky top-0 z-10">
           <h1 className="font-semibold text-foreground">{sectionTitles[location.pathname] || 'Dashboard'}</h1>
@@ -107,6 +148,47 @@ export default function DashboardLayout() {
               <option value="2026-27">FY 2026-27</option>
             </select>
             <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary">{trades.length} trades loaded ✓</span>
+            
+            {/* Clear & Re-import Button */}
+            <button
+              onClick={() => setShowClearDialog(true)}
+              className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-red-900/20 text-red-400 hover:bg-red-900/30 border border-red-600/30 transition-colors"
+              title="Clear all data and go back to import"
+            >
+              <Trash2 className="w-3 h-3" />
+              Clear Data
+            </button>
+
+            {/* Confirm Clear Dialog */}
+            <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+              <AlertDialogContent className="bg-[hsl(222,50%,8%)] border border-border">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-foreground flex items-center gap-2">
+                    <Trash2 className="w-5 h-5 text-red-400" />
+                    Clear All Data?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-muted-foreground">
+                    This will permanently delete all your imported trades, holdings, and carry-forward losses.
+                    You will need to re-import your Excel files.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-muted/30 text-muted-foreground border-border hover:bg-muted/50">
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-red-600 text-white hover:bg-red-700"
+                    onClick={() => {
+                      clearData();
+                      navigate('/landing');
+                    }}
+                  >
+                    Yes, Clear Everything
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">U</div>
           </div>
         </header>

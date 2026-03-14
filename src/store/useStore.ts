@@ -1,6 +1,9 @@
 import { create } from 'zustand';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { Trade, Holding, CarryForwardLoss, TaxSummary, SimulationState, PnLSummary } from '@/lib/types';
 import { computeFullTax, simulateSale, applyCarryForwardLosses } from '@/lib/taxEngine';
+
+// ─── Constants ───────────────────────────────────────────────────────────────
 
 const emptyTax: TaxSummary = {
   stcgGains: 0, stcgLosses: 0, stcgTax: 0,
@@ -9,41 +12,59 @@ const emptyTax: TaxSummary = {
   totalTaxLiability: 0, effectiveTaxRate: 0,
 };
 
-/**
- * Get the start and end dates for a given FY string like "2024-25"
- */
+// ─── Date-aware storage ───────────────────────────────────────────────────────
+// JSON.stringify turns Date → ISO string. This reviver restores them back to Date
+// objects so date comparisons in filterTradesByFY() work after rehydration.
+
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/;
+
+const dateAwareStorage = createJSONStorage(() => localStorage, {
+  reviver: (_key: string, value: unknown): unknown => {
+    if (typeof value === 'string' && ISO_DATE_RE.test(value)) {
+      return new Date(value);
+    }
+    return value;
+  },
+});
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
+
 export function getFYDateRange(fy: string): { start: Date; end: Date } {
   const parts = fy.split('-');
-  const startYear = parseInt(parts[0].length === 2 ? '20' + parts[0] : parts[0]);
+  const startYear = Number.parseInt(parts[0].length === 2 ? '20' + parts[0] : parts[0]);
   const endYear = startYear + 1;
   return {
-    start: new Date(startYear, 3, 1),  // April 1
-    end: new Date(endYear, 2, 31, 23, 59, 59, 999),  // March 31
+    start: new Date(startYear, 3, 1),                    // April 1
+    end: new Date(endYear, 2, 31, 23, 59, 59, 999),      // March 31
   };
 }
 
-/**
- * Filter trades to only those whose sell date falls within the given FY.
- * Unsold trades (sellDate === null) are excluded from realized calculations.
- */
 function filterTradesByFY(trades: Trade[], fy: string): Trade[] {
   const { start, end } = getFYDateRange(fy);
   return trades.filter(t => {
     if (!t.sellDate) return false;
-    return t.sellDate >= start && t.sellDate <= end;
+    // Guard: dates may survive as ISO strings even with reviver on nested objects
+    const d = t.sellDate instanceof Date ? t.sellDate : new Date(t.sellDate as unknown as string);
+    return d >= start && d <= end;
   });
 }
 
-function recomputeTax(allTrades: Trade[], fy: string, losses: CarryForwardLoss[]): { filteredTrades: Trade[]; computedTax: TaxSummary } {
+function recomputeTax(
+  allTrades: Trade[],
+  fy: string,
+  losses: CarryForwardLoss[],
+): { filteredTrades: Trade[]; computedTax: TaxSummary } {
   const filteredTrades = filterTradesByFY(allTrades, fy);
   const tax = computeFullTax(filteredTrades);
   const taxWithCF = losses.length > 0 ? applyCarryForwardLosses(tax, losses) : tax;
   return { filteredTrades, computedTax: taxWithCF };
 }
 
+// ─── Store interface ──────────────────────────────────────────────────────────
+
 interface StoreState {
-  allTrades: Trade[]; // unfiltered, all FYs
-  trades: Trade[]; // filtered by selectedFY (use this in UI)
+  allTrades: Trade[];           // all FYs — never filtered
+  trades: Trade[];              // filtered to selectedFY — use this in UI
   holdings: Holding[];
   carryForwardLosses: CarryForwardLoss[];
   selectedFY: string;
@@ -52,6 +73,7 @@ interface StoreState {
   computedTax: TaxSummary;
   simulatedTax: TaxSummary;
   pnlSummary: PnLSummary | null;
+
   setTrades: (trades: Trade[]) => void;
   setHoldings: (holdings: Holding[]) => void;
   setCarryForwardLosses: (losses: CarryForwardLoss[]) => void;
@@ -61,56 +83,119 @@ interface StoreState {
   resetSimulation: () => void;
   loadData: (trades: Trade[], holdings: Holding[], losses: CarryForwardLoss[]) => void;
   setPnlSummary: (pnl: PnLSummary) => void;
+  clearData: () => void;
 }
 
-export const useStore = create<StoreState>((set, get) => ({
-  allTrades: [],
-  trades: [],
-  holdings: [],
-  carryForwardLosses: [],
-  selectedFY: '2024-25',
-  salaryIncome: null,
-  simulationState: {},
-  computedTax: emptyTax,
-  simulatedTax: emptyTax,
-  pnlSummary: null,
+// ─── Store ────────────────────────────────────────────────────────────────────
 
-  setTrades: (trades) => {
-    const state = get();
-    const { filteredTrades, computedTax } = recomputeTax(trades, state.selectedFY, state.carryForwardLosses);
-    set({ allTrades: trades, trades: filteredTrades, computedTax, simulatedTax: computedTax });
-  },
-  setHoldings: (holdings) => set({ holdings }),
-  setCarryForwardLosses: (losses) => {
-    const state = get();
-    const { computedTax } = recomputeTax(state.allTrades, state.selectedFY, losses);
-    set({ carryForwardLosses: losses, computedTax, simulatedTax: computedTax });
-  },
-  setSelectedFY: (fy) => {
-    const state = get();
-    const { filteredTrades, computedTax } = recomputeTax(state.allTrades, fy, state.carryForwardLosses);
-    set({ selectedFY: fy, trades: filteredTrades, computedTax, simulatedTax: computedTax, simulationState: {} });
-  },
-  setSalaryIncome: (income) => set({ salaryIncome: income }),
-  setSimulationQty: (symbol, qty) => {
-    const state = get();
-    const newSim = { ...state.simulationState, [symbol]: qty };
-    const simTax = simulateSale(state.holdings, newSim, state.computedTax);
-    set({ simulationState: newSim, simulatedTax: simTax });
-  },
-  resetSimulation: () => {
-    const state = get();
-    set({ simulationState: {}, simulatedTax: state.computedTax });
-  },
-  loadData: (trades, holdings, losses) => {
-    const state = get();
-    const { filteredTrades, computedTax } = recomputeTax(trades, state.selectedFY, losses);
-    set({
-      allTrades: trades, trades: filteredTrades, holdings,
-      carryForwardLosses: losses,
-      computedTax, simulatedTax: computedTax,
+export const useStore = create<StoreState>()(
+  persist(
+    (set, get) => ({
+      // Initial state — overwritten by rehydration when data exists in localStorage
+      allTrades: [],
+      trades: [],
+      holdings: [],
+      carryForwardLosses: [],
+      selectedFY: '2024-25',
+      salaryIncome: null,
       simulationState: {},
-    });
-  },
-  setPnlSummary: (pnl) => set({ pnlSummary: pnl }),
-}));
+      computedTax: emptyTax,
+      simulatedTax: emptyTax,
+      pnlSummary: null,
+
+      setTrades: (trades) => {
+        const { selectedFY, carryForwardLosses } = get();
+        const { filteredTrades, computedTax } = recomputeTax(trades, selectedFY, carryForwardLosses);
+        set({ allTrades: trades, trades: filteredTrades, computedTax, simulatedTax: computedTax });
+      },
+
+      setHoldings: (holdings) => set({ holdings }),
+
+      setCarryForwardLosses: (losses) => {
+        const { allTrades, selectedFY } = get();
+        const { computedTax } = recomputeTax(allTrades, selectedFY, losses);
+        set({ carryForwardLosses: losses, computedTax, simulatedTax: computedTax });
+      },
+
+      setSelectedFY: (fy) => {
+        const { allTrades, carryForwardLosses } = get();
+        const { filteredTrades, computedTax } = recomputeTax(allTrades, fy, carryForwardLosses);
+        set({ selectedFY: fy, trades: filteredTrades, computedTax, simulatedTax: computedTax, simulationState: {} });
+      },
+
+      setSalaryIncome: (income) => set({ salaryIncome: income }),
+
+      setSimulationQty: (symbol, qty) => {
+        const { holdings, simulationState, computedTax } = get();
+        const newSim = { ...simulationState, [symbol]: qty };
+        const simTax = simulateSale(holdings, newSim, computedTax);
+        set({ simulationState: newSim, simulatedTax: simTax });
+      },
+
+      resetSimulation: () => {
+        const { computedTax } = get();
+        set({ simulationState: {}, simulatedTax: computedTax });
+      },
+
+      loadData: (trades, holdings, losses) => {
+        const { selectedFY } = get();
+        const { filteredTrades, computedTax } = recomputeTax(trades, selectedFY, losses);
+        set({
+          allTrades: trades,
+          trades: filteredTrades,
+          holdings,
+          carryForwardLosses: losses,
+          computedTax,
+          simulatedTax: computedTax,
+          simulationState: {},
+        });
+      },
+
+      setPnlSummary: (pnl) => set({ pnlSummary: pnl }),
+
+      clearData: () => {
+        set({
+          allTrades: [],
+          trades: [],
+          holdings: [],
+          carryForwardLosses: [],
+          selectedFY: '2024-25',
+          salaryIncome: null,
+          simulationState: {},
+          computedTax: emptyTax,
+          simulatedTax: emptyTax,
+          pnlSummary: null,
+        });
+      },
+    }),
+
+    // ── Persist config ────────────────────────────────────────
+    {
+      name: 'stocktax-pro-data',
+      storage: dateAwareStorage,
+
+      // Persist only raw data. Computed/derived fields are reconstructed by onRehydrateStorage.
+      partialize: (state) => ({
+        allTrades: state.allTrades,
+        holdings: state.holdings,
+        carryForwardLosses: state.carryForwardLosses,
+        selectedFY: state.selectedFY,
+        salaryIncome: state.salaryIncome,
+      }),
+
+      // After rehydration: rebuild derived state from the restored raw data
+      onRehydrateStorage: () => (state) => {
+        if (!state) return;
+        const trades = state.allTrades ?? [];
+        const fy = state.selectedFY ?? '2024-25';
+        const losses = state.carryForwardLosses ?? [];
+        if (trades.length > 0) {
+          const { filteredTrades, computedTax } = recomputeTax(trades, fy, losses);
+          state.trades = filteredTrades;
+          state.computedTax = computedTax;
+          state.simulatedTax = computedTax;
+        }
+      },
+    },
+  ),
+);
