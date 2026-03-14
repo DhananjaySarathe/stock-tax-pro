@@ -1,14 +1,22 @@
 import { useStore } from '@/store/useStore';
-import { GlowCard } from '@/components/GlowCard';
 import { MoneyDisplay } from '@/components/MoneyDisplay';
 import { SectionHeader } from '@/components/SectionHeader';
-import { classifyTrade, calculateTurnover } from '@/lib/taxEngine';
+import { calculateTurnover } from '@/lib/taxEngine';
 import { useState, useMemo } from 'react';
 import { ChevronDown } from 'lucide-react';
 
 export default function Categories() {
   const { trades, computedTax } = useStore();
   const [expanded, setExpanded] = useState<string | null>(null);
+  const [showAllTrades, setShowAllTrades] = useState<string | null>(null);
+
+  const getCategoryColor = (color: 'teal' | 'amber' | 'purple') => {
+    switch (color) {
+      case 'teal': return 'bg-primary';
+      case 'amber': return 'bg-warning-amber';
+      case 'purple': return 'bg-secondary';
+    }
+  };
 
   const categories = useMemo(() => {
     const delivery = trades.filter(t => t.tradeType === 'DELIVERY' && t.sellPrice !== null);
@@ -16,7 +24,7 @@ export default function Categories() {
     const fno = trades.filter(t => t.tradeType === 'FNO' && t.sellPrice !== null);
     const turnover = calculateTurnover(trades);
 
-    const pnl = (list: typeof trades) => list.reduce((s, t) => s + (t.sellPrice! - t.buyPrice) * t.quantity - t.brokerage, 0);
+    const pnl = (list: typeof trades) => list.reduce((s, t) => s + ((t.sellPrice || 0) - t.buyPrice) * t.quantity - t.brokerage, 0);
 
     return [
       {
@@ -55,7 +63,7 @@ export default function Categories() {
             className="w-full p-5 flex items-center justify-between hover:bg-muted/10 transition-colors"
           >
             <div className="flex items-center gap-4">
-              <div className={`w-3 h-3 rounded-full ${cat.color === 'teal' ? 'bg-primary' : cat.color === 'amber' ? 'bg-warning-amber' : 'bg-secondary'}`} />
+              <div className={`w-3 h-3 rounded-full ${getCategoryColor(cat.color)}`} />
               <div className="text-left">
                 <h3 className="font-semibold text-foreground">{cat.label}</h3>
                 <p className="text-xs text-muted-foreground">{cat.count} trades · {cat.detail}</p>
@@ -92,34 +100,41 @@ export default function Categories() {
                 </div>
               )}
 
-              <table className="w-full text-xs">
-                <thead>
-                  <tr className="border-b border-border/50">
-                    <th className="px-3 py-2 text-left text-muted-foreground">Symbol</th>
-                    <th className="px-3 py-2 text-left text-muted-foreground">Date</th>
-                    <th className="px-3 py-2 text-left text-muted-foreground">Qty</th>
-                    <th className="px-3 py-2 text-left text-muted-foreground">Buy</th>
-                    <th className="px-3 py-2 text-left text-muted-foreground">Sell</th>
-                    <th className="px-3 py-2 text-right text-muted-foreground">P&L</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {cat.trades.slice(0, 10).map(t => (
-                    <tr key={t.id} className="border-b border-border/30">
-                      <td className="px-3 py-2 font-medium text-foreground">{t.symbol}</td>
-                      <td className="px-3 py-2 font-mono text-muted-foreground">{t.sellDate?.toLocaleDateString('en-IN')}</td>
-                      <td className="px-3 py-2 font-mono text-foreground">{t.quantity}</td>
-                      <td className="px-3 py-2 font-mono text-muted-foreground">₹{t.buyPrice.toFixed(0)}</td>
-                      <td className="px-3 py-2 font-mono text-foreground">₹{t.sellPrice?.toFixed(0)}</td>
-                      <td className="px-3 py-2 text-right">
-                        <MoneyDisplay value={Math.round((t.sellPrice! - t.buyPrice) * t.quantity - t.brokerage)} showSign className="text-xs" />
-                      </td>
+              <div className={`${showAllTrades === cat.id ? 'overflow-y-auto max-h-96 border border-border/30 rounded-lg' : ''}`}>
+                <table className="w-full text-xs">
+                  <thead className={`${showAllTrades === cat.id ? 'sticky top-0 bg-slate-900/80 backdrop-blur' : ''}`}>
+                    <tr className="border-b border-border/50">
+                      <th className="px-3 py-2 text-left text-muted-foreground">Symbol</th>
+                      <th className="px-3 py-2 text-left text-muted-foreground">Date</th>
+                      <th className="px-3 py-2 text-left text-muted-foreground">Qty</th>
+                      <th className="px-3 py-2 text-left text-muted-foreground">Buy</th>
+                      <th className="px-3 py-2 text-left text-muted-foreground">Sell</th>
+                      <th className="px-3 py-2 text-right text-muted-foreground">P&L</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-              {cat.trades.length > 10 && (
-                <p className="text-xs text-muted-foreground text-center py-2">+ {cat.trades.length - 10} more trades</p>
+                  </thead>
+                  <tbody>
+                    {(showAllTrades === cat.id ? cat.trades : cat.trades.slice(0, 10)).map(t => (
+                      <tr key={t.id} className="border-b border-border/30 hover:bg-muted/20 transition-colors">
+                        <td className="px-3 py-2 font-medium text-foreground">{t.symbol}</td>
+                        <td className="px-3 py-2 font-mono text-muted-foreground">{t.sellDate?.toLocaleDateString('en-IN')}</td>
+                        <td className="px-3 py-2 font-mono text-foreground">{t.quantity}</td>
+                        <td className="px-3 py-2 font-mono text-muted-foreground">₹{t.buyPrice.toFixed(0)}</td>
+                        <td className="px-3 py-2 font-mono text-foreground">₹{t.sellPrice?.toFixed(0)}</td>
+                        <td className="px-3 py-2 text-right">
+                          <MoneyDisplay value={Math.round(((t.sellPrice || 0) - t.buyPrice) * t.quantity - t.brokerage)} showSign className="text-xs" />
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              {cat.trades.length > 10 && showAllTrades !== cat.id && (
+                <button
+                  onClick={() => setShowAllTrades(cat.id)}
+                  className="w-full text-center py-3 text-xs text-primary hover:bg-muted/30 transition-colors border-t border-border/30 font-medium"
+                >
+                  + {cat.trades.length - 10} more trades
+                </button>
               )}
             </div>
           )}

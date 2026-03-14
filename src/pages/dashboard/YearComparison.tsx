@@ -1,6 +1,5 @@
 import { SectionHeader } from '@/components/SectionHeader';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
-import { ChartTooltipCustom } from '@/components/ChartTooltipCustom';
+import Chart from 'react-apexcharts';
 
 export default function YearComparison() {
   // Mock multi-year data
@@ -18,17 +17,67 @@ export default function YearComparison() {
       {/* Chart */}
       <div className="card-finance p-5">
         <div className="h-72">
-          <ResponsiveContainer>
-            <BarChart data={data}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-              <XAxis dataKey="fy" tick={{ fill: '#94A3B8', fontSize: 12 }} axisLine={false} />
-              <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
-              <Tooltip content={<ChartTooltipCustom formatter={(value: number, name: string) => [`₹${value.toLocaleString('en-IN')}`, name === 'gains' ? 'Total Gains' : 'Tax Paid']} />} />
-              <Legend />
-              <Bar dataKey="gains" fill="#00D4AA" name="Total Gains" radius={[4, 4, 0, 0]} />
-              <Bar dataKey="tax" fill="#F43F5E" name="Tax Paid" radius={[4, 4, 0, 0]} />
-            </BarChart>
-          </ResponsiveContainer>
+          <Chart
+            type="bar"
+            series={[
+              {
+                name: 'Total Gains',
+                data: data.map(d => d.gains),
+              },
+              {
+                name: 'Tax Paid',
+                data: data.map(d => d.tax),
+              },
+            ]}
+            options={{
+              theme: {
+                mode: 'dark',
+              },
+              chart: {
+                toolbar: { show: false },
+                background: 'transparent',
+              },
+              xaxis: {
+                categories: data.map(d => d.fy),
+                labels: {
+                  style: { colors: '#94a3b8', fontSize: '12px' },
+                },
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+              },
+              yaxis: {
+                labels: {
+                  formatter: (value: number) => `₹${(value / 1000).toFixed(0)}k`,
+                  style: { colors: '#94a3b8', fontSize: '11px' },
+                },
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+              },
+              plotOptions: {
+                bar: {
+                  borderRadius: 4,
+                  columnWidth: '65%',
+                },
+              },
+              colors: ['#00D4AA', '#F43F5E'],
+              grid: {
+                show: true,
+                strokeDashArray: 3,
+                borderColor: 'rgba(255,255,255,0.04)',
+              },
+              legend: {
+                position: 'bottom',
+                labels: { colors: '#94a3b8' },
+              },
+              tooltip: {
+                theme: 'dark',
+                y: {
+                  formatter: (value: number) => `₹${value.toLocaleString('en-IN')}`,
+                },
+              },
+            } as any}
+            height="100%"
+          />
         </div>
       </div>
 

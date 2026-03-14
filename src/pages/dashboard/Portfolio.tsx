@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react';
-import {
-  BarChart, Bar, PieChart, Pie, Cell, Legend, Tooltip, ResponsiveContainer,
-  ComposedChart, Line, XAxis, YAxis, CartesianGrid, LineChart
-} from 'recharts';
+import Chart from 'react-apexcharts';
 import { useStore } from '@/store/useStore';
-import { Holding } from '@/lib/types';
 import { Card } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { TrendingUp, TrendingDown, PieChart as PieChartIcon, BarChart3, Share2 } from 'lucide-react';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { TrendingUp, TrendingDown, PieChart as PieChartIcon, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 const SECTOR_COLORS = [
@@ -15,9 +18,23 @@ const SECTOR_COLORS = [
   '#10b981', '#ef4444', '#6366f1', '#14b8a6', '#f97316',
 ];
 
+const baseChartOptions = {
+  theme: {
+    mode: 'dark' as const,
+  },
+  chart: {
+    toolbar: { show: false },
+    background: 'transparent',
+  },
+  tooltip: {
+    theme: 'dark' as const,
+  },
+};
+
 export default function PortfolioPage() {
   const holdings = useStore(s => s.holdings);
   const [sortBy, setSortBy] = useState<'value' | 'return' | 'qty' | 'allocation'>('value');
+  const [categoryFilter, setCategoryFilter] = useState<'all' | 'ltcg' | 'stcg'>('all');
 
   // Summary calculations
   const summary = useMemo(() => {
@@ -129,14 +146,26 @@ export default function PortfolioPage() {
 
   // Sorted holdings for table
   const sortedHoldings = useMemo(() => {
-    const sorted = [...holdings].sort((a, b) => {
+    let filtered = [...holdings];
+    
+    // Apply category filter
+    if (categoryFilter === 'ltcg') {
+      filtered = filtered.filter(h => h.category === 'LTCG');
+    } else if (categoryFilter === 'stcg') {
+      filtered = filtered.filter(h => h.category === 'STCG');
+    }
+    
+    // Create new sorted array without mutating
+    const sorted = [...filtered];
+    sorted.sort((a, b) => {
       switch (sortBy) {
         case 'value':
           return (b.currentPrice * b.quantity) - (a.currentPrice * a.quantity);
-        case 'return':
+        case 'return': {
           const aReturn = ((a.currentPrice - a.avgBuyPrice) / a.avgBuyPrice) * 100;
           const bReturn = ((b.currentPrice - b.avgBuyPrice) / b.avgBuyPrice) * 100;
           return bReturn - aReturn;
+        }
         case 'qty':
           return b.quantity - a.quantity;
         case 'allocation':
@@ -146,10 +175,20 @@ export default function PortfolioPage() {
       }
     });
     return sorted;
-  }, [holdings, sortBy, summary.totalMarketValue]);
+  }, [holdings, sortBy, summary.totalMarketValue, categoryFilter]);
 
   const formatCurrency = (val: number) => `₹${(val / 100000).toFixed(1)}L`;
   const formatPercent = (val: number) => `${val > 0 ? '+' : ''}${val.toFixed(2)}%`;
+  
+  const getSortButtonLabel = (key: 'value' | 'return' | 'qty' | 'allocation') => {
+    switch (key) {
+      case 'value': return 'Value';
+      case 'return': return 'Return';
+      case 'qty': return 'Qty';
+      case 'allocation': return 'Allocation';
+      default: return '';
+    }
+  };
 
   return (
     <div className="space-y-6">
@@ -218,24 +257,28 @@ export default function PortfolioPage() {
         <TabsContent value="allocation">
           <Card className="p-6 bg-slate-900/50 border-slate-800">
             <h3 className="text-sm font-semibold mb-4">Holdings Distribution (Top 10)</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <PieChart>
-                <Pie
-                  data={sectorData.slice(0, 10)}
-                  dataKey="value"
-                  nameKey="name"
-                  cx="50%"
-                  cy="50%"
-                  outerRadius={80}
-                  label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                >
-                  {sectorData.slice(0, 10).map((_, idx) => (
-                    <Cell key={`cell-${idx}`} fill={SECTOR_COLORS[idx % SECTOR_COLORS.length]} />
-                  ))}
-                </Pie>
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-              </PieChart>
-            </ResponsiveContainer>
+            <div style={{ height: '300px' }}>
+              <Chart
+                type="pie"
+                series={sectorData.slice(0, 10).map(d => d.value)}
+                options={{
+                  ...baseChartOptions,
+                  colors: sectorData.slice(0, 10).map((_, idx) => SECTOR_COLORS[idx % SECTOR_COLORS.length]),
+                  labels: sectorData.slice(0, 10).map(d => `${d.name}`),
+                  legend: {
+                    position: 'bottom',
+                    labels: { colors: '#94a3b8' },
+                  },
+                  tooltip: {
+                    theme: 'dark',
+                    y: {
+                      formatter: (value: number) => `₹${value.toLocaleString()}`,
+                    },
+                  },
+                } as any}
+                height="100%"
+              />
+            </div>
           </Card>
         </TabsContent>
 
@@ -243,15 +286,32 @@ export default function PortfolioPage() {
         <TabsContent value="top-holdings">
           <Card className="p-6 bg-slate-900/50 border-slate-800">
             <h3 className="text-sm font-semibold mb-4">Top 10 Holdings by Market Value</h3>
-            <ResponsiveContainer width="100%" height={300}>
-              <BarChart data={topHoldings}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                <XAxis dataKey="symbol" tick={{ fontSize: 12 }} />
-                <YAxis tick={{ fontSize: 12 }} />
-                <Tooltip formatter={(value) => formatCurrency(value)} />
-                <Bar dataKey="value" fill="#3b82f6" radius={[8, 8, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+            <div style={{ height: '300px' }}>
+              <Chart
+                type="bar"
+                series={[{
+                  name: 'Value',
+                  data: topHoldings.map(h => h.value),
+                }]}
+                options={{
+                  ...baseChartOptions,
+                  xaxis: {
+                    categories: topHoldings.map(h => h.symbol),
+                  },
+                  yaxis: {
+                    labels: {
+                      formatter: (value: number) => `₹${(value / 100000).toFixed(0)}L`,
+                      style: { colors: '#94a3b8' },
+                    },
+                  },
+                  colors: ['#3b82f6'],
+                  plotOptions: {
+                    bar: { borderRadius: 4 },
+                  },
+                } as any}
+                height="100%"
+              />
+            </div>
           </Card>
         </TabsContent>
 
@@ -260,24 +320,28 @@ export default function PortfolioPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="p-6 bg-slate-900/50 border-slate-800">
               <h3 className="text-sm font-semibold mb-4">Market Value Distribution</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <PieChart>
-                  <Pie
-                    data={categoryData}
-                    dataKey="value"
-                    nameKey="name"
-                    cx="50%"
-                    cy="50%"
-                    outerRadius={80}
-                    label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                  >
-                    {categoryData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={entry.fill} />
-                    ))}
-                  </Pie>
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                </PieChart>
-              </ResponsiveContainer>
+              <div style={{ height: '300px' }}>
+                <Chart
+                  type="pie"
+                  series={categoryData.map(d => d.value)}
+                  options={{
+                    ...baseChartOptions,
+                    labels: categoryData.map(d => d.name),
+                    colors: categoryData.map(d => d.fill),
+                    legend: {
+                      position: 'bottom',
+                      labels: { colors: '#94a3b8' },
+                    },
+                    tooltip: {
+                      theme: 'dark',
+                      y: {
+                        formatter: (value: number) => `₹${value.toLocaleString()}`,
+                      },
+                    },
+                  } as any}
+                  height="100%"
+                />
+              </div>
             </Card>
 
             <Card className="p-6 bg-slate-900/50 border-slate-800">
@@ -328,35 +392,48 @@ export default function PortfolioPage() {
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             <Card className="p-6 bg-slate-900/50 border-slate-800">
               <h3 className="text-sm font-semibold mb-4">Gains vs Losses</h3>
-              <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={gainLossData}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#334155" />
-                  <XAxis dataKey="name" tick={{ fontSize: 12 }} />
-                  <YAxis tick={{ fontSize: 12 }} />
-                  <Tooltip formatter={(value) => formatCurrency(value)} />
-                  <Bar dataKey="value" fill="#3b82f6">
-                    {gainLossData.map((entry, idx) => (
-                      <Cell key={`cell-${idx}`} fill={idx === 0 ? '#10b981' : '#ef4444'} />
-                    ))}
-                  </Bar>
-                </BarChart>
-              </ResponsiveContainer>
+              <div style={{ height: '300px' }}>
+                <Chart
+                  type="bar"
+                  series={[{
+                    name: 'Value',
+                    data: gainLossData.map(d => d.value),
+                  }]}
+                  options={{
+                    ...baseChartOptions,
+                    xaxis: {
+                      categories: gainLossData.map(d => d.name),
+                    },
+                    yaxis: {
+                      labels: {
+                        formatter: (value: number) => `₹${(value / 100000).toFixed(0)}L`,
+                        style: { colors: '#94a3b8' },
+                      },
+                    },
+                    colors: ['#10b981'],
+                    plotOptions: {
+                      bar: { borderRadius: 4 },
+                    },
+                  } as any}
+                  height="100%"
+                />
+              </div>
             </Card>
 
             <Card className="p-6 bg-slate-900/50 border-slate-800">
               <h3 className="text-sm font-semibold mb-4">Return Distribution</h3>
               <div className="space-y-3">
-                {gainLossData.map((item, idx) => (
-                  <div key={idx}>
+                {gainLossData.map((item) => (
+                  <div key={item.name}>
                     <div className="flex justify-between mb-2">
                       <span className="text-sm">{item.name}</span>
-                      <span className={`text-sm font-semibold ${idx === 0 ? 'text-green-400' : 'text-red-400'}`}>
+                      <span className={`text-sm font-semibold ${item.name === 'Gains' ? 'text-green-400' : 'text-red-400'}`}>
                         {formatCurrency(item.value)} ({item.count} holdings)
                       </span>
                     </div>
                     <div className="w-full bg-slate-700 rounded-full h-3">
                       <div
-                        className={`h-3 rounded-full ${idx === 0 ? 'bg-green-500' : 'bg-red-500'}`}
+                        className={`h-3 rounded-full ${item.name === 'Gains' ? 'bg-green-500' : 'bg-red-500'}`}
                         style={{
                           width: `${(item.value / Math.max(...gainLossData.map(d => d.value))) * 100}%`
                         }}
@@ -374,18 +451,31 @@ export default function PortfolioPage() {
       <Card className="p-6 bg-slate-900/50 border-slate-800">
         <div className="flex justify-between items-center mb-4">
           <h3 className="text-sm font-semibold">All Holdings</h3>
-          <div className="flex gap-2">
-            {(['value', 'return', 'qty', 'allocation'] as const).map(key => (
-              <Button
-                key={key}
-                size="sm"
-                variant={sortBy === key ? 'default' : 'outline'}
-                onClick={() => setSortBy(key)}
-                className="text-xs"
-              >
-                {key === 'value' ? 'Value' : key === 'return' ? 'Return' : key === 'qty' ? 'Qty' : 'Allocation'}
-              </Button>
-            ))}
+          <div className="flex gap-3 items-center">
+            <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as 'all' | 'ltcg' | 'stcg')}>
+              <SelectTrigger className="w-32 h-9 text-xs">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All</SelectItem>
+                <SelectItem value="ltcg">LTCG Only</SelectItem>
+                <SelectItem value="stcg">STCG Only</SelectItem>
+              </SelectContent>
+            </Select>
+
+            <div className="flex gap-2">
+              {(['value', 'return', 'qty', 'allocation'] as const).map(key => (
+                <Button
+                  key={key}
+                  size="sm"
+                  variant={sortBy === key ? 'default' : 'outline'}
+                  onClick={() => setSortBy(key)}
+                  className="text-xs"
+                >
+                  {getSortButtonLabel(key)}
+                </Button>
+              ))}
+            </div>
           </div>
         </div>
 

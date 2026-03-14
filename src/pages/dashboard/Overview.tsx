@@ -1,10 +1,7 @@
 import { useStore } from '@/store/useStore';
 import { GlowCard } from '@/components/GlowCard';
 import { CountUpNumber } from '@/components/CountUpNumber';
-import { MoneyDisplay } from '@/components/MoneyDisplay';
-import { classifyTrade } from '@/lib/taxEngine';
-import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
-import { ChartTooltipCustom } from '@/components/ChartTooltipCustom';
+import Chart from 'react-apexcharts';
 import { useNavigate } from 'react-router-dom';
 import { Scissors, TrendingUp, AlertTriangle } from 'lucide-react';
 
@@ -30,8 +27,8 @@ export default function Overview() {
   // Monthly P&L
   const monthlyPnL = Array.from({ length: 12 }, (_, i) => {
     const month = (i + 3) % 12; // FY starts April
-    const monthTrades = trades.filter(t => t.sellDate && t.sellDate.getMonth() === month);
-    const pnl = monthTrades.reduce((s, t) => s + (t.sellPrice! - t.buyPrice) * t.quantity - t.brokerage, 0);
+    const monthTrades = trades.filter(t => t.sellDate?.getMonth() === month);
+    const pnl = monthTrades.reduce((s, t) => s + (t.sellPrice - t.buyPrice) * t.quantity - t.brokerage, 0);
     const names = ['Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar'];
     return { month: names[i], pnl: Math.round(pnl) };
   });
@@ -72,16 +69,39 @@ export default function Overview() {
         <div className="lg:col-span-3 card-finance p-5">
           <h3 className="text-sm font-medium text-foreground mb-4">Tax Breakdown by Category</h3>
           <div className="h-64">
-            <ResponsiveContainer>
-              <PieChart>
-                <Pie data={donutData} cx="50%" cy="50%" innerRadius={60} outerRadius={100} dataKey="value" paddingAngle={3}>
-                  {donutData.map((entry) => (
-                    <Cell key={entry.name} fill={COLORS[entry.name as keyof typeof COLORS] || COLORS.STCG} />
-                  ))}
-                </Pie>
-                <Tooltip content={<ChartTooltipCustom formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, '']} />} />
-              </PieChart>
-            </ResponsiveContainer>
+            <Chart
+              type="donut"
+              series={donutData.map(d => d.value)}
+              options={{
+                theme: {
+                  mode: 'dark',
+                },
+                chart: {
+                  toolbar: { show: false },
+                  background: 'transparent',
+                },
+                labels: donutData.map(d => d.name),
+                colors: donutData.map(d => COLORS[d.name as keyof typeof COLORS] || COLORS.STCG),
+                legend: {
+                  position: 'bottom',
+                  labels: { colors: '#94a3b8' },
+                },
+                tooltip: {
+                  theme: 'dark',
+                  y: {
+                    formatter: (value: number) => `₹${value.toLocaleString('en-IN')}`,
+                  },
+                },
+                plotOptions: {
+                  pie: {
+                    donut: {
+                      size: '65%',
+                    },
+                  },
+                },
+              } as any}
+              height="100%"
+            />
           </div>
           <div className="flex flex-wrap gap-4 justify-center">
             {donutData.map(d => (
@@ -129,21 +149,115 @@ export default function Overview() {
 
       {/* Monthly P&L */}
       <div className="card-finance p-5">
-        <h3 className="text-sm font-medium text-foreground mb-4">Monthly P&L — FY {useStore.getState().selectedFY}</h3>
-        <div className="h-64">
-          <ResponsiveContainer>
-            <BarChart data={monthlyPnL}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
-              <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12 }} axisLine={false} />
-              <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
-              <Tooltip content={<ChartTooltipCustom formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, 'P&L']} />} />
-              <Bar dataKey="pnl" radius={[4, 4, 0, 0]}>
-                {monthlyPnL.map((entry, i) => (
-                  <Cell key={i} fill={entry.pnl >= 0 ? '#00D4AA' : '#F43F5E'} />
-                ))}
-              </Bar>
-            </BarChart>
-          </ResponsiveContainer>
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-sm font-medium text-foreground">Monthly P&L — FY {useStore.getState().selectedFY}</h3>
+          <div className="flex gap-3 text-xs">
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-sm" style={{ background: '#00D4AA' }} />
+              <span className="text-muted-foreground">Profit</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <div className="w-3 h-3 rounded-sm" style={{ background: '#F43F5E' }} />
+              <span className="text-muted-foreground">Loss</span>
+            </div>
+          </div>
+        </div>
+        <div className="h-80">
+          <Chart
+            type="bar"
+            series={[{
+              name: 'P&L',
+              data: monthlyPnL.map(m => m.pnl),
+            }]}
+            options={{
+              theme: {
+                mode: 'dark',
+              },
+              chart: {
+                toolbar: { show: false },
+                background: 'transparent',
+                sparkline: {
+                  enabled: false,
+                },
+              },
+              xaxis: {
+                categories: monthlyPnL.map(m => m.month),
+                labels: {
+                  style: { colors: '#94a3b8', fontSize: '12px', fontWeight: 500 },
+                },
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+              },
+              yaxis: {
+                labels: {
+                  formatter: (value: number) => `₹${(value / 1000).toFixed(0)}k`,
+                  style: { colors: '#94a3b8', fontSize: '11px' },
+                },
+                axisBorder: { show: false },
+                axisTicks: { show: false },
+              },
+              plotOptions: {
+                bar: {
+                  borderRadius: 6,
+                  columnWidth: '50%',
+                  distributed: true,
+                  dataLabels: {
+                    position: 'top',
+                    maxHeight: 300,
+                  },
+                },
+              },
+              dataLabels: {
+                enabled: true,
+                formatter: (value: number) => {
+                  if (value === 0) return '';
+                  return `₹${(value / 1000).toFixed(1)}k`;
+                },
+                offsetY: -25,
+                style: {
+                  fontSize: '11px',
+                  fontWeight: 600,
+                  colors: ['#00D4AA'],
+                },
+              },
+              colors: monthlyPnL.map(d => d.pnl >= 0 ? '#00D4AA' : '#F43F5E'),
+              grid: {
+                show: true,
+                strokeDashArray: 3,
+                borderColor: 'rgba(255,255,255,0.04)',
+                padding: {
+                  bottom: 20,
+                },
+              },
+              states: {
+                hover: {
+                  filter: {
+                    type: 'darken',
+                    value: 0.15,
+                  },
+                },
+                active: {
+                  filter: {
+                    type: 'darken',
+                    value: 0.15,
+                  },
+                },
+              },
+              tooltip: {
+                theme: 'dark',
+                y: {
+                  formatter: (value: number) => `₹${value.toLocaleString('en-IN')}`,
+                  title: {
+                    formatter: () => '',
+                  },
+                },
+                x: {
+                  show: true,
+                },
+              },
+            } as any}
+            height="100%"
+          />
         </div>
       </div>
     </div>
