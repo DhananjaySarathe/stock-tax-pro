@@ -3,8 +3,18 @@ import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight
+  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2
 } from 'lucide-react';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 
 const navItems = [
   { to: '/dashboard/overview', icon: LayoutDashboard, label: 'Overview' },
@@ -35,9 +45,11 @@ export default function DashboardLayout() {
   const allTrades = useStore(s => s.allTrades);
   const selectedFY = useStore(s => s.selectedFY);
   const setSelectedFY = useStore(s => s.setSelectedFY);
+  const clearData = useStore(s => s.clearData);
   const navigate = useNavigate();
   const location = useLocation();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [showClearDialog, setShowClearDialog] = useState(false);
 
   useEffect(() => {
     if (allTrades.length === 0) navigate('/landing');
@@ -136,6 +148,47 @@ export default function DashboardLayout() {
               <option value="2026-27">FY 2026-27</option>
             </select>
             <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary">{trades.length} trades loaded ✓</span>
+            
+            {/* Clear & Re-import Button */}
+            <button
+              onClick={() => setShowClearDialog(true)}
+              className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-red-900/20 text-red-400 hover:bg-red-900/30 border border-red-600/30 transition-colors"
+              title="Clear all data and go back to import"
+            >
+              <Trash2 className="w-3 h-3" />
+              Clear Data
+            </button>
+
+            {/* Confirm Clear Dialog */}
+            <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+              <AlertDialogContent className="bg-[hsl(222,50%,8%)] border border-border">
+                <AlertDialogHeader>
+                  <AlertDialogTitle className="text-foreground flex items-center gap-2">
+                    <Trash2 className="w-5 h-5 text-red-400" />
+                    Clear All Data?
+                  </AlertDialogTitle>
+                  <AlertDialogDescription className="text-muted-foreground">
+                    This will permanently delete all your imported trades, holdings, and carry-forward losses.
+                    You will need to re-import your Excel files.
+                  </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                  <AlertDialogCancel className="bg-muted/30 text-muted-foreground border-border hover:bg-muted/50">
+                    Cancel
+                  </AlertDialogCancel>
+                  <AlertDialogAction
+                    className="bg-red-600 text-white hover:bg-red-700"
+                    onClick={() => {
+                      clearData();
+                      navigate('/landing');
+                    }}
+                  >
+                    Yes, Clear Everything
+                  </AlertDialogAction>
+                </AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
+            
             <div className="w-8 h-8 rounded-full bg-muted flex items-center justify-center text-xs text-muted-foreground">U</div>
           </div>
         </header>
