@@ -1,9 +1,9 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
-import { useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2, BookOpen, Briefcase
+  Sliders, FileText, BarChart2, BookOpen, Briefcase, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const navItems = [
@@ -39,6 +39,7 @@ export default function DashboardLayout() {
   const setSelectedFY = useStore(s => s.setSelectedFY);
   const navigate = useNavigate();
   const location = useLocation();
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
 
   useEffect(() => {
     if (allTrades.length === 0) navigate('/landing');
@@ -49,48 +50,78 @@ export default function DashboardLayout() {
   return (
     <div className="min-h-screen bg-background grid-bg flex">
       {/* Sidebar */}
-      <aside className="w-56 bg-[hsl(222,50%,8%)] border-r border-border flex flex-col fixed h-screen">
-        <div className="flex items-center gap-2 px-5 py-5">
-          <TrendingUp className="w-5 h-5 text-primary" />
-          <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+      <aside className={`${isSidebarCollapsed ? 'w-20' : 'w-56'} bg-[hsl(222,50%,8%)] border-r border-border flex flex-col fixed h-screen transition-all duration-300`}>
+        <div className="flex items-center justify-between px-5 py-5">
+          {!isSidebarCollapsed && (
+            <div className="flex items-center gap-2">
+              <TrendingUp className="w-5 h-5 text-primary" />
+              <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+            </div>
+          )}
+          <button
+            onClick={() => setIsSidebarCollapsed(!isSidebarCollapsed)}
+            className="p-1.5 hover:bg-muted/30 rounded-lg transition-colors ml-auto"
+            title={isSidebarCollapsed ? 'Expand' : 'Collapse'}
+          >
+            {isSidebarCollapsed ? (
+              <ChevronRight className="w-4 h-4 text-muted-foreground" />
+            ) : (
+              <ChevronLeft className="w-4 h-4 text-muted-foreground" />
+            )}
+          </button>
         </div>
 
         <nav className="flex-1 px-2 space-y-0.5">
           {navItems.map(item => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all group relative ${
-                  isActive
-                    ? 'text-primary bg-primary/[0.08]'
-                    : 'text-muted-foreground hover:bg-muted/30'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  {isActive && (
-                    <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
-                  )}
-                  <item.icon className="w-4 h-4" />
-                  <span className="flex-1">{item.label}</span>
-                  {item.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
-                  )}
-                </>
+            <div key={item.to} className="relative group">
+              <NavLink
+                to={item.to}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+                    isActive
+                      ? 'text-primary bg-primary/[0.08]'
+                      : 'text-muted-foreground hover:bg-muted/30'
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    {isActive && (
+                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
+                    )}
+                    <item.icon className="w-4 h-4 flex-shrink-0" />
+                    {!isSidebarCollapsed && (
+                      <>
+                        <span className="flex-1">{item.label}</span>
+                        {item.badge && (
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
+                        )}
+                      </>
+                    )}
+                  </>
+                )}
+              </NavLink>
+              
+              {/* Tooltip on hover when collapsed */}
+              {isSidebarCollapsed && (
+                <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+                  {item.label}
+                  {item.badge && <span className="ml-2 text-secondary">({item.badge})</span>}
+                </div>
               )}
-            </NavLink>
+            </div>
           ))}
         </nav>
 
-        <div className="p-4">
-          <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
-        </div>
+        {!isSidebarCollapsed && (
+          <div className="p-4">
+            <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
+          </div>
+        )}
       </aside>
 
       {/* Main content */}
-      <div className="ml-56 flex-1 flex flex-col">
+      <div className={`${isSidebarCollapsed ? 'ml-20' : 'ml-56'} flex-1 flex flex-col transition-all duration-300`}>
         {/* Top Bar */}
         <header className="h-14 bg-[hsl(222,50%,8%)] border-b border-border flex items-center justify-between px-6 sticky top-0 z-10">
           <h1 className="font-semibold text-foreground">{sectionTitles[location.pathname] || 'Dashboard'}</h1>

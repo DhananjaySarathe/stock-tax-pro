@@ -1,13 +1,13 @@
 import { Trade, Holding, TaxSummary, CarryForwardLoss, SimulationState } from './types';
 
-const STCG_RATE = 0.20;
+const STCG_RATE = 0.2;
 const LTCG_RATE = 0.125;
 const LTCG_EXEMPTION = 125000;
 
 const FMV_MAP: Record<string, number> = {
-  RELIANCE: 886.0, HDFCBANK: 1843.0, INFY: 1117.0, TCS: 2876.0,
-  BAJFINANCE: 1690.0, TATAMOTORS: 385.0, WIPRO: 295.0, ICICIBANK: 294.0,
-  SBIN: 292.0, ADANIENT: 168.0,
+  RELIANCE: 886, HDFCBANK: 1843, INFY: 1117, TCS: 2876,
+  BAJFINANCE: 1690, TATAMOTORS: 385, WIPRO: 295, ICICIBANK: 294,
+  SBIN: 292, ADANIENT: 168,
 };
 
 export function classifyTrade(trade: Trade): "STCG" | "LTCG" | "INTRADAY" | "FNO" {
@@ -100,14 +100,24 @@ export function computeFullTax(trades: Trade[]): TaxSummary {
 
 export function applyCarryForwardLosses(tax: TaxSummary, losses: CarryForwardLoss[]): TaxSummary {
   const sorted = [...losses].sort((a, b) => a.fy.localeCompare(b.fy));
+  
   let stcgNet = tax.stcgGains - tax.stcgLosses;
   let ltcgNet = tax.ltcgGains - tax.ltcgLosses;
 
   sorted.forEach(l => {
-    if (l.stcl > 0 && stcgNet > 0) {
-      const offset = Math.min(l.stcl, stcgNet);
-      stcgNet -= offset;
+    // India's carry-forward offset rules:
+    // STCL offset against STCG first, then LTCG
+    if (l.stcl > 0) {
+      const offsetToSTCG = Math.min(l.stcl, stcgNet);
+      stcgNet -= offsetToSTCG;
+      const remainingSTCL = l.stcl - offsetToSTCG;
+      
+      // Remaining STCL offsets LTCG
+      const offsetToLTCG = Math.min(remainingSTCL, ltcgNet);
+      ltcgNet -= offsetToLTCG;
     }
+    
+    // LTCL only offsets LTCG (not STCG)
     if (l.ltcl > 0 && ltcgNet > 0) {
       const offset = Math.min(l.ltcl, ltcgNet);
       ltcgNet -= offset;
@@ -129,8 +139,8 @@ export function applyCarryForwardLosses(tax: TaxSummary, losses: CarryForwardLos
 }
 
 export function simulateSale(holdings: Holding[], simState: SimulationState, currentTax: TaxSummary): TaxSummary {
-  let additionalSTCGLoss = 0;
-  let additionalLTCGLoss = 0;
+  let additionalSTCL = 0;  // Short-term capital losses
+  let additionalLTCL = 0;  // Long-term capital losses
 
   Object.entries(simState).forEach(([symbol, qty]) => {
     if (qty <= 0) return;
@@ -139,14 +149,31 @@ export function simulateSale(holdings: Holding[], simState: SimulationState, cur
     const pnlPerShare = h.currentPrice - h.avgBuyPrice;
     const totalPnl = pnlPerShare * qty;
     if (totalPnl < 0) {
-      if (h.category === "STCG") additionalSTCGLoss += Math.abs(totalPnl);
-      else additionalLTCGLoss += Math.abs(totalPnl);
+      if (h.category === "STCG") additionalSTCL += Math.abs(totalPnl);
+      else additionalLTCL += Math.abs(totalPnl);
     }
   });
 
-  const newSTCGNet = Math.max(0, currentTax.stcgGains - currentTax.stcgLosses - additionalSTCGLoss);
-  const newLTCGNet = Math.max(0, currentTax.ltcgGains - currentTax.ltcgLosses - additionalLTCGLoss);
+  // India's loss offset rules:
+  // STCL offsets STCG first, then remaining STCL offsets LTCG
+  // LTCL offsets only LTCG (not STCG)
+  
+  // Step 1: STCL offsets STCG net gains
+  const stcgNetGains = currentTax.stcgGains - currentTax.stcgLosses;
+  const stclUsedForSTCG = Math.min(additionalSTCL, stcgNetGains);
+  const stclRemaining = additionalSTCL - stclUsedForSTCG;
+  const newSTCGNet = Math.max(0, stcgNetGains - stclUsedForSTCG);
 
+  // Step 2: Remaining STCL offsets LTCG net gains
+  const ltcgNetGains = currentTax.ltcgGains - currentTax.ltcgLosses;
+  const stclUsedForLTCG = Math.min(stclRemaining, ltcgNetGains);
+  
+  // Step 3: LTCL offsets remaining LTCG gains
+  const ltcgRemainingAfterSTCL = ltcgNetGains - stclUsedForLTCG;
+  const ltclUsedForLTCG = Math.min(additionalLTCL, ltcgRemainingAfterSTCL);
+  const newLTCGNet = Math.max(0, ltcgRemainingAfterSTCL - ltclUsedForLTCG);
+
+  // Calculate taxes
   const stcgTax = newSTCGNet * STCG_RATE;
   const ltcgExemption = Math.min(newLTCGNet, LTCG_EXEMPTION);
   const ltcgTax = Math.max(0, newLTCGNet - LTCG_EXEMPTION) * LTCG_RATE;
@@ -168,11 +195,28 @@ export function calculateHarvestSaving(holding: Holding, qtyToSell: number, curr
   if (qtyToSell <= 0) return 0;
   const pnl = (holding.currentPrice - holding.avgBuyPrice) * qtyToSell;
   if (pnl >= 0) return 0;
+  
   const loss = Math.abs(pnl);
-  const rate = holding.category === "STCG" ? STCG_RATE : LTCG_RATE;
-  const relevantGains = holding.category === "STCG"
-    ? Math.max(0, currentTax.stcgGains - currentTax.stcgLosses)
-    : Math.max(0, currentTax.ltcgGains - currentTax.ltcgLosses - LTCG_EXEMPTION);
-  const offsetable = Math.min(loss, relevantGains);
-  return offsetable * rate;
+  
+  // India's loss offset rules:
+  // STCL (short-term capital loss) can offset STCG (20% rate) and LTCG (12.5% rate)
+  // LTCL (long-term capital loss) can ONLY offset LTCG (12.5% rate)
+  
+  if (holding.category === 'STCG') {
+    // STCL: First offset STCG gains, then LTCG gains
+    const stcgGainsAvailable = Math.max(0, currentTax.stcgGains - currentTax.stcgLosses);
+    const offsetToSTCG = Math.min(loss, stcgGainsAvailable);
+    const remainingLoss = loss - offsetToSTCG;
+    
+    const ltcgGainsAvailable = Math.max(0, currentTax.ltcgGains - currentTax.ltcgLosses - LTCG_EXEMPTION);
+    const offsetToLTCG = Math.min(remainingLoss, ltcgGainsAvailable);
+    
+    const savings = (offsetToSTCG * STCG_RATE) + (offsetToLTCG * LTCG_RATE);
+    return savings;
+  } else {
+    // LTCL: Can ONLY offset LTCG gains (not STCG)
+    const ltcgGainsAvailable = Math.max(0, currentTax.ltcgGains - currentTax.ltcgLosses - LTCG_EXEMPTION);
+    const offsetable = Math.min(loss, ltcgGainsAvailable);
+    return offsetable * LTCG_RATE;
+  }
 }
