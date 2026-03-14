@@ -3,7 +3,7 @@ import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2, BookOpen, Briefcase, ChevronLeft, ChevronRight
+  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight
 } from 'lucide-react';
 
 const navItems = [
@@ -15,7 +15,6 @@ const navItems = [
   { to: '/dashboard/carry-forward', icon: RotateCcw, label: 'Carry Forward' },
   { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation' },
   { to: '/dashboard/itr-summary', icon: FileText, label: 'ITR Summary' },
-  { to: '/dashboard/year-comparison', icon: BarChart2, label: 'Year Comparison' },
   { to: '/dashboard/guide', icon: BookOpen, label: 'Guide' },
 ];
 
@@ -28,7 +27,6 @@ const sectionTitles: Record<string, string> = {
   '/dashboard/carry-forward': 'Carry Forward Losses',
   '/dashboard/simulation': 'Tax Simulation',
   '/dashboard/itr-summary': 'ITR Summary',
-  '/dashboard/year-comparison': 'Year Comparison',
   '/dashboard/guide': 'Guide',
 };
 
