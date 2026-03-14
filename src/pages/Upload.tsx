@@ -1,20 +1,19 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CloudUpload, Check, ChevronDown, TrendingUp, FileText, FileSpreadsheet, AlertTriangle, Pencil } from 'lucide-react';
+import { CloudUpload, Check, ChevronDown, TrendingUp, FileText, FileSpreadsheet, AlertTriangle, Pencil, Lock } from 'lucide-react';
 import { parsePnLFile, pnlToTrades } from '@/lib/pnlParser';
-import { parseDPPdf, holdingLotsToHoldings } from '@/lib/dpParser';
+import { parsePortfolioFile, mergePortfolioWithPnlHoldings, PortfolioParseResult } from '@/lib/portfolioParser';
 import { useStore } from '@/store/useStore';
 import { generateMockTrades, generateMockHoldings, generateMockCarryForwardLosses } from '@/lib/mockData';
-import { PnLSummary, HoldingLot } from '@/lib/types';
+import { PnLSummary, Holding } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 
-type UploadStep = 'pnl' | 'dp' | 'review';
+type UploadStep = 'pnl' | 'portfolio' | 'review';
 
 export default function UploadPage() {
   const navigate = useNavigate();
   const { loadData, setCarryForwardLosses } = useStore();
 
-  // Step tracking
   const [step, setStep] = useState<UploadStep>('pnl');
 
   // P&L file state
@@ -24,12 +23,17 @@ export default function UploadPage() {
   const [pnlDone, setPnlDone] = useState(false);
   const [pnlData, setPnlData] = useState<PnLSummary | null>(null);
 
-  // DP file state
-  const [dpDragOver, setDpDragOver] = useState(false);
-  const [dpUploading, setDpUploading] = useState(false);
-  const [dpFileName, setDpFileName] = useState('');
-  const [dpDone, setDpDone] = useState(false);
-  const [dpHoldings, setDpHoldings] = useState<HoldingLot[]>([]);
+  // Portfolio file state
+  const [portDragOver, setPortDragOver] = useState(false);
+  const [portUploading, setPortUploading] = useState(false);
+  const [portFileName, setPortFileName] = useState('');
+  const [portDone, setPortDone] = useState(false);
+  const [portData, setPortData] = useState<PortfolioParseResult | null>(null);
+
+  // Password prompt state
+  const [needsPassword, setNeedsPassword] = useState(false);
+  const [password, setPassword] = useState('');
+  const [pendingPortFile, setPendingPortFile] = useState<File | null>(null);
 
   // Common state
   const [error, setError] = useState('');
@@ -56,27 +60,6 @@ export default function UploadPage() {
       }
       setPnlData(pnl);
 
-      // If the Tax PnL file contains open holdings, auto-populate them
-      if (pnl.openHoldings && pnl.openHoldings.length > 0) {
-        const holdingsFromPnl: HoldingLot[] = pnl.openHoldings.map((h, idx) => ({
-          id: `pnl-holding-${idx}`,
-          isin: h.isin || '',
-          scriptName: h.symbol,
-          symbol: h.symbol,
-          quantity: h.quantity,
-          earliestCreditDate: null,
-          creditDates: [],
-          costPrice: h.avgBuyPrice > 0 ? h.avgBuyPrice : null,
-          currentMarketPrice: h.currentPrice,
-          requiresManualInput: h.avgBuyPrice <= 0,
-          holdingPeriodDays: h.holdingPeriod,
-          category: h.category,
-        }));
-        setDpHoldings(holdingsFromPnl);
-        setDpDone(true);
-        setDpFileName('Extracted from Tax P&L');
-      }
-
       // Auto-detect FY from the file if available
       if (pnl.financialYear) {
         const fyMatch = pnl.financialYear.match(/(\d{4})-(\d{4})/);
@@ -98,29 +81,45 @@ export default function UploadPage() {
     }
   }, []);
 
-  // Process DP PDF file
-  const processDPFile = useCallback(async (file: File) => {
+  // Process Portfolio Excel file
+  const processPortfolioFile = useCallback(async (file: File, pwd?: string) => {
     setError('');
-    setDpFileName(file.name);
-    setDpUploading(true);
+    setPortFileName(file.name);
+    setPortUploading(true);
+    setNeedsPassword(false);
     try {
-      const holdings = await parseDPPdf(file);
-      if (holdings.length === 0) {
-        setError("No holdings found in this DP statement. Make sure it's an AngelOne DP Transaction Cum Holding Statement.");
-        setDpUploading(false);
+      const result = await parsePortfolioFile(file, pwd);
+      if (result.holdings.length === 0) {
+        setError("No holdings found in this file. Make sure it's your AngelOne Portfolio / Holding Details export.");
+        setPortUploading(false);
         return;
       }
-      setDpHoldings(holdings);
+      setPortData(result);
+      setPendingPortFile(null);
+      setPassword('');
       setTimeout(() => {
-        setDpUploading(false);
-        setDpDone(true);
+        setPortUploading(false);
+        setPortDone(true);
       }, 1000);
-    } catch (e) {
-      console.error('DP parse error:', e);
-      setError("We couldn't read this PDF. Make sure it's an AngelOne DP Transaction Cum Holding Statement.");
-      setDpUploading(false);
+    } catch (e: any) {
+      if (e.message === 'PASSWORD_REQUIRED') {
+        setPortUploading(false);
+        setNeedsPassword(true);
+        setPendingPortFile(file);
+        setError('');
+        return;
+      }
+      console.error('Portfolio parse error:', e);
+      setError("We couldn't read this file. Make sure it's an AngelOne Holding Details export (.xlsx/.csv).");
+      setPortUploading(false);
     }
   }, []);
+
+  const handlePasswordSubmit = useCallback(() => {
+    if (pendingPortFile && password) {
+      processPortfolioFile(pendingPortFile, password);
+    }
+  }, [pendingPortFile, password, processPortfolioFile]);
 
   const handlePnlDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
@@ -129,43 +128,23 @@ export default function UploadPage() {
     if (file) processPnlFile(file);
   }, [processPnlFile]);
 
-  const handleDPDrop = useCallback((e: React.DragEvent) => {
+  const handlePortDrop = useCallback((e: React.DragEvent) => {
     e.preventDefault();
-    setDpDragOver(false);
+    setPortDragOver(false);
     const file = e.dataTransfer.files[0];
-    if (file) processDPFile(file);
-  }, [processDPFile]);
-
-  const updateHoldingCost = (lotId: string, costPrice: number) => {
-    setDpHoldings(prev => prev.map(h =>
-      h.id === lotId
-        ? { ...h, costPrice, requiresManualInput: false, currentMarketPrice: h.currentMarketPrice || costPrice }
-        : h
-    ));
-  };
-
-  const updateHoldingCMP = (lotId: string, cmp: number) => {
-    setDpHoldings(prev => prev.map(h =>
-      h.id === lotId ? { ...h, currentMarketPrice: cmp } : h
-    ));
-  };
+    if (file) processPortfolioFile(file);
+  }, [processPortfolioFile]);
 
   const handleContinue = () => {
     if (step === 'pnl' && pnlDone) {
-      setStep('dp');
+      setStep('portfolio');
       setError('');
       return;
     }
 
-    if (step === 'dp' && dpDone) {
+    if (step === 'portfolio') {
       setStep('review');
       setError('');
-      return;
-    }
-
-    if (step === 'dp' && !dpDone) {
-      // Skip DP upload - proceed with just P&L data
-      finalizeDashboard();
       return;
     }
 
@@ -180,10 +159,12 @@ export default function UploadPage() {
 
     const trades = pnlToTrades(pnlData);
 
-    // Use holdings from: 1) DP upload, 2) Tax PnL open holdings, 3) mock data
-    let holdings;
-    if (dpHoldings.length > 0) {
-      holdings = holdingLotsToHoldings(dpHoldings);
+    // Build holdings: prefer portfolio file, enrich with PnL open holdings classification
+    let holdings: Holding[];
+    if (portData && portData.holdings.length > 0) {
+      // Portfolio file is primary source for holdings
+      const pnlOpenHoldings = pnlData.openHoldings || [];
+      holdings = mergePortfolioWithPnlHoldings(portData.holdings, pnlOpenHoldings);
     } else if (pnlData.openHoldings && pnlData.openHoldings.length > 0) {
       holdings = pnlData.openHoldings;
     } else {
@@ -203,7 +184,6 @@ export default function UploadPage() {
       })).filter(l => l.stcl + l.ltcl + l.speculativeLoss + l.nonSpeculativeLoss > 0);
     }
 
-    // Set the selected FY BEFORE loading data so filtering applies correctly
     useStore.getState().setSelectedFY(fy);
     useStore.getState().setPnlSummary(pnlData);
     loadData(trades, holdings, cfData);
@@ -222,7 +202,7 @@ export default function UploadPage() {
     ? pnlData.deliveryTrades.length + pnlData.intradayTrades.length + pnlData.derivativeTrades.length
     : 0;
 
-  const holdingsNeedingInput = dpHoldings.filter(h => h.requiresManualInput);
+  const lossHoldings = portData ? portData.holdings.filter(h => h.unrealizedPnL < 0) : [];
 
   return (
     <div className="min-h-screen bg-background grid-bg flex flex-col">
@@ -236,9 +216,9 @@ export default function UploadPage() {
         <div className="w-full max-w-2xl space-y-8">
           {/* Progress Steps */}
           <div className="flex items-center gap-2 justify-center">
-            <StepPill number={1} label="P&L Statement" active={step === 'pnl'} done={pnlDone} />
+            <StepPill number={1} label="Tax P&L" active={step === 'pnl'} done={pnlDone} />
             <div className="w-8 h-px bg-border" />
-            <StepPill number={2} label="DP Holdings" active={step === 'dp'} done={dpDone} />
+            <StepPill number={2} label="Portfolio" active={step === 'portfolio'} done={portDone} />
             <div className="w-8 h-px bg-border" />
             <StepPill number={3} label="Dashboard" active={step === 'review'} done={false} />
           </div>
@@ -248,7 +228,7 @@ export default function UploadPage() {
             <>
               <div className="text-center space-y-2">
                 <h1 className="text-3xl font-bold text-foreground">Upload your Tax P&L Statement</h1>
-                <p className="text-muted-foreground">This gives us your realized gains, losses, open holdings, and trade history across Delivery, Intraday, and F&O.</p>
+                <p className="text-muted-foreground">This gives us your realized gains, losses, and trade history across Delivery, Intraday, and F&O.</p>
               </div>
 
               <UploadZone
@@ -289,95 +269,108 @@ export default function UploadPage() {
             </>
           )}
 
-          {/* Step 2: DP Holdings Upload */}
-          {step === 'dp' && (
+          {/* Step 2: Portfolio Upload */}
+          {step === 'portfolio' && (
             <>
               <div className="text-center space-y-2">
                 <h1 className="text-3xl font-bold text-foreground">
-                  {dpDone ? 'Holdings Loaded' : 'Upload your DP Holding Statement'}
+                  {portDone ? 'Portfolio Loaded' : 'Upload your Portfolio / Holding Details'}
                 </h1>
                 <p className="text-muted-foreground">
-                  {dpDone && dpFileName === 'Extracted from Tax P&L'
-                    ? `We found ${dpHoldings.length} holdings in your Tax P&L file. You can review them below or upload a DP statement for more detail.`
-                    : 'This tells us your current unrealized positions — essential for the Tax Loss Harvesting simulator.'}
+                  {portDone
+                    ? `${portData?.holdings.length} holdings loaded with accurate buy prices and current values.`
+                    : 'This tells us what you currently hold — essential for Tax Loss Harvesting suggestions.'}
                 </p>
               </div>
 
-              <UploadZone
-                accept=".pdf"
-                dragOver={dpDragOver}
-                uploading={dpUploading}
-                done={dpDone}
-                fileName={dpFileName}
-                error={error}
-                icon={<FileText className={`w-12 h-12 text-primary transition-transform ${dpDragOver ? 'scale-110' : ''}`} />}
-                label="Drop your AngelOne DP Transaction Cum Holding Statement (PDF)"
-                successLabel={`${dpHoldings.length} holdings found across ${dpHoldings.length} stocks`}
-                onDragOver={() => setDpDragOver(true)}
-                onDragLeave={() => setDpDragOver(false)}
-                onDrop={handleDPDrop}
-                onFileChange={(e) => {
-                  const file = e.target.files?.[0];
-                  if (file) processDPFile(file);
-                }}
-                inputId="dp-file-input"
-              />
+              {!needsPassword && (
+                <UploadZone
+                  accept=".csv,.xlsx,.xls"
+                  dragOver={portDragOver}
+                  uploading={portUploading}
+                  done={portDone}
+                  fileName={portFileName}
+                  error={error}
+                  icon={<FileText className={`w-12 h-12 text-primary transition-transform ${portDragOver ? 'scale-110' : ''}`} />}
+                  label="Drop your AngelOne Holding Details (Excel .xlsx / .csv)"
+                  successLabel={`${portData?.holdings.length ?? 0} holdings — ₹${portData?.totalPnL?.toLocaleString('en-IN') ?? 0} unrealized P&L`}
+                  onDragOver={() => setPortDragOver(true)}
+                  onDragLeave={() => setPortDragOver(false)}
+                  onDrop={handlePortDrop}
+                  onFileChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) processPortfolioFile(file);
+                  }}
+                  inputId="port-file-input"
+                />
+              )}
 
-              {dpDone && dpHoldings.length > 0 && (
+              {/* Password prompt */}
+              {needsPassword && (
+                <div className="card-finance p-6 space-y-4 animate-fade-in">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
+                      <Lock className="w-5 h-5 text-warning" />
+                    </div>
+                    <div>
+                      <h3 className="text-sm font-semibold text-foreground">File is Password Protected</h3>
+                      <p className="text-xs text-muted-foreground">AngelOne typically uses your PAN number or Client ID as the password.</p>
+                    </div>
+                  </div>
+                  <div className="flex gap-3">
+                    <Input
+                      type="password"
+                      placeholder="Enter file password (e.g., your PAN)"
+                      value={password}
+                      onChange={(e) => setPassword(e.target.value)}
+                      onKeyDown={(e) => e.key === 'Enter' && handlePasswordSubmit()}
+                      className="flex-1"
+                      autoFocus
+                    />
+                    <button
+                      onClick={handlePasswordSubmit}
+                      disabled={!password}
+                      className="px-5 py-2 rounded-lg bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 disabled:opacity-30 transition-opacity"
+                    >
+                      Unlock
+                    </button>
+                  </div>
+                  {error && <p className="text-destructive text-xs">{error}</p>}
+                  <button
+                    onClick={() => {
+                      setNeedsPassword(false);
+                      setPendingPortFile(null);
+                      setPassword('');
+                      setPortFileName('');
+                    }}
+                    className="text-xs text-muted-foreground hover:text-foreground transition-colors"
+                  >
+                    ← Try a different file
+                  </button>
+                </div>
+              )}
+
+              {/* Portfolio summary */}
+              {portDone && portData && (
                 <div className="card-finance p-4 space-y-3 animate-fade-in">
-                  <div className="flex items-center gap-2">
-                    <AlertTriangle className="w-4 h-4 text-warning" />
-                    <h3 className="text-xs font-medium text-warning uppercase tracking-wider">
-                      {holdingsNeedingInput.length} holdings need buy price input
-                    </h3>
+                  <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Portfolio Summary</h3>
+                  <div className="grid grid-cols-3 gap-3">
+                    <SummaryCard label="Total Holdings" value={portData.holdings.length} />
+                    <SummaryCard label="Invested Value" value={`₹${portData.totalInvestment.toLocaleString('en-IN')}`} />
+                    <SummaryCard label="Current Value" value={`₹${portData.totalCurrentValue.toLocaleString('en-IN')}`} />
                   </div>
-                  <p className="text-xs text-muted-foreground">
-                    DP statements don't include purchase prices. Enter them below for accurate harvesting calculations, or skip to use estimates.
-                  </p>
+                  <div className="grid grid-cols-2 gap-3">
+                    <SummaryCard label="Overall P&L" value={`₹${portData.totalPnL.toLocaleString('en-IN')}`} isPositive={portData.totalPnL >= 0} />
+                    <SummaryCard label="Loss Positions" value={`${lossHoldings.length} stocks`} isPositive={false} />
+                  </div>
 
-                  <div className="space-y-2 max-h-[300px] overflow-y-auto pr-2">
-                    {dpHoldings.map(h => (
-                      <div key={h.id} className="flex items-center gap-3 p-2 rounded-lg bg-muted/30">
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className="text-sm font-medium text-foreground truncate">{h.symbol}</span>
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-muted text-muted-foreground">{h.isin}</span>
-                            <span className={`text-[10px] px-1.5 py-0.5 rounded ${h.category === 'LTCG' ? 'bg-primary/10 text-primary' : 'bg-destructive/10 text-destructive'}`}>
-                              {h.category}
-                            </span>
-                          </div>
-                          <span className="text-xs text-muted-foreground">
-                            Qty: {h.quantity} · {h.earliestCreditDate ? `Since ${h.earliestCreditDate}` : 'Date unknown'}
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          <div className="w-24">
-                            <label className="text-[10px] text-muted-foreground">Buy Price</label>
-                            <Input
-                              type="number"
-                              placeholder="₹ Cost"
-                              className="h-7 text-xs font-mono"
-                              value={h.costPrice ?? ''}
-                              onChange={(e) => updateHoldingCost(h.id, parseFloat(e.target.value) || 0)}
-                            />
-                          </div>
-                          <div className="w-24">
-                            <label className="text-[10px] text-muted-foreground">Current Price</label>
-                            <Input
-                              type="number"
-                              placeholder="₹ CMP"
-                              className="h-7 text-xs font-mono"
-                              value={h.currentMarketPrice || ''}
-                              onChange={(e) => updateHoldingCMP(h.id, parseFloat(e.target.value) || 0)}
-                            />
-                          </div>
-                        </div>
-                        {h.requiresManualInput && (
-                          <Pencil className="w-3.5 h-3.5 text-warning flex-shrink-0" />
-                        )}
-                      </div>
-                    ))}
-                  </div>
+                  {lossHoldings.length > 0 && (
+                    <div className="pt-2 border-t border-border">
+                      <p className="text-xs text-primary font-medium">
+                        💡 {lossHoldings.length} positions with unrealized losses — Tax Harvesting opportunities ahead!
+                      </p>
+                    </div>
+                  )}
                 </div>
               )}
             </>
@@ -391,7 +384,6 @@ export default function UploadPage() {
                 <p className="text-muted-foreground">Configure your financial year and carry-forward losses before viewing your dashboard.</p>
               </div>
 
-              {/* Summary of loaded data */}
               <div className="card-finance p-4 space-y-3">
                 <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data Loaded</h3>
                 <div className="grid grid-cols-2 gap-3">
@@ -405,8 +397,8 @@ export default function UploadPage() {
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
                     <FileText className="w-5 h-5 text-primary" />
                     <div>
-                      <p className="text-sm font-medium text-foreground">{dpHoldings.length} Current Holdings</p>
-                      <p className="text-xs text-muted-foreground">{dpFileName || 'Using estimates'}</p>
+                      <p className="text-sm font-medium text-foreground">{portData?.holdings.length ?? 0} Current Holdings</p>
+                      <p className="text-xs text-muted-foreground">{portFileName || 'Not uploaded'}</p>
                     </div>
                   </div>
                 </div>
@@ -423,15 +415,16 @@ export default function UploadPage() {
               {showHelp && (
                 <div className="card-finance p-4 text-sm text-muted-foreground space-y-3">
                   <div>
-                    <p className="font-medium text-foreground mb-1">📊 P&L Statement:</p>
-                    <p>1. Log in to AngelOne web → Go to Portfolio → Reports</p>
-                    <p>2. Select "Profit & Loss" report</p>
-                    <p>3. Choose date range and download as Excel (.xlsx)</p>
+                    <p className="font-medium text-foreground mb-1">📊 Tax P&L Statement:</p>
+                    <p>1. Log in to AngelOne web → Go to My Account → Tax P&L</p>
+                    <p>2. Select the Financial Year</p>
+                    <p>3. Click "Download" to get the .xlsx file</p>
                   </div>
                   <div>
-                    <p className="font-medium text-foreground mb-1">📄 DP Holding Statement:</p>
-                    <p>1. Go to Portfolio → Holdings → "DP Transaction Cum Holding Statement"</p>
-                    <p>2. Select FY period and download as PDF</p>
+                    <p className="font-medium text-foreground mb-1">📄 Portfolio / Holding Details:</p>
+                    <p>1. Go to Portfolio → Holdings</p>
+                    <p>2. Click "Download" or "Export" to get your holding details Excel</p>
+                    <p className="text-xs text-muted-foreground/70 mt-1">Note: This file may be password-protected with your PAN number.</p>
                   </div>
                 </div>
               )}
@@ -448,8 +441,8 @@ export default function UploadPage() {
             Try with Demo Data →
           </button>
 
-          {/* FY Selector + Carry Forward (only on review step or pnl step) */}
-          {(step === 'review' || step === 'pnl') && (
+          {/* FY Selector + Carry Forward (on review step) */}
+          {step === 'review' && (
             <>
               <div className="card-finance p-4 flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">Financial Year</span>
@@ -511,7 +504,7 @@ export default function UploadPage() {
           <div className="flex gap-3">
             {step !== 'pnl' && (
               <button
-                onClick={() => setStep(step === 'review' ? 'dp' : 'pnl')}
+                onClick={() => setStep(step === 'review' ? 'portfolio' : 'pnl')}
                 className="px-6 py-3.5 rounded-xl font-semibold text-sm border border-border text-muted-foreground hover:bg-muted transition-colors"
               >
                 ← Back
@@ -519,14 +512,23 @@ export default function UploadPage() {
             )}
             <button
               onClick={handleContinue}
-              disabled={step === 'pnl' && !pnlDone}
+              disabled={(step === 'pnl' && !pnlDone) || (step === 'portfolio' && !portDone)}
               className="flex-1 bg-primary text-primary-foreground py-3.5 rounded-xl font-semibold text-base hover:opacity-90 transition-opacity disabled:opacity-30 disabled:cursor-not-allowed"
             >
-              {step === 'pnl' ? 'Continue to DP Holdings →' :
-               step === 'dp' ? (dpDone ? 'Review & Continue →' : 'Skip DP Upload & Continue →') :
+              {step === 'pnl' ? 'Continue to Portfolio →' :
+               step === 'portfolio' ? 'Review & Continue →' :
                'Go to Dashboard →'}
             </button>
           </div>
+
+          {step === 'portfolio' && !portDone && (
+            <button
+              onClick={() => { setStep('review'); setError(''); }}
+              className="text-xs text-muted-foreground hover:text-foreground w-full text-center transition-colors"
+            >
+              Skip — I don't have a portfolio file (Tax Harvesting will use limited data)
+            </button>
+          )}
         </div>
       </div>
     </div>
