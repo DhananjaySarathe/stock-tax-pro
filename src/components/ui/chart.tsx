@@ -152,12 +152,15 @@ const ChartTooltipContent = React.forwardRef<
 
     return (
       <div
-        ref={ref}
-        className={cn(
-          "grid min-w-[8rem] items-start gap-1.5 rounded-lg border border-border/50 bg-background px-2.5 py-1.5 text-xs shadow-xl",
-          className,
-        )}
-      >
+          ref={ref}
+          className={cn(
+            // High-contrast tooltip styling with dark-mode overrides
+            "grid min-w-[8rem] items-start gap-1.5 rounded-lg px-2.5 py-1.5 text-xs shadow-xl",
+            "bg-white/95 text-slate-900 border-slate-200",
+            "dark:bg-slate-900 dark:text-slate-100 dark:border-slate-700",
+            className,
+          )}
+        >
         {!nestLabel ? tooltipLabel : null}
         <div className="grid gap-1.5">
           {payload.map((item, index) => {
@@ -205,7 +208,7 @@ const ChartTooltipContent = React.forwardRef<
                     >
                       <div className="grid gap-1.5">
                         {nestLabel ? tooltipLabel : null}
-                        <span className="text-muted-foreground">{itemConfig?.label || item.name}</span>
+                        <span className="text-slate-700 dark:text-slate-200">{itemConfig?.label || item.name}</span>
                       </div>
                       {item.value && (
                         <span className="font-mono font-medium tabular-nums text-foreground">

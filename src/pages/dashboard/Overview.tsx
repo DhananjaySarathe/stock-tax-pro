@@ -4,6 +4,7 @@ import { CountUpNumber } from '@/components/CountUpNumber';
 import { MoneyDisplay } from '@/components/MoneyDisplay';
 import { classifyTrade } from '@/lib/taxEngine';
 import { PieChart, Pie, Cell, Tooltip, ResponsiveContainer, BarChart, Bar, XAxis, YAxis, CartesianGrid } from 'recharts';
+import { ChartTooltipCustom } from '@/components/ChartTooltipCustom';
 import { useNavigate } from 'react-router-dom';
 import { Scissors, TrendingUp, AlertTriangle } from 'lucide-react';
 
@@ -78,11 +79,7 @@ export default function Overview() {
                     <Cell key={entry.name} fill={COLORS[entry.name as keyof typeof COLORS] || COLORS.STCG} />
                   ))}
                 </Pie>
-                <Tooltip
-                  contentStyle={{ background: '#111827', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 8 }}
-                  labelStyle={{ color: '#F1F5F9' }}
-                  formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, '']}
-                />
+                <Tooltip content={<ChartTooltipCustom formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, '']} />} />
               </PieChart>
             </ResponsiveContainer>
           </div>
@@ -139,10 +136,7 @@ export default function Overview() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
               <XAxis dataKey="month" tick={{ fill: '#94A3B8', fontSize: 12 }} axisLine={false} />
               <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
-              <Tooltip
-                contentStyle={{ background: '#111827', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 8 }}
-                formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, 'P&L']}
-              />
+              <Tooltip content={<ChartTooltipCustom formatter={(value: number) => [`₹${value.toLocaleString('en-IN')}`, 'P&L']} />} />
               <Bar dataKey="pnl" radius={[4, 4, 0, 0]}>
                 {monthlyPnL.map((entry, i) => (
                   <Cell key={i} fill={entry.pnl >= 0 ? '#00D4AA' : '#F43F5E'} />

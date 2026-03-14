@@ -1,5 +1,6 @@
 import { SectionHeader } from '@/components/SectionHeader';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from 'recharts';
+import { ChartTooltipCustom } from '@/components/ChartTooltipCustom';
 
 export default function YearComparison() {
   // Mock multi-year data
@@ -22,10 +23,7 @@ export default function YearComparison() {
               <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.04)" />
               <XAxis dataKey="fy" tick={{ fill: '#94A3B8', fontSize: 12 }} axisLine={false} />
               <YAxis tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickFormatter={v => `₹${(v / 1000).toFixed(0)}k`} />
-              <Tooltip
-                contentStyle={{ background: '#111827', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 8 }}
-                formatter={(value: number, name: string) => [`₹${value.toLocaleString('en-IN')}`, name === 'gains' ? 'Total Gains' : 'Tax Paid']}
-              />
+              <Tooltip content={<ChartTooltipCustom formatter={(value: number, name: string) => [`₹${value.toLocaleString('en-IN')}`, name === 'gains' ? 'Total Gains' : 'Tax Paid']} />} />
               <Legend />
               <Bar dataKey="gains" fill="#00D4AA" name="Total Gains" radius={[4, 4, 0, 0]} />
               <Bar dataKey="tax" fill="#F43F5E" name="Tax Paid" radius={[4, 4, 0, 0]} />
