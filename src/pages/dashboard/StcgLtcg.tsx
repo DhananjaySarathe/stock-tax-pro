@@ -5,7 +5,7 @@ import { TaxBadge } from '@/components/TaxBadge';
 import { SectionHeader } from '@/components/SectionHeader';
 import { classifyTrade } from '@/lib/taxEngine';
 import { useState, useMemo, useCallback } from 'react';
-import { Search, Download, ChevronDown, ChevronUp, Leaf, FileText } from 'lucide-react';
+import { Search, Download, ChevronDown, ChevronUp, Leaf, FileText, Zap } from 'lucide-react';
 
 type ViewMode = 'trade' | 'stock';
 type CategoryFilter = 'all' | 'stcg' | 'ltcg';
@@ -584,8 +584,9 @@ export default function StcgLtcg() {
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                         {t.holdingPeriod}d
                         {t.hoursUntilLTCG !== undefined && t.hoursUntilLTCG <= (approachingLTCGWindow * 24) && (
-                          <div className="text-warning-amber text-xs mt-0.5" title={`Will convert to LTCG in ${Math.ceil(t.hoursUntilLTCG/24)} days. Save ₹${Math.round(t.pnl * (0.2 - 0.125)).toLocaleString('en-IN')}`}>
-                            ⚡ {Math.ceil(t.hoursUntilLTCG / 24)}d to LTCG
+                          <div className="text-warning-amber text-xs mt-0.5 inline-flex items-center gap-1" title={`Will convert to LTCG in ${Math.ceil(t.hoursUntilLTCG/24)} days. Save ₹${Math.round(t.pnl * (0.2 - 0.125)).toLocaleString('en-IN')}`}>
+                            <Zap className="w-3 h-3" />
+                            {Math.ceil(t.hoursUntilLTCG / 24)}d to LTCG
                           </div>
                         )}
                       </td>

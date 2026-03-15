@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { CloudUpload, Check, ChevronDown, TrendingUp, FileText, FileSpreadsheet, AlertTriangle, Pencil, Lock } from 'lucide-react';
+import { Check, ChevronDown, TrendingUp, FileText, FileSpreadsheet, Lock, Lightbulb, BarChart3 } from 'lucide-react';
 import { parsePnLFile, pnlToTrades } from '@/lib/pnlParser';
 import { parsePortfolioFile, mergePortfolioWithPnlHoldings, PortfolioParseResult } from '@/lib/portfolioParser';
 import { readExcelFile, parseHoldingsFile } from '@/lib/angelOneHoldingsParser';
@@ -409,8 +409,9 @@ export default function UploadPage() {
 
                   {lossHoldings.length > 0 && (
                     <div className="pt-2 border-t border-border">
-                      <p className="text-xs text-primary font-medium">
-                        💡 {lossHoldings.length} positions with unrealized losses — Tax Harvesting opportunities ahead!
+                      <p className="text-xs text-primary font-medium inline-flex items-center gap-1.5">
+                        <Lightbulb className="w-3.5 h-3.5" />
+                        {lossHoldings.length} positions with unrealized losses — Tax Harvesting opportunities ahead!
                       </p>
                     </div>
                   )}
@@ -458,13 +459,19 @@ export default function UploadPage() {
               {showHelp && (
                 <div className="card-finance p-4 text-sm text-muted-foreground space-y-3">
                   <div>
-                    <p className="font-medium text-foreground mb-1">📊 Tax P&L Statement:</p>
+                    <p className="font-medium text-foreground mb-1 inline-flex items-center gap-1.5">
+                      <BarChart3 className="w-4 h-4 text-primary" />
+                      Tax P&L Statement:
+                    </p>
                     <p>1. Log in to AngelOne web → Go to My Account → Tax P&L</p>
                     <p>2. Select the Financial Year</p>
                     <p>3. Click "Download" to get the .xlsx file</p>
                   </div>
                   <div>
-                    <p className="font-medium text-foreground mb-1">📄 Portfolio / Holding Details:</p>
+                    <p className="font-medium text-foreground mb-1 inline-flex items-center gap-1.5">
+                      <FileText className="w-4 h-4 text-primary" />
+                      Portfolio / Holding Details:
+                    </p>
                     <p>1. Go to Portfolio → Holdings</p>
                     <p>2. Click "Download" or "Export" to get your holding details Excel</p>
                     <p className="text-xs text-muted-foreground/70 mt-1">Note: This file may be password-protected with your PAN number.</p>
