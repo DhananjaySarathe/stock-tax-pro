@@ -5,7 +5,8 @@ import { parsePnLFile, pnlToTrades } from '@/lib/pnlParser';
 import { parsePortfolioFile, mergePortfolioWithPnlHoldings, PortfolioParseResult } from '@/lib/portfolioParser';
 import { readExcelFile, parseHoldingsFile } from '@/lib/angelOneHoldingsParser';
 import { useStore } from '@/store/useStore';
-import { generateMockTrades, generateMockHoldings, generateMockCarryForwardLosses } from '@/lib/mockData';
+import { useSimulationStore } from '@/store/simulationStore';
+import { generateMockTrades, generateMockHoldings, generateMockCarryForwardLosses, generateMockOtherIncome, generateMockAdvanceTaxPaid } from '@/lib/mockData';
 import { PnLSummary, Holding } from '@/lib/types';
 import { Input } from '@/components/ui/input';
 
@@ -237,7 +238,18 @@ export default function UploadPage() {
   };
 
   const handleDemo = () => {
+    // Ensure mock trades (FY 2024-25) are loaded against the correct year
+    useStore.getState().setSelectedFY('2024-25');
     loadData(generateMockTrades(), generateMockHoldings(), generateMockCarryForwardLosses());
+
+    // Seed simulation store so Simulation page sections render with realistic data
+    const { totalTaxLiability } = useStore.getState().computedTax;
+    const sim = useSimulationStore.getState();
+    sim.clearSimulatedTrades();
+    sim.setOtherIncome(generateMockOtherIncome());
+    sim.setAdvanceTaxPaid(generateMockAdvanceTaxPaid(totalTaxLiability));
+    sim.setTaxBudget(Math.round(totalTaxLiability * 1.2));
+
     navigate('/dashboard/overview');
   };
 

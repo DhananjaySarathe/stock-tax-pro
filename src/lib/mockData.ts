@@ -32,14 +32,20 @@ export function generateMockTrades(): Trade[] {
   const fyEnd = new Date(2025, 2, 15);
 
   // Delivery trades (STCG) - 20 trades
+  // Ensure first few are guaranteed profit-booking trades for better demo simulation
   for (let i = 0; i < 20; i++) {
     const stock = stocks[i % stocks.length];
     const buyDate = randomDate(fyStart, new Date(2024, 10, 30));
     const sellDate = randomDate(new Date(buyDate.getTime() + 30 * 86400000), fyEnd);
     const buyPrice = stock.prices[0] * (0.9 + Math.random() * 0.2);
-    const change = (Math.random() - 0.45) * 0.15;
+    const isGuaranteedStcgProfit = i < 6;
+    const change = isGuaranteedStcgProfit
+      ? 0.06 + Math.random() * 0.12
+      : (Math.random() - 0.48) * 0.16;
     const sellPrice = buyPrice * (1 + change);
-    const qty = [10, 25, 50, 75, 100, 150][Math.floor(Math.random() * 6)];
+    const qty = isGuaranteedStcgProfit
+      ? [75, 100, 150][Math.floor(Math.random() * 3)]
+      : [10, 25, 50, 75, 100, 150][Math.floor(Math.random() * 6)];
     trades.push({
       id: makeId(), symbol: stock.symbol, exchange: Math.random() > 0.3 ? "NSE" : "BSE",
       tradeType: "DELIVERY", buyDate, sellDate, buyPrice: Math.round(buyPrice * 100) / 100,
@@ -50,14 +56,20 @@ export function generateMockTrades(): Trade[] {
   }
 
   // LTCG trades - 8 trades (bought > 1 year ago)
+  // Ensure first few are guaranteed profit-booking trades for better demo simulation
   for (let i = 0; i < 8; i++) {
     const stock = stocks[i % stocks.length];
     const buyDate = randomDate(new Date(2023, 0, 1), new Date(2023, 8, 30));
     const sellDate = randomDate(new Date(2024, 5, 1), fyEnd);
     const buyPrice = stock.prices[0] * (0.8 + Math.random() * 0.15);
-    const change = (Math.random() - 0.3) * 0.2;
+    const isGuaranteedLtcgProfit = i < 4;
+    const change = isGuaranteedLtcgProfit
+      ? 0.08 + Math.random() * 0.14
+      : (Math.random() - 0.35) * 0.2;
     const sellPrice = buyPrice * (1 + change);
-    const qty = [20, 50, 100][Math.floor(Math.random() * 3)];
+    const qty = isGuaranteedLtcgProfit
+      ? [50, 100][Math.floor(Math.random() * 2)]
+      : [20, 50, 100][Math.floor(Math.random() * 3)];
     trades.push({
       id: makeId(), symbol: stock.symbol, exchange: "NSE",
       tradeType: "DELIVERY", buyDate, sellDate, buyPrice: Math.round(buyPrice * 100) / 100,
@@ -128,4 +140,23 @@ export function generateMockCarryForwardLosses(): CarryForwardLoss[] {
     { fy: '2022-23', stcl: 8000, ltcl: 25000, speculativeLoss: 0, nonSpeculativeLoss: 3000, expiryFY: '2030-31' },
     { fy: '2023-24', stcl: 0, ltcl: 18000, speculativeLoss: 7000, nonSpeculativeLoss: 0, expiryFY: '2031-32' },
   ];
+}
+
+/** Demo: realistic other-income mix (₹12L salary + ₹1.2L rental + ₹30k misc) → 20% slab */
+export function generateMockOtherIncome() {
+  return { salary: 1200000, business: 0, rental: 120000, other: 30000 };
+}
+
+/**
+ * Demo: advance-tax paid values based on computed total liability.
+ * Q1 & Q2 fully paid, Q3 partially paid (60% cumulative vs 75% threshold),
+ * Q4 unpaid — shows realistic interest penalties, compelling for demo.
+ */
+export function generateMockAdvanceTaxPaid(totalTax: number) {
+  return {
+    q1: Math.round(totalTax * 0.15),
+    q2: Math.round(totalTax * 0.3),
+    q3: Math.round(totalTax * 0.15),
+    q4: 0,
+  };
 }
