@@ -175,63 +175,93 @@ const tabGuides = [
 
 export default function Guide() {
   return (
-    <div className="space-y-8 animate-fade-in max-w-3xl">
+    <div className="animate-fade-in space-y-6">
       <SectionHeader
         title="How to Use StockTax Pro"
         subtitle="A complete walkthrough of every feature — and why smart tax planning matters."
       />
 
-      {/* Why section */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-foreground flex items-center gap-2">
-          <Lightbulb className="w-5 h-5 text-secondary" />
-          Why You Need This
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-3">
-          {whyCards.map(card => (
-            <div key={card.title} className="card-finance p-4 space-y-2">
-              <card.icon className="w-5 h-5 text-primary" />
-              <h3 className="text-sm font-semibold text-foreground">{card.title}</h3>
-              <p className="text-xs text-muted-foreground leading-relaxed">{card.desc}</p>
-            </div>
-          ))}
+      {/* Large-screen 2-column layout */}
+      <div className="grid grid-cols-1 lg:grid-cols-[1fr_340px] gap-6 items-start">
+
+        {/* ── Left column: Feature Guide accordion ── */}
+        <div className="space-y-4">
+          <h2 className="text-lg font-semibold text-foreground">Feature Guide</h2>
+          <Accordion type="single" collapsible className="space-y-2">
+            {tabGuides.map((guide, i) => (
+              <AccordionItem
+                key={guide.title}
+                value={`item-${i}`}
+                className="border border-border rounded-xl px-4 overflow-hidden bg-card/40"
+              >
+                <AccordionTrigger className="hover:no-underline gap-3 py-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center shrink-0">
+                      <guide.icon className="w-4 h-4 text-primary" />
+                    </div>
+                    <span className="text-foreground font-medium">{guide.title}</span>
+                    {guide.badge && (
+                      <span className="text-[10px] px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-medium">
+                        {guide.badge}
+                      </span>
+                    )}
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pb-4">{guide.content}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
         </div>
-      </div>
 
-      {/* Tab-by-tab guide */}
-      <div className="space-y-4">
-        <h2 className="text-lg font-semibold text-foreground">Feature Guide</h2>
-        <Accordion type="single" collapsible className="space-y-2">
-          {tabGuides.map((guide, i) => (
-            <AccordionItem key={guide.title} value={`item-${i}`} className="border border-border rounded-lg px-4 overflow-hidden">
-              <AccordionTrigger className="hover:no-underline gap-3">
-                <div className="flex items-center gap-3">
-                  <guide.icon className="w-4 h-4 text-primary shrink-0" />
-                  <span className="text-foreground">{guide.title}</span>
-                  {guide.badge && (
-                    <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{guide.badge}</span>
-                  )}
+        {/* ── Right column: Why + Quick Start ── */}
+        <div className="space-y-5 lg:sticky lg:top-6">
+          {/* Why You Need This */}
+          <div className="space-y-3">
+            <h2 className="text-base font-semibold text-foreground flex items-center gap-2">
+              <Lightbulb className="w-4 h-4 text-secondary" />
+              Why You Need This
+            </h2>
+            <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3">
+              {whyCards.map(card => (
+                <div key={card.title} className="card-finance p-4 space-y-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center">
+                    <card.icon className="w-4 h-4 text-primary" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-foreground leading-snug">{card.title}</h3>
+                  <p className="text-xs text-muted-foreground leading-relaxed">{card.desc}</p>
                 </div>
-              </AccordionTrigger>
-              <AccordionContent>{guide.content}</AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </div>
+              ))}
+            </div>
+          </div>
 
-      {/* Quick start */}
-      <div className="card-finance p-5 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
-          <Rocket className="w-4 h-4 text-primary" />
-          Quick Start
-        </h3>
-        <ol className="list-decimal pl-5 space-y-1.5 text-sm text-muted-foreground">
-          <li>Upload your <strong className="text-foreground">Tax P&L Excel</strong> from AngelOne (or use Demo Mode).</li>
-          <li>Optionally upload your <strong className="text-foreground">DP Holding Statement</strong> PDF for unrealized positions.</li>
-          <li>Check <strong className="text-foreground">Overview</strong> for your current tax liability.</li>
-          <li>Head to <strong className="text-foreground">Tax Harvesting</strong> and drag sliders on loss positions to see real-time savings.</li>
-          <li>Use <strong className="text-foreground">ITR Summary</strong> to export numbers for your tax filing.</li>
-        </ol>
+          {/* Quick Start */}
+          <div className="card-finance p-5 space-y-3">
+            <h3 className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
+              <Rocket className="w-4 h-4 text-primary" />
+              Quick Start
+            </h3>
+            <ol className="space-y-2.5 text-xs text-muted-foreground">
+              {[
+                ['Tax P&L Excel', 'Upload from AngelOne (or use Demo Mode).'],
+                ['DP Holding Statement', 'Optionally upload PDF for unrealized positions.'],
+                ['Overview', 'Check your current tax liability.'],
+                ['Tax Harvesting', 'Drag sliders on loss positions to see real-time savings.'],
+                ['ITR Summary', 'Export numbers for your tax filing or share with CA.'],
+              ].map(([label, desc], i) => (
+                <li key={label} className="flex gap-2.5">
+                  <span className="w-5 h-5 rounded-full bg-primary/15 text-primary text-[10px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    {i + 1}
+                  </span>
+                  <span>
+                    <strong className="text-foreground">{label}</strong>
+                    {' — '}{desc}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </div>
+
       </div>
     </div>
   );
