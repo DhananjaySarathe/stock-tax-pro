@@ -89,6 +89,27 @@
     border-radius: var(--radius);
   }
 
+  .glass-panel {
+    background: rgba(20, 20, 30, 0.6);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .neon-glow {
+    box-shadow: 0 0 20px rgba(0, 255, 102, 0.4);
+  }
+  
+  .neon-border {
+    border: 1px solid rgba(0, 255, 102, 0.3);
+  }
+
+  .technical-grid {
+    background-size: 30px 30px;
+    background-image: linear-gradient(to right, rgba(255,255,255,0.02) 1px, transparent 1px),
+                      linear-gradient(to bottom, rgba(255,255,255,0.02) 1px, transparent 1px);
+  }
+
   @keyframes float {
     0%, 100% { transform: translateY(0px) rotate(3deg); }
     50% { transform: translateY(-12px) rotate(3deg); }

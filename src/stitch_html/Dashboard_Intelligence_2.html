@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            purple: "#9D4EDD",
+                            green: "#00F5D4",
+                            deep: "#08080C",
+                            surface: "rgba(255, 255, 255, 0.03)",
+                            border: "rgba(255, 255, 255, 0.1)"
+                        }
+                    },
+                    fontFamily: {
+                        "headline": ["Public Sans", "sans-serif"],
+                        "body": ["Public Sans", "sans-serif"],
+                        "label": ["Public Sans", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"]
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #08080C;
+            color: #FFFFFF;
+        }
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .neon-glow-purple {
+            box-shadow: 0 0 20px rgba(157, 78, 221, 0.3);
+        }
+        .neon-glow-green {
+            box-shadow: 0 0 20px rgba(0, 245, 212, 0.3);
+        }
+        .grid-bg {
+            background-image: linear-gradient(rgba(157, 78, 221, 0.05) 1px, transparent 1px), linear-gradient(90deg, rgba(157, 78, 221, 0.05) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="font-body antialiased selection:bg-brand-purple selection:text-white">
+<!-- Top Navigation -->
+<nav class="sticky top-0 z-50 w-full border-b border-brand-border glass-panel">
+<div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
+<div class="flex items-center gap-8">
+<span class="text-xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-brand-purple to-brand-green">StockTax Pro</span>
+<div class="hidden md:flex items-center gap-6">
+<a class="text-sm font-medium text-gray-400 hover:text-white transition-colors" href="#">Markets</a>
+<a class="text-sm font-medium text-gray-400 hover:text-white transition-colors" href="#">Calculators</a>
+<a class="text-sm font-medium text-gray-400 hover:text-white transition-colors" href="#">Compliance</a>
+<a class="text-sm font-medium text-gray-400 hover:text-white transition-colors" href="#">Pricing</a>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="text-sm font-medium text-white px-4 py-2 hover:bg-white/5 rounded-lg transition-all">Log In</button>
+<button class="text-sm font-semibold bg-brand-purple text-white px-5 py-2 rounded-lg neon-glow-purple hover:brightness-110 transition-all">Get Started</button>
+</div>
+</div>
+</nav>
+<main class="relative grid-bg min-h-screen pt-12 pb-24 px-6 overflow-hidden">
+<!-- Abstract Background Glows -->
+<div class="absolute top-1/4 left-1/4 w-96 h-96 bg-brand-purple/20 rounded-full blur-[120px] -z-10"></div>
+<div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-brand-green/10 rounded-full blur-[120px] -z-10"></div>
+<section class="max-w-[1200px] mx-auto space-y-16">
+<!-- Hero Header -->
+<div class="text-center space-y-4 max-w-2xl mx-auto">
+<div class="inline-flex items-center gap-2 px-3 py-1 rounded-full border border-brand-purple/30 bg-brand-purple/10 text-brand-purple text-xs font-bold uppercase tracking-widest">
+<span class="w-2 h-2 rounded-full bg-brand-purple animate-pulse"></span>
+                    Live Intelligence
+                </div>
+<h1 class="text-5xl md:text-6xl font-bold tracking-tighter font-headline text-white">Real-time Tax Visibility.</h1>
+<p class="text-gray-400 text-lg">Instant tax computation for the modern Indian trader. Every asset class, every trade, calculated in real-time.</p>
+</div>
+<!-- Dashboard Mockup -->
+<div class="glass-panel rounded-2xl p-4 md:p-8 shadow-2xl relative">
+<div class="flex flex-col lg:flex-row gap-8">
+<!-- Left Rail: Asset Breakdown -->
+<div class="w-full lg:w-1/3 space-y-6">
+<h3 class="text-sm font-mono font-bold text-brand-purple uppercase tracking-widest">Tax Categories</h3>
+<div class="space-y-4">
+<!-- LTCG -->
+<div class="glass-panel p-4 rounded-xl border-l-4 border-brand-green">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-medium text-gray-400">LTCG (Equities)</span>
+<span class="font-mono text-brand-green">₹1,42,800</span>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-brand-green h-full w-[65%]"></div>
+</div>
+</div>
+<!-- STCG -->
+<div class="glass-panel p-4 rounded-xl border-l-4 border-brand-purple">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-medium text-gray-400">STCG</span>
+<span class="font-mono text-brand-purple">₹84,210</span>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-brand-purple h-full w-[42%]"></div>
+</div>
+</div>
+<!-- Intraday -->
+<div class="glass-panel p-4 rounded-xl border-l-4 border-blue-500">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-medium text-gray-400">Intraday</span>
+<span class="font-mono text-blue-500">₹12,400</span>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-blue-500 h-full w-[12%]"></div>
+</div>
+</div>
+<!-- F&O -->
+<div class="glass-panel p-4 rounded-xl border-l-4 border-orange-500">
+<div class="flex justify-between items-start mb-2">
+<span class="text-sm font-medium text-gray-400">F&amp;O</span>
+<span class="font-mono text-orange-500">₹2,15,300</span>
+</div>
+<div class="w-full bg-white/5 h-1.5 rounded-full overflow-hidden">
+<div class="bg-orange-500 h-full w-[88%]"></div>
+</div>
+</div>
+</div>
+<!-- LTCG Exemption Tracker -->
+<div class="bg-brand-green/5 border border-brand-green/20 p-6 rounded-xl space-y-4">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-brand-green" style="font-variation-settings: 'FILL' 1;">security</span>
+<h4 class="text-sm font-bold text-brand-green uppercase tracking-wide">LTCG Exemption Tracker</h4>
+</div>
+<div class="space-y-2">
+<div class="flex justify-between text-xs font-mono">
+<span class="text-gray-400">Used: ₹65,000</span>
+<span class="text-white">Limit: ₹1,00,000</span>
+</div>
+<div class="w-full bg-black/40 h-3 rounded-full overflow-hidden p-0.5">
+<div class="bg-brand-green h-full w-[65%] rounded-full neon-glow-green"></div>
+</div>
+</div>
+<p class="text-[10px] text-gray-500 italic">Remaining tax-free harvest: ₹35,000</p>
+</div>
+</div>
+<!-- Right Content: Analytics -->
+<div class="flex-1 space-y-8">
+<div class="flex items-end justify-between">
+<div>
+<h2 class="text-2xl font-bold">Consolidated Tax Dashboard</h2>
+<p class="text-sm text-gray-500">FY 2024-25 • Updated 2m ago</p>
+</div>
+<div class="flex gap-2">
+<span class="px-3 py-1 bg-white/5 rounded border border-white/10 text-xs font-mono">1D</span>
+<span class="px-3 py-1 bg-white/5 rounded border border-white/10 text-xs font-mono">1W</span>
+<span class="px-3 py-1 bg-brand-purple/20 rounded border border-brand-purple/50 text-xs font-mono text-brand-purple">1M</span>
+</div>
+</div>
+<!-- Main Chart Area -->
+<div class="h-80 relative glass-panel rounded-2xl overflow-hidden p-6">
+<div class="absolute inset-0 opacity-20 pointer-events-none">
+<img class="w-full h-full object-cover grayscale" data-alt="Abstract stock market trading chart line graph" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCUqaiVemp4RkzyyGkD-DRP1-FASFzXx5w2D1p_e_bRy3UQr2PzDhtg2HudSXq_COhJ2PmJeoCH1my-ePGe1WAQERk8LX7wUi05djgw-syEXYPh6W1UflKrgTjczs58jR7diO6v6wbRWlaGj1GnhbrsHF0D7Lg5jdUebHX0vX759jHuHPOs9w9JDKZbA-vZP0EIOLAYLZWZcbgXTe4H9FcTKWz43xhs1WbTKKzfXO73s3JnFBRl0AgR1MG8T-1vZqC3XdjcTInSjxB4"/>
+</div>
+<!-- Visual Chart Mockup using SVGs -->
+<div class="relative h-full w-full flex flex-col justify-between">
+<div class="flex justify-between text-[10px] font-mono text-gray-600">
+<span>₹5.0M</span>
+<span>₹4.0M</span>
+<span>₹3.0M</span>
+<span>₹2.0M</span>
+<span>₹1.0M</span>
+<span>0</span>
+</div>
+<div class="absolute inset-0 flex items-end">
+<svg class="w-full h-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<!-- Portfolio Value Line -->
+<path d="M0,80 Q25,20 50,40 T100,10" fill="none" stroke="#9D4EDD" stroke-width="2"></path>
+<!-- Tax Liability Line -->
+<path d="M0,90 Q25,85 50,75 T100,60" fill="none" stroke="#00F5D4" stroke-width="2"></path>
+<!-- Fill -->
+<path d="M0,80 Q25,20 50,40 T100,10 V100 H0 Z" fill="url(#purpleGradient)" opacity="0.1"></path>
+<defs>
+<lineargradient id="purpleGradient" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#9D4EDD"></stop>
+<stop offset="100%" stop-color="transparent"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+<div class="flex justify-between text-[10px] font-mono text-gray-600 pt-4">
+<span>APR</span><span>JUN</span><span>SEP</span><span>DEC</span><span>MAR</span>
+</div>
+</div>
+</div>
+<!-- Mini Stats Bento Grid -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+<div class="glass-panel p-5 rounded-xl space-y-2">
+<div class="text-xs text-gray-500 uppercase font-bold tracking-tighter">Total Tax Owed</div>
+<div class="text-2xl font-mono text-white">₹4,54,710</div>
+<div class="text-[10px] text-red-400 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>
+                                    +12.4% vs last month
+                                </div>
+</div>
+<div class="glass-panel p-5 rounded-xl space-y-2">
+<div class="text-xs text-gray-500 uppercase font-bold tracking-tighter">Portfolio Return</div>
+<div class="text-2xl font-mono text-white">₹18,42,000</div>
+<div class="text-[10px] text-brand-green flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">trending_up</span>
+                                    +24.8% (Net of Tax)
+                                </div>
+</div>
+<div class="glass-panel p-5 rounded-xl space-y-2">
+<div class="text-xs text-gray-500 uppercase font-bold tracking-tighter">TDS Credit</div>
+<div class="text-2xl font-mono text-white">₹52,400</div>
+<div class="text-[10px] text-blue-400 flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px]">info</span>
+                                    Verified by 26AS
+                                </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Features Overlay -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
+<div class="space-y-3 group">
+<div class="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-brand-purple/50 transition-colors">
+<span class="material-symbols-outlined text-brand-purple">bolt</span>
+</div>
+<h4 class="font-bold text-white">Instant Sync</h4>
+<p class="text-sm text-gray-500">Auto-import trades from Zerodha, Upstox, and 20+ brokers in seconds.</p>
+</div>
+<div class="space-y-3 group">
+<div class="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-brand-green/50 transition-colors">
+<span class="material-symbols-outlined text-brand-green">analytics</span>
+</div>
+<h4 class="font-bold text-white">Tax Loss Harvesting</h4>
+<p class="text-sm text-gray-500">Real-time alerts to offset gains with unrealized losses before March 31.</p>
+</div>
+<div class="space-y-3 group">
+<div class="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-blue-500/50 transition-colors">
+<span class="material-symbols-outlined text-blue-500">history_edu</span>
+</div>
+<h4 class="font-bold text-white">Audit Ready</h4>
+<p class="text-sm text-gray-500">Download SEBI-compliant reports and tax P&amp;L in one click.</p>
+</div>
+<div class="space-y-3 group">
+<div class="w-12 h-12 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center group-hover:border-orange-500/50 transition-colors">
+<span class="material-symbols-outlined text-orange-500">encrypted</span>
+</div>
+<h4 class="font-bold text-white">Data Privacy</h4>
+<p class="text-sm text-gray-500">256-bit AES encryption. Your financial data stays private and secure.</p>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-black/80 border-t border-brand-border py-12 px-6">
+<div class="max-w-7xl mx-auto space-y-8">
+<div class="flex flex-col md:flex-row justify-between gap-8">
+<div class="max-w-xs space-y-4">
+<span class="text-xl font-bold tracking-tight text-white">StockTax Pro</span>
+<p class="text-sm text-gray-500 leading-relaxed">The professional choice for Indian traders. Complex tax calculations made effortless.</p>
+</div>
+<div class="grid grid-cols-2 gap-12">
+<div class="space-y-4">
+<h5 class="text-sm font-bold text-white uppercase tracking-widest">Resources</h5>
+<ul class="space-y-2 text-sm text-gray-500">
+<li><a class="hover:text-brand-purple transition-colors" href="#">Calculators</a></li>
+<li><a class="hover:text-brand-purple transition-colors" href="#">Compliance Disclosures</a></li>
+<li><a class="hover:text-brand-purple transition-colors" href="#">Contact Support</a></li>
+</ul>
+</div>
+<div class="space-y-4">
+<h5 class="text-sm font-bold text-white uppercase tracking-widest">Legal</h5>
+<ul class="space-y-2 text-sm text-gray-500">
+<li><a class="hover:text-brand-purple transition-colors" href="#">Privacy Policy</a></li>
+<li><a class="hover:text-brand-purple transition-colors" href="#">Terms of Service</a></li>
+</ul>
+</div>
+</div>
+</div>
+<div class="pt-8 border-t border-brand-border text-[10px] text-gray-600 leading-relaxed max-w-4xl">
+                © 2024 StockTax Pro. SEBI Registration No. INH000000000. Investment in securities market are subject to market risks. Read all the related documents carefully before investing.
+            </div>
+</div>
+</footer>
+</body></html>

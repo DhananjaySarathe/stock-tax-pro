@@ -66,6 +66,11 @@ export default {
         "loss-red": "hsl(var(--loss-red))",
         "warning-amber": "hsl(var(--warning-amber))",
         elevated: "hsl(var(--elevated))",
+        "brand-neon": "#00FF66",
+        "brand-accent": "#BF00FF",
+        "brand-deep": "#08080C",
+        "brand-surface": "rgba(20, 20, 30, 0.6)",
+        "brand-loss": "#F43F5E",
       },
       borderRadius: {
         lg: "var(--radius)",
