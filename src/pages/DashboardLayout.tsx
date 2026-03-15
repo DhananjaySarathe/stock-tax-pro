@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2, CheckCircle2,
+  Sliders, FileText, BookOpen, Briefcase, GraduationCap, ChevronLeft, ChevronRight, Trash2, CheckCircle2,
   Menu, X
 } from 'lucide-react';
 import {
@@ -40,6 +40,7 @@ const sectionTitles: Record<string, string> = {
   '/dashboard/simulation': 'Tax Simulation',
   '/dashboard/itr-summary': 'ITR Summary',
   '/dashboard/guide': 'Guide',
+  '/dashboard/learning': 'Learning Guide',
 };
 
 export default function DashboardLayout() {
@@ -54,6 +55,17 @@ export default function DashboardLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [showClearDialog, setShowClearDialog] = useState(false);
+  const [visitedLearning, setVisitedLearning] = useState(
+    () => !!localStorage.getItem('tlh-learning-visited')
+  );
+
+  // Mark learning guide as visited once the user navigates there
+  useEffect(() => {
+    if (location.pathname === '/dashboard/learning' && !visitedLearning) {
+      setVisitedLearning(true);
+      try { localStorage.setItem('tlh-learning-visited', '1'); } catch { /* noop */ }
+    }
+  }, [location.pathname, visitedLearning]);
 
   useEffect(() => {
     if (allTrades.length === 0) navigate('/landing');
@@ -107,6 +119,45 @@ export default function DashboardLayout() {
           )}
         </div>
       ))}
+
+      {/* Divider + Learning Guide special entry */}
+      <div className={`mx-1 my-2 border-t border-border/50 ${isMobile ? 'mx-3' : ''}`} />
+      <div className="relative group">
+        <NavLink
+          to="/dashboard/learning"
+          className={({ isActive }) =>
+            `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+              isActive
+                ? 'text-emerald-400 bg-emerald-950/60'
+                : 'text-muted-foreground hover:bg-emerald-950/40 hover:text-emerald-300'
+            }`
+          }
+        >
+          {({ isActive }) => (
+            <>
+              {isActive && (
+                <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r bg-emerald-500" />
+              )}
+              <GraduationCap className="w-4 h-4 flex-shrink-0" />
+              {(isMobile || !isSidebarCollapsed) && (
+                <>
+                  <span className="flex-1">Learning Guide</span>
+                  {!visitedLearning && (
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500 text-black font-bold animate-pulse">New</span>
+                  )}
+                </>
+              )}
+            </>
+          )}
+        </NavLink>
+        {/* Tooltip on hover when collapsed (desktop only) */}
+        {!isMobile && isSidebarCollapsed && (
+          <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+            Learning Guide
+            {!visitedLearning && <span className="ml-2 text-emerald-400">(New)</span>}
+          </div>
+        )}
+      </div>
     </nav>
   );
 
