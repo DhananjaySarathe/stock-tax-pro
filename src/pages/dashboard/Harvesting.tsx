@@ -275,12 +275,8 @@ export default function Harvesting() {
     setShowOptimalModal(false);
   };
 
-  const handleCustomizePlan = (result: OptimalHarvestResult) => {
-    const sels: Record<string, number> = {};
-    for (const pos of result.selected) sels[pos.symbol] = pos.harvestQty;
-    setSelections(sels);
-    setShowOptimalModal(false);
-  };
+  // Customize pre-fills sliders identically to Apply — user can then adjust manually
+  const handleCustomizePlan = handleApplyPlan;
 
   const getBannerClass = () => {
     if (isFyClosed) return 'bg-slate-900/20 border-slate-600/40 text-slate-300';
