@@ -1,7 +1,7 @@
 import { useStore } from '@/store/useStore';
 import { useSimulationStore } from '@/store/simulationStore';
 import { useMemo } from 'react';
-import { MapPin, Sprout, TrendingUp, Pencil } from 'lucide-react';
+import { MapPin, Sprout, TrendingUp, Pencil, CheckCircle2 } from 'lucide-react';
 
 const fmt = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
@@ -45,7 +45,6 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
     {
       title: 'Do Nothing',
       icon: <MapPin className="w-4 h-4" />,
-      emoji: '📍',
       tax: {
         stcgTax: computedTax.stcgTax,
         ltcgTax: computedTax.ltcgTax,
@@ -59,7 +58,6 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
     {
       title: 'Harvest Losses',
       icon: <Sprout className="w-4 h-4" />,
-      emoji: '🌱',
       tax: {
         stcgTax: simulatedTax.stcgTax,
         ltcgTax: simulatedTax.ltcgTax,
@@ -69,14 +67,14 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
       },
       subtitle:
         simulatedTax.totalTaxLiability < computedTax.totalTaxLiability
-          ? `Save ${fmt(computedTax.totalTaxLiability - simulatedTax.totalTaxLiability)} ✅`
+          ? `Save ${fmt(computedTax.totalTaxLiability - simulatedTax.totalTaxLiability)}`
           : 'Same as baseline',
+      subtitlePositive: simulatedTax.totalTaxLiability < computedTax.totalTaxLiability,
       color: 'border-primary',
     },
     {
       title: 'Book LTCG Gains',
       icon: <TrendingUp className="w-4 h-4" />,
-      emoji: '📈',
       tax: {
         stcgTax: ltcgBookingScenario.stcgTax,
         ltcgTax: ltcgBookingScenario.ltcgTax,
@@ -90,13 +88,12 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
     {
       title: 'Custom Scenario',
       icon: <Pencil className="w-4 h-4" />,
-      emoji: '✏️',
       tax: simulatedTrades.length > 0
         ? customScenarioTax
         : null,
       subtitle: simulatedTrades.length > 0
         ? `${simulatedTrades.length} simulated trades`
-        : 'Add trades below ↓',
+        : 'Add trades below',
       color: 'border-accent',
     },
   ];
@@ -119,7 +116,7 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
               }`}
             >
               <div className="flex items-center gap-2 mb-3">
-                <span className="text-lg">{s.emoji}</span>
+                <span className="text-primary">{s.icon}</span>
                 <h4 className="text-sm font-medium text-foreground">{s.title}</h4>
                 {isLowest && (
                   <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded ml-auto font-medium">
@@ -158,8 +155,9 @@ export default function ScenarioComparison({ customScenarioTax }: ScenarioCompar
                 </div>
               )}
 
-              <div className="mt-3 pt-2 border-t border-border text-xs text-muted-foreground">
-                {s.subtitle}
+              <div className="mt-3 pt-2 border-t border-border text-xs text-muted-foreground flex items-center gap-1.5">
+                {s.subtitlePositive && <CheckCircle2 className="w-3 h-3 text-primary flex-shrink-0" />}
+                <span>{s.subtitle}</span>
               </div>
             </div>
           );

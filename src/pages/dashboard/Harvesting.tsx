@@ -49,15 +49,24 @@ const formatIndian = (num: number) => {
 };
 
 export default function Harvesting() {
-  const { holdings, computedTax } = useStore();
+  const { holdings, computedTax, selectedFY } = useStore();
   const [filter, setFilter] = useState<'all' | 'loss' | 'gain' | 'stcg' | 'ltcg'>('loss');
   const [sortBy, setSortBy] = useState<'priority' | 'loss' | 'saving' | 'name'>('priority');
   const [selections, setSelections] = useState<Record<string, number>>({});
 
   // Calculate dates
-  const fyEndDate = new Date(2026, 3, 31); // March 31, 2026
+  const fyStart = Number.parseInt(selectedFY.split('-')[0], 10);
+  const fyStartYear = fyStart < 100 ? 2000 + fyStart : fyStart;
+  const fyEndDate = new Date(fyStartYear + 1, 2, 31); // March 31
   const today = new Date();
-  const fyDaysLeft = Math.ceil((fyEndDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+  fyEndDate.setHours(0, 0, 0, 0);
+  today.setHours(0, 0, 0, 0);
+
+  const millisecondsInDay = 1000 * 60 * 60 * 24;
+  const daysUntilFyEnd = Math.floor((fyEndDate.getTime() - today.getTime()) / millisecondsInDay);
+  const fyDaysLeft = Math.max(0, daysUntilFyEnd - 1);
+  const isFyClosed = daysUntilFyEnd < 0;
+  const dayWord = fyDaysLeft === 1 ? 'day' : 'days';
 
   // Filter and sort holdings
   const filteredHoldings = useMemo(() => {
@@ -240,6 +249,7 @@ export default function Harvesting() {
   };
 
   const getBannerClass = () => {
+    if (isFyClosed) return 'bg-slate-900/20 border-slate-600/40 text-slate-300';
     if (fyDaysLeft < 7) return 'bg-red-900/20 border-red-500/50 text-red-400';
     if (fyDaysLeft < 30) return 'bg-red-900/30 border-red-500/50 text-red-300';
     if (fyDaysLeft < 60) return 'bg-yellow-900/30 border-yellow-600/50 text-yellow-300';
@@ -255,10 +265,11 @@ export default function Harvesting() {
         <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
         <div>
           <p className="font-semibold text-sm">
-            {fyDaysLeft < 7 && `URGENT: ${fyDaysLeft} days left in FY 2025-26!`}
-            {fyDaysLeft >= 7 && fyDaysLeft < 30 && `${fyDaysLeft} days left in FY — Harvest before March 31st`}
-            {fyDaysLeft >= 30 && fyDaysLeft < 60 && `${fyDaysLeft} days left in FY 2025-26`}
-            {fyDaysLeft >= 60 && `${fyDaysLeft} days until FY end`}
+            {isFyClosed && `FY ${selectedFY} has already ended.`}
+            {!isFyClosed && fyDaysLeft < 7 && `URGENT: ${fyDaysLeft} ${dayWord} left before FY ${selectedFY} closes!`}
+            {!isFyClosed && fyDaysLeft >= 7 && fyDaysLeft < 30 && `${fyDaysLeft} ${dayWord} left in FY ${selectedFY} — Harvest before March 31st`}
+            {!isFyClosed && fyDaysLeft >= 30 && fyDaysLeft < 60 && `${fyDaysLeft} ${dayWord} left in FY ${selectedFY}`}
+            {!isFyClosed && fyDaysLeft >= 60 && `${fyDaysLeft} ${dayWord} until FY ${selectedFY} end`}
           </p>
           <p className="text-xs opacity-75 mt-1">Potential tax saving: ₹{formatIndian(stats.netSaving)}</p>
         </div>

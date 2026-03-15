@@ -64,7 +64,7 @@ export default function AdvanceTaxCalculator() {
     return { ...inst, shouldPay, paid, cumulativePaid, status, StatusIcon, statusColor, isPast };
   });
 
-  const statusLabels = { done: '✅ Done', partial: '⚠️ Partial', missed: '❌ Missed', upcoming: '⏳ Upcoming' };
+  const statusLabels = { done: 'Done', partial: 'Partial', missed: 'Missed', upcoming: 'Upcoming' };
 
   return (
     <div className="card-finance p-5 space-y-4">
