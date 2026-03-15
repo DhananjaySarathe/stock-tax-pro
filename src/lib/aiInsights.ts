@@ -1,100 +1,92 @@
 import type { Holding, TaxSummary } from '@/lib/types';
 import type { OptimalHarvestResult } from '@/lib/harvestOptimizer';
 
-// ─── Response shape ───────────────────────────────────────────────────────────
+// ─── Section 1: Harvest Scorecard ────────────────────────────────────────────
 
-export interface AiInsight {
-  type: 'positive' | 'warning' | 'tip' | 'opportunity';
-  title: string;
-  detail: string;
+export interface ScorecardDimension {
+  name: string;
+  score: number; // 0–100
+  label: string; // e.g. "Excellent", "Good", "Fair", "Poor"
+  insight: string;
 }
 
-export interface AiStockAdvice {
-  symbol: string;
-  action: 'harvest' | 'wait' | 'skip';
-  reasoning: string;
-  rebuySuggestion: string;
-}
-
-export interface AiInsightsResponse {
+export interface ScorecardResponse {
+  overallGrade: 'A' | 'B' | 'C' | 'D' | 'F';
+  overallScore: number; // 0–100
   headline: string;
-  overallVerdict: 'approve' | 'caution' | 'reconsider';
-  narrativeSummary: string;
-  keyInsights: AiInsight[];
-  stockSpecificAdvice: AiStockAdvice[];
-  rebuyCaution: string;
-  unusedOpportunity: string;
-  finalRecommendation: string;
-  tokensUsed?: number;
+  dimensions: ScorecardDimension[];
 }
 
-// ─── Payload builder — keeps input under ~400 tokens ─────────────────────────
+// ─── Section 2: Stock Intelligence ───────────────────────────────────────────
 
-export function buildAiPayload(
-  fy: string,
-  fyDaysLeft: number,
-  computedTax: TaxSummary,
-  optimalResult: OptimalHarvestResult | null,
-  holdings: Holding[],
-) {
-  const LTCG_EXEMPTION = 125_000;
-  const ltcgExemptionUsed = computedTax.ltcgExemptionUsed ?? 0;
-  const ltcgExemptionRemaining = Math.max(0, LTCG_EXEMPTION - ltcgExemptionUsed);
+export interface StockIntelItem {
+  symbol: string;
+  status: 'harvest' | 'wait' | 'skip' | 'opportunity';
+  confidenceLevel: number; // 1–5
+  primaryReason: string;
+  rebuySuggestion: string;
+  watchOut: string;
+  alternativeAction: string;
+}
 
-  const holdingMap = new Map(holdings.map(h => [h.symbol, h]));
+export interface StockIntelResponse {
+  stocks: StockIntelItem[];
+}
 
-  const selected = (optimalResult?.selected ?? []).map(p => {
-    const h = holdingMap.get(p.symbol);
-    return {
-      symbol: p.symbol,
-      category: p.category === 'STCG' ? 'STCL' : 'LTCL',
-      holdingDays: h?.holdingPeriod ?? 0,
-      unrealizedLoss: -p.lossAmount,
-      recommendedQty: p.harvestQty,
-      totalQty: p.totalQty,
-      lossToHarvest: p.lossAmount,
-      taxSaving: p.taxSaving,
-      netSaving: p.netSaving,
-      daysToLTCG: Math.max(0, 365 - (h?.holdingPeriod ?? 0)),
-    };
-  });
+// ─── Section 3: Opportunity Scanner ──────────────────────────────────────────
 
-  const skipped = (optimalResult?.skipped ?? []).map(s => ({
-    symbol: s.symbol,
-    reason: s.skipType,
-    ...(s.daysToConvert !== undefined ? { daysToLTCG: s.daysToConvert } : {}),
-    ...(s.daysSinceBuy !== undefined ? { daysSinceBuy: s.daysSinceBuy } : {}),
-  }));
+export interface OpportunityItem {
+  type: 'tax_saving' | 'timing' | 'rebalance' | 'exemption' | 'carry_forward';
+  priority: 'High' | 'Medium' | 'Low';
+  title: string;
+  description: string;
+  potentialSaving?: number; // INR
+  actionRequired: string;
+  deadline?: string;
+}
 
-  return {
-    fy,
+export interface OpportunityResponse {
+  opportunities: OpportunityItem[];
+  biggestMissedSaving: number; // INR
+  summaryLine: string;
+}
+
+// ─── Section 4: Risk Radar ────────────────────────────────────────────────────
+
+export interface RiskItem {
+  category: 'wash_sale' | 'timing' | 'liquidity' | 'tax_rule' | 'market';
+  severity: 'High' | 'Medium' | 'Low';
+  title: string;
+  description: string;
+  mitigation: string;
+}
+
+export interface RiskRadarResponse {
+  riskLevel: 'High' | 'Medium' | 'Low';
+  risks: RiskItem[];
+  clearanceChecklist: string[];
+}
+
+// ─── Aggregate cache shape ────────────────────────────────────────────────────
+
+export interface AiSectionsResult {
+  scorecard: ScorecardResponse;
+  stockIntel: StockIntelResponse;
+  opportunities: OpportunityResponse;
+  riskRadar: RiskRadarResponse;
+}
+
+// ─── Cache key ────────────────────────────────────────────────────────────────
+
+export function buildCacheKey(optimalResult: OptimalHarvestResult | null, fyDaysLeft: number): string {
+  const slim = {
+    stcgTarget: optimalResult?.stcgTarget ?? 0,
+    ltcgTarget: optimalResult?.ltcgTarget ?? 0,
+    selectedSymbols: (optimalResult?.selected ?? []).map(p => p.symbol).sort(),
     daysLeftInFY: fyDaysLeft,
-    taxSituation: {
-      stcgGains: computedTax.stcgGains,
-      stcgLosses: computedTax.stcgLosses,
-      ltcgGains: computedTax.ltcgGains,
-      ltcgExemptionUsed,
-      ltcgExemptionRemaining,
-      currentTaxLiability: computedTax.totalTaxLiability,
-      stcgTaxRate: 0.2,
-      ltcgTaxRate: 0.125,
-    },
-    harvestPlan: {
-      stcgTarget: optimalResult?.stcgTarget ?? 0,
-      ltcgTarget: optimalResult?.ltcgTarget ?? 0,
-      selected,
-      skipped,
-      totalTaxSaved: optimalResult?.totalTaxSaved ?? 0,
-      carryForwardCreated: optimalResult?.carryForward ?? 0,
-      targetMet: (optimalResult?.totalTaxSaved ?? 0) > 0,
-    },
-    portfolioContext: {
-      totalHoldings: holdings.length,
-    },
   };
+  return hashPayload(slim);
 }
-
-// ─── Cache key — deterministic hash of the payload ───────────────────────────
 
 export function hashPayload(payload: object): string {
   const str = JSON.stringify(payload);
@@ -106,44 +98,116 @@ export function hashPayload(payload: object): string {
   return hash.toString(36);
 }
 
-// ─── System prompt (verbatim from spec) ──────────────────────────────────────
+// ─── Payload builders ─────────────────────────────────────────────────────────
 
-const SYSTEM_PROMPT = `You are a tax advisor for Indian stock market investors. 
-Analyze the tax loss harvesting plan and return ONLY a JSON object.
-No markdown, no explanation outside JSON.
-Be specific, concise, and use Indian financial context.
-All amounts in INR. Respond in this exact structure:
+export function buildScorecardPayload(
+  optimalResult: OptimalHarvestResult | null,
+  fyDaysLeft: number,
+  computedTax: TaxSummary,
+) {
+  return {
+    harvestPlan: {
+      stcgTarget: optimalResult?.stcgTarget ?? 0,
+      ltcgTarget: optimalResult?.ltcgTarget ?? 0,
+      totalTaxSaved: optimalResult?.totalTaxSaved ?? 0,
+      selectedCount: (optimalResult?.selected ?? []).length,
+      skippedCount: (optimalResult?.skipped ?? []).length,
+      carryForward: optimalResult?.carryForward ?? 0,
+    },
+    taxSituation: {
+      stcgGains: computedTax.stcgGains,
+      ltcgGains: computedTax.ltcgGains,
+      totalTaxLiability: computedTax.totalTaxLiability,
+      ltcgExemptionUsed: computedTax.ltcgExemptionUsed,
+    },
+    fyDaysLeft,
+  };
+}
 
-{
-  "headline": "one line powerful summary of the situation",
-  "overallVerdict": "approve | caution | reconsider",
-  "narrativeSummary": "2-3 sentences explaining the plan in plain English for a retail investor",
-  "keyInsights": [
-    {
-      "type": "positive | warning | tip | opportunity",
-      "title": "short title",
-      "detail": "1-2 sentence explanation"
-    }
-  ],
-  "stockSpecificAdvice": [
-    {
-      "symbol": "TMPV",
-      "action": "harvest | wait | skip",
-      "reasoning": "1 sentence specific to this stock",
-      "rebuySuggestion": "when and at what condition to consider rebuying"
-    }
-  ],
-  "rebuyCaution": "overall wash sale and rebuy timing advice",
-  "unusedOpportunity": "any tax saving opportunity the user is missing",
-  "finalRecommendation": "1 clear action sentence"
-}`;
+export function buildStockIntelPayload(
+  optimalResult: OptimalHarvestResult | null,
+  holdings: Holding[],
+) {
+  const holdingMap = new Map(holdings.map(h => [h.symbol, h]));
 
-// ─── API call ─────────────────────────────────────────────────────────────────
+  const selected = (optimalResult?.selected ?? []).map(p => ({
+    symbol: p.symbol,
+    category: p.category,
+    holdingDays: holdingMap.get(p.symbol)?.holdingPeriod ?? 0,
+    lossAmount: p.lossAmount,
+    harvestQty: p.harvestQty,
+    totalQty: p.totalQty,
+    taxSaving: p.taxSaving,
+  }));
 
-export async function fetchAiInsights(
-  payload: object,
-): Promise<{ data: AiInsightsResponse; tokensUsed: number }> {
-  // Note: API key is read from Vite env — suitable for personal/demo use only.
+  const skipped = (optimalResult?.skipped ?? []).map(s => ({
+    symbol: s.symbol,
+    skipType: s.skipType,
+    daysToConvert: s.daysToConvert,
+  }));
+
+  return { selected, skipped };
+}
+
+export function buildOpportunityPayload(
+  computedTax: TaxSummary,
+  holdings: Holding[],
+  fyDaysLeft: number,
+  optimalResult: OptimalHarvestResult | null,
+) {
+  const LTCG_EXEMPTION = 125_000;
+  const ltcgExemptionRemaining = Math.max(0, LTCG_EXEMPTION - (computedTax.ltcgExemptionUsed ?? 0));
+
+  const nearLtcgHoldings = holdings.filter(h => {
+    const daysToLtcg = Math.max(0, 365 - (h.holdingPeriod ?? 0));
+    return daysToLtcg > 0 && daysToLtcg <= 90 && h.unrealizedPnL < 0;
+  }).map(h => ({
+    symbol: h.symbol,
+    daysToLTCG: Math.max(0, 365 - (h.holdingPeriod ?? 0)),
+    unrealizedLoss: h.unrealizedPnL,
+  }));
+
+  return {
+    taxSituation: {
+      stcgGains: computedTax.stcgGains,
+      ltcgGains: computedTax.ltcgGains,
+      totalTaxLiability: computedTax.totalTaxLiability,
+      ltcgExemptionRemaining,
+    },
+    harvestPlan: {
+      totalTaxSaved: optimalResult?.totalTaxSaved ?? 0,
+      carryForward: optimalResult?.carryForward ?? 0,
+    },
+    nearLtcgHoldings,
+    fyDaysLeft,
+  };
+}
+
+export function buildRiskPayload(
+  optimalResult: OptimalHarvestResult | null,
+  holdings: Holding[],
+  fyDaysLeft: number,
+) {
+  const holdingMap = new Map(holdings.map(h => [h.symbol, h]));
+
+  const selected = (optimalResult?.selected ?? []).map(p => ({
+    symbol: p.symbol,
+    category: p.category,
+    holdingDays: holdingMap.get(p.symbol)?.holdingPeriod ?? 0,
+    harvestQty: p.harvestQty,
+    totalQty: p.totalQty,
+  }));
+
+  return {
+    selected,
+    fyDaysLeft,
+    totalSelected: selected.length,
+  };
+}
+
+// ─── OpenAI API caller ────────────────────────────────────────────────────────
+
+async function callOpenAI<T>(systemPrompt: string, userPayload: object): Promise<T> {
   const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
   if (!apiKey) throw new Error('VITE_OPENAI_API_KEY is not configured in .env');
 
@@ -155,45 +219,148 @@ export async function fetchAiInsights(
     },
     body: JSON.stringify({
       model: 'gpt-4o-mini',
-      max_tokens: 800,
+      max_tokens: 600,
       temperature: 0.3,
       messages: [
-        { role: 'system', content: SYSTEM_PROMPT },
-        { role: 'user', content: JSON.stringify(payload) },
+        { role: 'system', content: systemPrompt },
+        { role: 'user', content: JSON.stringify(userPayload) },
       ],
     }),
   });
 
   if (!response.ok) {
-    throw new Error(`OpenAI API error ${response.status}: ${await response.text()}`);
+    const body = await response.text().catch(() => '');
+    throw new Error(`OpenAI API error ${response.status}: ${body.slice(0, 200)}`);
   }
 
   const json = await response.json() as {
     choices: Array<{ message: { content: string } }>;
-    usage: { total_tokens: number };
   };
 
-  const content = json.choices?.[0]?.message?.content ?? '';
-  const tokensUsed = json.usage?.total_tokens ?? 0;
+  const raw = json.choices?.[0]?.message?.content ?? '';
+  if (!raw.trim()) throw new Error('Empty response from OpenAI');
 
-  let parsed: AiInsightsResponse;
-  try {
-    // Strip accidental markdown code fences
-    const clean = content.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/i, '').trim();
-    parsed = JSON.parse(clean) as AiInsightsResponse;
-  } catch {
-    // Fallback: wrap raw text in a minimal valid structure
-    parsed = {
-      headline: 'AI analysis complete',
-      overallVerdict: 'caution',
-      narrativeSummary: content,
-      keyInsights: [],
-      stockSpecificAdvice: [],
-      rebuyCaution: '',
-      unusedOpportunity: '',
-      finalRecommendation: 'Please review the summary above.',
-    };
+  // Robust JSON extraction: handle code fences, extra text before/after JSON
+  let jsonStr = raw;
+
+  // Strip markdown code fences (```json ... ```)
+  const fenceMatch = jsonStr.match(/```(?:json)?\s*\n?([\s\S]*?)\n?\s*```/i);
+  if (fenceMatch) {
+    jsonStr = fenceMatch[1];
   }
 
-  return { data: { ...parsed, tokensUsed }, tokensUsed };
+  // If still not valid JSON, try to extract first { ... } block
+  jsonStr = jsonStr.trim();
+  if (!jsonStr.startsWith('{')) {
+    const braceStart = jsonStr.indexOf('{');
+    if (braceStart >= 0) {
+      jsonStr = jsonStr.slice(braceStart);
+    }
+  }
+
+  // Find matching closing brace
+  if (jsonStr.startsWith('{')) {
+    let depth = 0;
+    let endIdx = -1;
+    for (let i = 0; i < jsonStr.length; i++) {
+      if (jsonStr[i] === '{') depth++;
+      else if (jsonStr[i] === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
+    }
+    if (endIdx > 0) jsonStr = jsonStr.slice(0, endIdx + 1);
+  }
+
+  try {
+    return JSON.parse(jsonStr) as T;
+  } catch (parseErr) {
+    throw new Error(`Failed to parse AI response: ${(parseErr as Error).message}\nRaw: ${raw.slice(0, 200)}`);
+  }
+}
+
+// ─── 4 focused API calls ──────────────────────────────────────────────────────
+
+const SCORECARD_PROMPT = `You are an Indian tax expert. Score this tax-loss harvesting plan.
+Return ONLY a JSON object. No markdown, no extra text.
+{
+  "overallGrade": "A|B|C|D|F",
+  "overallScore": 0-100,
+  "headline": "one powerful sentence summarizing the harvest quality",
+  "dimensions": [
+    {"name": "Tax Efficiency", "score": 0-100, "label": "Excellent|Good|Fair|Poor", "insight": "1 sentence"},
+    {"name": "Timing Quality", "score": 0-100, "label": "Excellent|Good|Fair|Poor", "insight": "1 sentence"},
+    {"name": "Loss Coverage", "score": 0-100, "label": "Excellent|Good|Fair|Poor", "insight": "1 sentence"},
+    {"name": "Risk Balance", "score": 0-100, "label": "Excellent|Good|Fair|Poor", "insight": "1 sentence"},
+    {"name": "Compliance", "score": 0-100, "label": "Excellent|Good|Fair|Poor", "insight": "1 sentence"}
+  ]
+}`;
+
+const STOCK_INTEL_PROMPT = `You are an Indian stock market advisor. Analyze each stock in this harvest plan.
+Return ONLY a JSON object. No markdown, no extra text.
+{
+  "stocks": [
+    {
+      "symbol": "SYMBOL",
+      "status": "harvest|wait|skip|opportunity",
+      "confidenceLevel": 1-5,
+      "primaryReason": "1 sentence specific reason",
+      "rebuySuggestion": "when and how to rebuy",
+      "watchOut": "1 risk to watch for this stock",
+      "alternativeAction": "what else the user could do instead"
+    }
+  ]
+}`;
+
+const OPPORTUNITY_PROMPT = `You are an Indian tax advisor. Find missed tax-saving opportunities.
+Return ONLY a JSON object. No markdown, no extra text.
+{
+  "opportunities": [
+    {
+      "type": "tax_saving|timing|rebalance|exemption|carry_forward",
+      "priority": "High|Medium|Low",
+      "title": "short title",
+      "description": "2 sentences",
+      "potentialSaving": 0,
+      "actionRequired": "1 clear action step",
+      "deadline": "optional - specific deadline like '30 days' or 'Before March 31'"
+    }
+  ],
+  "biggestMissedSaving": 0,
+  "summaryLine": "1 sentence summarizing the biggest opportunity"
+}`;
+
+const RISK_PROMPT = `You are an Indian tax compliance expert. Identify risks in executing this harvest plan.
+Return ONLY a JSON object. No markdown, no extra text.
+{
+  "riskLevel": "High|Medium|Low",
+  "risks": [
+    {
+      "category": "wash_sale|timing|liquidity|tax_rule|market",
+      "severity": "High|Medium|Low",
+      "title": "short title",
+      "description": "1-2 sentences",
+      "mitigation": "1 clear mitigation step"
+    }
+  ],
+  "clearanceChecklist": [
+    "Checklist item 1 — what to verify before executing",
+    "Checklist item 2",
+    "Checklist item 3",
+    "Checklist item 4",
+    "Checklist item 5"
+  ]
+}`;
+
+export async function callHarvestScorecard(payload: object): Promise<ScorecardResponse> {
+  return callOpenAI<ScorecardResponse>(SCORECARD_PROMPT, payload);
+}
+
+export async function callStockIntelligence(payload: object): Promise<StockIntelResponse> {
+  return callOpenAI<StockIntelResponse>(STOCK_INTEL_PROMPT, payload);
+}
+
+export async function callOpportunityScanner(payload: object): Promise<OpportunityResponse> {
+  return callOpenAI<OpportunityResponse>(OPPORTUNITY_PROMPT, payload);
+}
+
+export async function callRiskRadar(payload: object): Promise<RiskRadarResponse> {
+  return callOpenAI<RiskRadarResponse>(RISK_PROMPT, payload);
 }

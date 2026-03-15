@@ -5,7 +5,6 @@ import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, 
 import { HarvestPdfDocument, type HarvestRow } from '@/components/itr/HarvestPdfDocument';
 import { autoSelectOptimalHarvest, type OptimalHarvestResult } from '@/lib/harvestOptimizer';
 import { HarvestOptimalModal } from '@/components/itr/HarvestOptimalModal';
-import { buildAiPayload, hashPayload, fetchAiInsights, type AiInsightsResponse } from '@/lib/aiInsights';
 import { AiInsightsModal } from '@/components/itr/AiInsightsModal';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
@@ -74,9 +73,6 @@ export default function Harvesting() {
   ];
 
   const [showAiModal, setShowAiModal] = useState(false);
-  const [aiLoading, setAiLoading] = useState(false);
-  const [aiError, setAiError] = useState<string | null>(null);
-  const [aiResult, setAiResult] = useState<AiInsightsResponse | null>(null);
 
   // Calculate dates
   const fyStart = Number.parseInt(selectedFY.split('-')[0], 10);
@@ -285,49 +281,7 @@ export default function Harvesting() {
   // Customize pre-fills sliders identically to Apply — user can then adjust manually
   const handleCustomizePlan = handleApplyPlan;
 
-  const handleAiInsights = async () => {
-    const payload = buildAiPayload(selectedFY, fyDaysLeft, computedTax, optimalResult, holdings);
-    const key = hashPayload(payload);
-    setShowAiModal(true);
-
-    const cached = aiInsightsCache[key] as AiInsightsResponse | undefined;
-    if (cached) {
-      setAiResult(cached);
-      setAiLoading(false);
-      setAiError(null);
-      return;
-    }
-
-    setAiLoading(true);
-    setAiError(null);
-    setAiResult(null);
-
-    try {
-      const { data } = await fetchAiInsights(payload);
-      setAiInsightsCache(key, data);
-      setAiResult(data);
-    } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Failed to reach AI service');
-    } finally {
-      setAiLoading(false);
-    }
-  };
-
-  const handleAiRegenerate = async () => {
-    const payload = buildAiPayload(selectedFY, fyDaysLeft, computedTax, optimalResult, holdings);
-    setAiLoading(true);
-    setAiError(null);
-    setAiResult(null);
-    try {
-      const { data } = await fetchAiInsights(payload);
-      setAiInsightsCache(hashPayload(payload), data);
-      setAiResult(data);
-    } catch (err) {
-      setAiError(err instanceof Error ? err.message : 'Failed to reach AI service');
-    } finally {
-      setAiLoading(false);
-    }
-  };
+  const handleAiInsights = () => { setShowAiModal(true); };
 
   const getBannerClass = () => {
     if (isFyClosed) return 'bg-slate-900/20 border-slate-600/40 text-slate-300';
@@ -854,15 +808,17 @@ export default function Harvesting() {
       <AiInsightsModal
         open={showAiModal}
         onClose={() => setShowAiModal(false)}
-        data={aiResult}
-        loading={aiLoading}
-        error={aiError}
         onApplyPlan={() => {
           if (optimalResult) handleApplyPlan(optimalResult);
           setShowAiModal(false);
         }}
-        onRegenerate={handleAiRegenerate}
         hasHarvestPlan={!!optimalResult && !optimalResult.noPositionsQualify}
+        holdings={holdings}
+        computedTax={computedTax}
+        optimalResult={optimalResult}
+        fyDaysLeft={fyDaysLeft}
+        cache={aiInsightsCache}
+        setCache={setAiInsightsCache}
       />
     </div>
   );
