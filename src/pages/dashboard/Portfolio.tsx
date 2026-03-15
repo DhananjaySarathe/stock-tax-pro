@@ -234,7 +234,7 @@ export default function PortfolioPage() {
 
       {/* Charts */}
       <Tabs defaultValue="allocation" className="space-y-4">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
           <TabsTrigger value="allocation" className="text-xs">
             <PieChartIcon className="w-3 h-3 mr-2" />
             Allocation
@@ -451,7 +451,7 @@ export default function PortfolioPage() {
       <Card className="p-6 bg-slate-900/50 border-slate-800">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold">All Holdings</h3>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
             <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as 'all' | 'ltcg' | 'stcg')}>
               <SelectTrigger className="w-32 text-xs h-9">
                 <SelectValue />
@@ -463,7 +463,7 @@ export default function PortfolioPage() {
               </SelectContent>
             </Select>
 
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               {(['value', 'return', 'qty', 'allocation'] as const).map(key => (
                 <Button
                   key={key}
@@ -485,10 +485,10 @@ export default function PortfolioPage() {
               <tr className="text-muted-foreground">
                 <th className="px-3 py-2 text-left">Symbol</th>
                 <th className="px-3 py-2 text-right">Qty</th>
-                <th className="px-3 py-2 text-right">Avg Price</th>
-                <th className="px-3 py-2 text-right">Current Price</th>
-                <th className="px-3 py-2 text-right">Invested</th>
-                <th className="px-3 py-2 text-right">Current Value</th>
+                <th className="hidden px-3 py-2 text-right md:table-cell">Avg Price</th>
+                <th className="hidden px-3 py-2 text-right md:table-cell">Current Price</th>
+                <th className="hidden px-3 py-2 text-right lg:table-cell">Invested</th>
+                <th className="hidden px-3 py-2 text-right lg:table-cell">Current Value</th>
                 <th className="px-3 py-2 text-right">Gain/Loss</th>
                 <th className="px-3 py-2 text-right">Return %</th>
                 <th className="px-3 py-2 text-center">Allocation</th>
@@ -507,10 +507,10 @@ export default function PortfolioPage() {
                   <tr key={h.symbol} className="transition-colors hover:bg-slate-800/50">
                     <td className="px-3 py-3 font-medium">{h.symbol}</td>
                     <td className="px-3 py-3 text-right">{h.quantity.toLocaleString()}</td>
-                    <td className="px-3 py-3 text-right">₹{h.avgBuyPrice.toFixed(2)}</td>
-                    <td className="px-3 py-3 text-right">₹{h.currentPrice.toFixed(2)}</td>
-                    <td className="px-3 py-3 text-right">{formatCurrency(invested)}</td>
-                    <td className="px-3 py-3 text-right">{formatCurrency(current)}</td>
+                    <td className="hidden px-3 py-3 text-right md:table-cell">₹{h.avgBuyPrice.toFixed(2)}</td>
+                    <td className="hidden px-3 py-3 text-right md:table-cell">₹{h.currentPrice.toFixed(2)}</td>
+                    <td className="hidden px-3 py-3 text-right lg:table-cell">{formatCurrency(invested)}</td>
+                    <td className="hidden px-3 py-3 text-right lg:table-cell">{formatCurrency(current)}</td>
                     <td className={`py-3 px-3 text-right font-semibold ${gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                       {gainLoss >= 0 ? '+' : ''}{formatCurrency(gainLoss)}
                     </td>

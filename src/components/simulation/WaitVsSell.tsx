@@ -81,8 +81,8 @@ export default function WaitVsSell() {
               <th className="text-left py-2 font-medium">Stock</th>
               <th className="text-right py-2 font-medium">Gain</th>
               <th className="text-right py-2 font-medium">Tax if Sell Now</th>
-              <th className="text-center py-2 font-medium">Category</th>
-              <th className="text-center py-2 font-medium">LTCG in</th>
+              <th className="text-center py-2 font-medium hidden md:table-cell">Category</th>
+              <th className="text-center py-2 font-medium hidden md:table-cell">LTCG in</th>
               <th className="text-right py-2 font-medium">Tax if Wait</th>
             </tr>
           </thead>
@@ -95,7 +95,7 @@ export default function WaitVsSell() {
                 <td className="py-2.5 font-mono font-medium text-foreground">{h.symbol}</td>
                 <td className="py-2.5 text-right font-mono text-primary">+{fmt(h.gain)}</td>
                 <td className="py-2.5 text-right font-mono text-destructive">{fmt(h.taxNow)}</td>
-                <td className="py-2.5 text-center">
+                <td className="py-2.5 text-center hidden md:table-cell">
                   <span
                     className={`text-xs px-2 py-0.5 rounded font-medium ${
                       h.category === 'LTCG'
@@ -106,7 +106,7 @@ export default function WaitVsSell() {
                     {h.category}
                   </span>
                 </td>
-                <td className="py-2.5 text-center text-xs">
+                <td className="py-2.5 text-center text-xs hidden md:table-cell">
                   {h.category === 'LTCG' ? (
                     <span className="inline-flex items-center gap-1 text-primary">
                       <CheckCircle2 className="w-3 h-3" /> Already

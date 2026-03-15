@@ -88,7 +88,7 @@ export default function AdvanceTaxCalculator() {
           <thead>
             <tr className="text-xs text-muted-foreground border-b border-border">
               <th className="text-left py-2 font-medium">Installment</th>
-              <th className="text-left py-2 font-medium">Due Date</th>
+              <th className="text-left py-2 font-medium hidden sm:table-cell">Due Date</th>
               <th className="text-right py-2 font-medium">Should Pay</th>
               <th className="text-right py-2 font-medium">Paid (₹)</th>
               <th className="text-center py-2 font-medium">Status</th>
@@ -98,14 +98,14 @@ export default function AdvanceTaxCalculator() {
             {rows.map((r) => (
               <tr key={r.key} className="border-b border-border/50">
                 <td className="py-3 font-medium text-foreground">{r.label}</td>
-                <td className="py-3 text-muted-foreground">{r.dateStr}</td>
+                <td className="py-3 text-muted-foreground hidden sm:table-cell">{r.dateStr}</td>
                 <td className="py-3 text-right font-mono text-foreground">{fmt(r.shouldPay)}</td>
                 <td className="py-3 text-right">
                   <input
                     type="number"
                     value={r.paid || ''}
                     onChange={(e) => setAdvanceTaxPaid({ [r.key]: parseFloat(e.target.value) || 0 })}
-                    className="w-24 bg-muted border border-border rounded px-2 py-1 font-mono text-sm text-foreground text-right"
+                    className="w-20 sm:w-24 bg-muted border border-border rounded px-2 py-1 font-mono text-sm text-foreground text-right"
                     placeholder="0"
                   />
                 </td>

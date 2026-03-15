@@ -106,8 +106,8 @@ export default function Categories() {
                 </div>
               )}
 
-              <div className={`${showAllTrades === cat.id ? 'overflow-y-auto max-h-96 border border-border/30 rounded-lg' : ''}`}>
-                <table className="w-full text-xs">
+              <div className={`overflow-x-auto ${showAllTrades === cat.id ? 'overflow-y-auto max-h-96 border border-border/30 rounded-lg' : ''}`}>
+                <table className="w-full text-xs min-w-[500px]">
                   <thead className={`${showAllTrades === cat.id ? 'sticky top-0 bg-slate-900/80 backdrop-blur' : ''}`}>
                     <tr className="border-b border-border/50">
                       <th className="px-3 py-2 text-left text-muted-foreground">Symbol</th>

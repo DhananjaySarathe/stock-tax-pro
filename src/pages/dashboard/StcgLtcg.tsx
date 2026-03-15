@@ -315,7 +315,7 @@ export default function StcgLtcg() {
       <SectionHeader title="STCG / LTCG Breakdown" subtitle="Detailed view of all delivery trades classified by holding period" />
 
       {/* Summary cards (updated based on filters) */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <GlowCard color="red">
           <div className="text-xs text-muted-foreground mb-1">STCG Gains</div>
           <div className="font-mono text-xl font-bold text-foreground">₹{Math.round(filteredSummary.stcgGains).toLocaleString('en-IN')}</div>

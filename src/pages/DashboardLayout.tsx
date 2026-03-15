@@ -1,9 +1,11 @@
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2, CheckCircle2
+  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2, CheckCircle2,
+  Menu, X
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -22,8 +24,8 @@ const navItems = [
   { to: '/dashboard/stcg-ltcg', icon: TrendingUp, label: 'STCG / LTCG' },
   { to: '/dashboard/categories', icon: Shuffle, label: 'Trade Categories' },
   { to: '/dashboard/harvesting', icon: Scissors, label: 'Tax Harvesting', badge: 'USP', special: true },
+  { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation', badge: 'PRO', special: true },
   { to: '/dashboard/carry-forward', icon: RotateCcw, label: 'Carry Forward' },
-  { to: '/dashboard/simulation', icon: Sliders, label: 'Simulation' },
   { to: '/dashboard/itr-summary', icon: FileText, label: 'ITR Summary' },
   { to: '/dashboard/guide', icon: BookOpen, label: 'Guide' },
 ];
@@ -48,15 +50,167 @@ export default function DashboardLayout() {
   const clearData = useStore(s => s.clearData);
   const navigate = useNavigate();
   const location = useLocation();
+  const isMobile = useIsMobile();
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
   const [showClearDialog, setShowClearDialog] = useState(false);
 
   useEffect(() => {
     if (allTrades.length === 0) navigate('/landing');
   }, [allTrades, navigate]);
 
+  // Close drawer on route change
+  useEffect(() => {
+    setDrawerOpen(false);
+  }, [location.pathname]);
+
   if (allTrades.length === 0) return null;
 
+  const sidebarNav = (
+    <nav className={isMobile ? 'flex-1 px-3 space-y-0.5 overflow-y-auto' : 'flex-1 px-2 space-y-0.5'}>
+      {navItems.map(item => (
+        <div key={item.to} className="relative group">
+          <NavLink
+            to={item.to}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
+                isActive
+                  ? 'text-primary bg-primary/[0.08]'
+                  : 'text-muted-foreground hover:bg-muted/30'
+              }`
+            }
+          >
+            {({ isActive }) => (
+              <>
+                {isActive && (
+                  <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
+                )}
+                <item.icon className="w-4 h-4 flex-shrink-0" />
+                {(isMobile || !isSidebarCollapsed) && (
+                  <>
+                    <span className="flex-1">{item.label}</span>
+                    {item.badge && (
+                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
+                    )}
+                  </>
+                )}
+              </>
+            )}
+          </NavLink>
+          
+          {/* Tooltip on hover when collapsed (desktop only) */}
+          {!isMobile && isSidebarCollapsed && (
+            <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
+              {item.label}
+              {item.badge && <span className="ml-2 text-secondary">({item.badge})</span>}
+            </div>
+          )}
+        </div>
+      ))}
+    </nav>
+  );
+
+  // --- MOBILE LAYOUT ---
+  if (isMobile) {
+    return (
+      <div className="min-h-screen bg-background grid-bg flex flex-col">
+        {/* Mobile top bar */}
+        <header className="h-14 bg-[hsl(222,50%,8%)] border-b border-border flex items-center justify-between px-4 sticky top-0 z-30">
+          <button onClick={() => setDrawerOpen(true)} className="p-2 -ml-2 hover:bg-muted/30 rounded-lg transition-colors">
+            <Menu className="w-5 h-5 text-foreground" />
+          </button>
+          <h1 className="font-semibold text-foreground text-sm truncate mx-2 flex-1 text-center">
+            {sectionTitles[location.pathname] || 'Dashboard'}
+          </h1>
+          <span className="text-[10px] px-2 py-1 rounded-full bg-primary/10 text-primary inline-flex items-center gap-1 flex-shrink-0">
+            <CheckCircle2 className="w-3 h-3" />
+            {trades.length}
+          </span>
+        </header>
+
+        {/* Drawer overlay */}
+        {drawerOpen && (
+          <div className="fixed inset-0 z-50 flex">
+            {/* Backdrop */}
+            <div className="fixed inset-0 bg-black/60" onClick={() => setDrawerOpen(false)} />
+            {/* Drawer panel */}
+            <div className="relative w-72 max-w-[85vw] bg-[hsl(222,50%,8%)] border-r border-border flex flex-col h-full z-10 animate-in slide-in-from-left duration-200">
+              <div className="flex items-center justify-between px-4 py-4 border-b border-border/50">
+                <div className="flex items-center gap-2">
+                  <TrendingUp className="w-5 h-5 text-primary" />
+                  <span className="font-bold text-foreground text-sm">StockTax Pro</span>
+                </div>
+                <button onClick={() => setDrawerOpen(false)} className="p-1.5 hover:bg-muted/30 rounded-lg transition-colors">
+                  <X className="w-4 h-4 text-muted-foreground" />
+                </button>
+              </div>
+
+              {sidebarNav}
+
+              {/* Drawer footer */}
+              <div className="p-4 border-t border-border/50 space-y-3">
+                <select
+                  value={selectedFY}
+                  onChange={(e) => setSelectedFY(e.target.value)}
+                  className="w-full text-xs px-3 py-2 rounded-lg bg-muted text-muted-foreground font-mono border-none cursor-pointer focus:ring-1 focus:ring-primary"
+                >
+                  <option value="2022-23">FY 2022-23</option>
+                  <option value="2023-24">FY 2023-24</option>
+                  <option value="2024-25">FY 2024-25</option>
+                  <option value="2025-26">FY 2025-26</option>
+                  <option value="2026-27">FY 2026-27</option>
+                </select>
+                <button
+                  onClick={() => { setDrawerOpen(false); setShowClearDialog(true); }}
+                  className="w-full flex items-center justify-center gap-2 text-xs px-3 py-2 rounded-lg bg-red-900/20 text-red-400 hover:bg-red-900/30 border border-red-600/30 transition-colors"
+                >
+                  <Trash2 className="w-3 h-3" />
+                  Clear Data
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Page content */}
+        <main className="flex-1 p-3">
+          <Outlet />
+        </main>
+
+        {/* Clear Dialog (shared) */}
+        <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
+          <AlertDialogContent className="bg-[hsl(222,50%,8%)] border border-border max-w-[90vw]">
+            <AlertDialogHeader>
+              <AlertDialogTitle className="text-foreground flex items-center gap-2">
+                <Trash2 className="w-5 h-5 text-red-400" />
+                Clear All Data?
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-muted-foreground">
+                This will permanently delete all your imported trades, holdings, and carry-forward losses.
+                You will need to re-import your Excel files.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel className="bg-muted/30 text-muted-foreground border-border hover:bg-muted/50">
+                Cancel
+              </AlertDialogCancel>
+              <AlertDialogAction
+                className="bg-red-600 text-white hover:bg-red-700"
+                onClick={() => {
+                  clearData();
+                  navigate('/landing');
+                }}
+              >
+                Yes, Clear Everything
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+      </div>
+    );
+  }
+
+  // --- DESKTOP LAYOUT ---
   return (
     <div className="min-h-screen bg-background grid-bg flex">
       {/* Sidebar */}
@@ -81,47 +235,7 @@ export default function DashboardLayout() {
           </button>
         </div>
 
-        <nav className="flex-1 px-2 space-y-0.5">
-          {navItems.map(item => (
-            <div key={item.to} className="relative group">
-              <NavLink
-                to={item.to}
-                className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition-all ${
-                    isActive
-                      ? 'text-primary bg-primary/[0.08]'
-                      : 'text-muted-foreground hover:bg-muted/30'
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    {isActive && (
-                      <div className={`absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r ${item.special ? 'bg-secondary' : 'bg-primary'}`} />
-                    )}
-                    <item.icon className="w-4 h-4 flex-shrink-0" />
-                    {!isSidebarCollapsed && (
-                      <>
-                        <span className="flex-1">{item.label}</span>
-                        {item.badge && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-secondary/15 text-secondary">{item.badge}</span>
-                        )}
-                      </>
-                    )}
-                  </>
-                )}
-              </NavLink>
-              
-              {/* Tooltip on hover when collapsed */}
-              {isSidebarCollapsed && (
-                <div className="absolute left-full ml-2 top-1/2 -translate-y-1/2 bg-slate-800 text-white text-xs px-2 py-1 rounded whitespace-nowrap pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity z-50">
-                  {item.label}
-                  {item.badge && <span className="ml-2 text-secondary">({item.badge})</span>}
-                </div>
-              )}
-            </div>
-          ))}
-        </nav>
+        {sidebarNav}
 
         {!isSidebarCollapsed && (
           <div className="p-4">
@@ -152,7 +266,6 @@ export default function DashboardLayout() {
               {trades.length} trades loaded
             </span>
             
-            {/* Clear & Re-import Button */}
             <button
               onClick={() => setShowClearDialog(true)}
               className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full bg-red-900/20 text-red-400 hover:bg-red-900/30 border border-red-600/30 transition-colors"
@@ -162,7 +275,6 @@ export default function DashboardLayout() {
               Clear Data
             </button>
 
-            {/* Confirm Clear Dialog */}
             <AlertDialog open={showClearDialog} onOpenChange={setShowClearDialog}>
               <AlertDialogContent className="bg-[hsl(222,50%,8%)] border border-border">
                 <AlertDialogHeader>

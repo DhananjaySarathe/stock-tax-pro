@@ -89,7 +89,7 @@ export default function TaxProjectionChart() {
         </label>
       </div>
 
-      <div className="h-64">
+      <div className="h-48 md:h-64">
         <ResponsiveContainer width="100%" height="100%">
           <AreaChart data={chartData.data} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
             <defs>

@@ -2,10 +2,11 @@ import { useStore } from '@/store/useStore';
 import { SectionHeader } from '@/components/SectionHeader';
 import { calculateTurnover, classifyTrade } from '@/lib/taxEngine';
 import { useMemo } from 'react';
-import { Download } from 'lucide-react';
+import { ItrExportToolbar } from '@/components/itr/ItrExportToolbar';
+import type { ItrExportData } from '@/lib/itrExportUtils';
 
 export default function ItrSummary() {
-  const { trades, computedTax } = useStore();
+  const { trades, computedTax, carryForwardLosses, selectedFY } = useStore();
 
   const hasFNO = trades.some(t => t.tradeType === 'FNO');
   const hasIntraday = trades.some(t => t.tradeType === 'INTRADAY');
@@ -18,6 +19,22 @@ export default function ItrSummary() {
     trades.filter(t => t.tradeType === 'DELIVERY' && t.sellPrice && classifyTrade(t) === 'LTCG'),
     [trades]
   );
+
+  const stcgTrades = useMemo(() =>
+    trades.filter(t => t.tradeType === 'DELIVERY' && t.sellPrice && classifyTrade(t) === 'STCG'),
+    [trades]
+  );
+
+  const exportData: ItrExportData = {
+    selectedFY,
+    itrForm,
+    ltcgTrades,
+    stcgTrades,
+    carryForwardLosses,
+    computedTax,
+    hasFNO,
+    hasIntraday,
+  };
 
   return (
     <div className="space-y-6 animate-fade-in">
@@ -109,14 +126,8 @@ export default function ItrSummary() {
         )}
       </div>
 
-      {/* Download */}
-      <button
-        onClick={() => window.print()}
-        className="w-full bg-primary text-primary-foreground py-3 rounded-xl font-medium flex items-center justify-center gap-2 hover:opacity-90 transition-opacity"
-      >
-        <Download className="w-4 h-4" />
-        Download ITR Summary PDF
-      </button>
+      {/* Export toolbar */}
+      <ItrExportToolbar exportData={exportData} />
     </div>
   );
 }

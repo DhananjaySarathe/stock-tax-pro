@@ -16,7 +16,7 @@ export default function YearComparison() {
 
       {/* Chart */}
       <div className="card-finance p-5">
-        <div className="h-72">
+        <div className="h-48 md:h-72">
           <Chart
             type="bar"
             series={[
