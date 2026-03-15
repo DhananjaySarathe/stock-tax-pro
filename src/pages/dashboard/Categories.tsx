@@ -3,7 +3,7 @@ import { MoneyDisplay } from '@/components/MoneyDisplay';
 import { SectionHeader } from '@/components/SectionHeader';
 import { calculateTurnover } from '@/lib/taxEngine';
 import { useState, useMemo } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { AlertTriangle, ChevronDown } from 'lucide-react';
 
 export default function Categories() {
   const { trades, computedTax } = useStore();
@@ -32,6 +32,7 @@ export default function Categories() {
         count: delivery.length, pnl: pnl(delivery),
         tax: computedTax.stcgTax + computedTax.ltcgTax,
         detail: `STCG: ₹${Math.round(computedTax.stcgGains - computedTax.stcgLosses).toLocaleString('en-IN')} · LTCG: ₹${Math.round(computedTax.ltcgGains - computedTax.ltcgLosses).toLocaleString('en-IN')}`,
+        auditRequired: false,
         trades: delivery,
       },
       {
@@ -39,13 +40,15 @@ export default function Categories() {
         count: intraday.length, pnl: pnl(intraday),
         tax: computedTax.intradayIncome > 0 ? computedTax.intradayIncome * 0.3 : 0,
         detail: 'Speculative business income — taxed at slab rate',
+        auditRequired: false,
         trades: intraday,
       },
       {
         id: 'fno', label: 'F&O', color: 'purple' as const,
         count: fno.length, pnl: pnl(fno),
         tax: computedTax.fnoIncome > 0 ? computedTax.fnoIncome * 0.3 : 0,
-        detail: `Turnover: ₹${(turnover.total / 10000000).toFixed(2)}Cr ${turnover.exceedsLimit ? '⚠️ Audit required' : ''}`,
+        detail: `Turnover: ₹${(turnover.total / 10000000).toFixed(2)}Cr ${turnover.exceedsLimit ? 'Audit required' : ''}`,
+        auditRequired: turnover.exceedsLimit,
         trades: fno,
         turnover,
       },
@@ -66,7 +69,10 @@ export default function Categories() {
               <div className={`w-3 h-3 rounded-full ${getCategoryColor(cat.color)}`} />
               <div className="text-left">
                 <h3 className="font-semibold text-foreground">{cat.label}</h3>
-                <p className="text-xs text-muted-foreground">{cat.count} trades · {cat.detail}</p>
+                <p className="text-xs text-muted-foreground inline-flex items-center gap-1.5">
+                  <span>{cat.count} trades · {cat.detail}</span>
+                  {cat.auditRequired && <AlertTriangle className="w-3 h-3 text-warning-amber" />}
+                </p>
               </div>
             </div>
             <div className="flex items-center gap-6">

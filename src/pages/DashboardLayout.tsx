@@ -3,7 +3,7 @@ import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2
+  Sliders, FileText, BookOpen, Briefcase, ChevronLeft, ChevronRight, Trash2, CheckCircle2
 } from 'lucide-react';
 import {
   AlertDialog,
@@ -147,7 +147,10 @@ export default function DashboardLayout() {
               <option value="2025-26">FY 2025-26</option>
               <option value="2026-27">FY 2026-27</option>
             </select>
-            <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary">{trades.length} trades loaded ✓</span>
+            <span className="text-xs px-3 py-1.5 rounded-full bg-primary/10 text-primary inline-flex items-center gap-1.5">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              {trades.length} trades loaded
+            </span>
             
             {/* Clear & Re-import Button */}
             <button

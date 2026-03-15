@@ -4,7 +4,7 @@ import {
 } from '@/components/ui/accordion';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
-  Sliders, FileText, BarChart2, Lightbulb, AlertTriangle, CheckCircle2, IndianRupee
+  Sliders, FileText, BarChart2, Lightbulb, AlertTriangle, CheckCircle2, IndianRupee, Rocket
 } from 'lucide-react';
 
 const whyCards = [
@@ -37,7 +37,10 @@ const tabGuides = [
           <li><strong className="text-foreground">STCG & LTCG breakup</strong> — How much of your gains are short-term (taxed at 20%) vs long-term (taxed at 12.5%).</li>
           <li><strong className="text-foreground">Estimated Tax Liability</strong> — What you currently owe before any harvesting.</li>
         </ul>
-        <p className="pt-1">💡 <em>Use this as your starting point. If your tax liability is high, head to the Tax Harvesting tab.</em></p>
+        <p className="pt-1 inline-flex items-start gap-1.5">
+          <Lightbulb className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+          <em>Use this as your starting point. If your tax liability is high, head to the Tax Harvesting tab.</em>
+        </p>
       </div>
     ),
   },
@@ -99,7 +102,10 @@ const tabGuides = [
         </div>
 
         <div className="p-3 rounded-lg bg-destructive/10 border border-destructive/20">
-          <p className="font-medium text-destructive">⚠️ Important</p>
+          <p className="font-medium text-destructive inline-flex items-center gap-1.5">
+            <AlertTriangle className="w-4 h-4" />
+            Important
+          </p>
           <p>You must actually execute the sell orders through your broker before March 31 of the FY. This tool only simulates — it does not place trades.</p>
         </div>
       </div>
@@ -116,7 +122,10 @@ const tabGuides = [
           <li>LTCL carried forward can only offset future LTCG.</li>
           <li>You must have filed your ITR on time to claim carry-forward benefits.</li>
         </ul>
-        <p className="pt-1">💡 <em>If you have prior-year losses, enter them during upload to see their impact on your current liability.</em></p>
+        <p className="pt-1 inline-flex items-start gap-1.5">
+          <Lightbulb className="w-4 h-4 text-primary mt-0.5 shrink-0" />
+          <em>If you have prior-year losses, enter them during upload to see their impact on your current liability.</em>
+        </p>
       </div>
     ),
   },
@@ -212,7 +221,10 @@ export default function Guide() {
 
       {/* Quick start */}
       <div className="card-finance p-5 space-y-3">
-        <h3 className="text-sm font-semibold text-foreground">🚀 Quick Start</h3>
+        <h3 className="text-sm font-semibold text-foreground inline-flex items-center gap-1.5">
+          <Rocket className="w-4 h-4 text-primary" />
+          Quick Start
+        </h3>
         <ol className="list-decimal pl-5 space-y-1.5 text-sm text-muted-foreground">
           <li>Upload your <strong className="text-foreground">Tax P&L Excel</strong> from AngelOne (or use Demo Mode).</li>
           <li>Optionally upload your <strong className="text-foreground">DP Holding Statement</strong> PDF for unrealized positions.</li>
