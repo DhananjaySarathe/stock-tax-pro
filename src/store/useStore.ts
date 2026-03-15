@@ -188,6 +188,7 @@ export const useStore = create<StoreState>()(
         carryForwardLosses: state.carryForwardLosses,
         selectedFY: state.selectedFY,
         salaryIncome: state.salaryIncome,
+        aiInsightsCache: state.aiInsightsCache,
       }),
 
       // After rehydration: rebuild derived state from the restored raw data

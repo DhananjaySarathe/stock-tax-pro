@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from 'react';
+﻿import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Dialog,
   DialogContent,
@@ -7,13 +7,13 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import {
-  CheckCircle2, X, AlertTriangle, TrendingUp, Shield,
+  CheckCircle2, AlertTriangle, Shield,
   Bot, WifiOff, ChevronDown, ChevronUp, Zap, Clock,
   SkipForward, Gem, Eye, Target, BarChart3, Radar, ArrowRight,
 } from 'lucide-react';
 import Chart from 'react-apexcharts';
 import type {
-  AiSectionsResult, ScorecardResponse, StockIntelResponse,
+  ScorecardResponse, StockIntelResponse,
   OpportunityResponse, RiskRadarResponse, StockIntelItem, OpportunityItem, RiskItem,
 } from '@/lib/aiInsights';
 import {
@@ -221,73 +221,99 @@ function ScorecardSection({ data }: { readonly data: ScorecardResponse }) {
 
 //  Section 2: Stock Intelligence 
 
-const STATUS_CFG: Record<StockIntelItem['status'], { cls: string; dot: string; Icon: typeof CheckCircle2; label: string }> = {
-  harvest:     { cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400', Icon: CheckCircle2, label: 'Harvest' },
-  wait:        { cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30',       dot: 'bg-amber-400',   Icon: Clock,        label: 'Wait' },
-  skip:        { cls: 'bg-slate-500/15 text-slate-400 border-slate-600/40',       dot: 'bg-slate-500',   Icon: SkipForward,  label: 'Skip' },
-  opportunity: { cls: 'bg-teal-500/15 text-teal-300 border-teal-500/30',          dot: 'bg-teal-400',    Icon: Gem,          label: 'Opportunity' },
+const VERDICT_CFG: Record<StockIntelItem['verdict'], { cls: string; dot: string; label: string }> = {
+  'Harvest Now':    { cls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', dot: 'bg-emerald-400', label: 'Harvest Now' },
+  'Wait for LTCG':  { cls: 'bg-amber-500/15 text-amber-300 border-amber-500/30',       dot: 'bg-amber-400',   label: 'Wait for LTCG' },
+  'Hold & Monitor': { cls: 'bg-blue-500/15 text-blue-300 border-blue-500/30',          dot: 'bg-blue-400',    label: 'Hold & Monitor' },
+};
+
+const HEALTH_CFG: Record<string, string> = {
+  Strong: 'text-emerald-400', Moderate: 'text-amber-400', Weak: 'text-orange-400', Declining: 'text-red-400',
+};
+const OUTLOOK_CFG: Record<string, string> = {
+  Positive: 'text-emerald-400', Neutral: 'text-slate-400', Negative: 'text-red-400',
 };
 
 function StockCard({ stock }: { readonly stock: StockIntelItem }) {
-  const [expanded, setExpanded] = useState(false);
-  const cfg = STATUS_CFG[stock.status] ?? STATUS_CFG.skip;
+  const cfg = VERDICT_CFG[stock.verdict] ?? VERDICT_CFG['Hold & Monitor'];
   const confidence = Math.max(1, Math.min(5, stock.confidenceLevel ?? 1));
+  const loss = stock.unrealizedLoss > 0 ? stock.unrealizedLoss : 0;
 
   return (
-    <div className="bg-slate-800/50 rounded-xl border border-slate-700/50 overflow-hidden">
-      {/* Header row */}
-      <button
-        type="button"
-        className="w-full flex items-center gap-3 px-4 py-3 text-left hover:bg-slate-800/80 transition-colors"
-        onClick={() => setExpanded(e => !e)}
-      >
-        <span className={`w-2 h-2 rounded-full shrink-0 ${cfg.dot}`} />
-        <span className="font-bold text-white text-sm flex-1">{stock.symbol}</span>
-        <span className={`text-[11px] font-semibold px-2.5 py-0.5 rounded-full border ${cfg.cls} shrink-0`}>
+    <div className="bg-slate-800/40 rounded-xl border border-slate-700/50 overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center gap-3 px-4 pt-4 pb-2">
+        <div className="flex-1 min-w-0">
+          <div className="flex items-center gap-2 mb-1">
+            <span className={`w-2 h-2 rounded-full shrink-0 ${cfg.dot}`} />
+            <span className="font-bold text-white text-[15px]">{stock.symbol}</span>
+            <span className="text-[10px] font-semibold text-slate-500 bg-slate-800 px-1.5 py-0.5 rounded">
+              {stock.category ?? ''} · {stock.holdingDays ?? 0}d
+            </span>
+          </div>
+          {loss > 0 && (
+            <span className="text-xs font-bold text-red-400 pl-4">▼ ₹{loss.toLocaleString('en-IN')} unrealized loss</span>
+          )}
+        </div>
+        <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border shrink-0 ${cfg.cls}`}>
           {cfg.label}
         </span>
-        {/* Confidence pips */}
-        <span className="flex gap-0.5 shrink-0">
-          {[1,2,3,4,5].map(i => (
-            <span key={i} className={`w-1.5 h-1.5 rounded-full ${i <= confidence ? 'bg-violet-400' : 'bg-slate-700'}`} />
-          ))}
-        </span>
-        {expanded ? <ChevronUp className="w-3.5 h-3.5 text-slate-500 shrink-0" /> : <ChevronDown className="w-3.5 h-3.5 text-slate-500 shrink-0" />}
-      </button>
-
-      {/* Main reason (always visible) */}
-      <div className="px-4 pb-3 -mt-1">
-        <p className="text-xs text-slate-400 leading-relaxed">{stock.primaryReason}</p>
       </div>
 
-      {/* Expanded details */}
-      {expanded && (
-        <div className="border-t border-slate-700/40 px-4 py-3 space-y-2.5 bg-slate-900/40">
-          {[
-            { label: 'Rebuy',       color: 'text-teal-400',   value: stock.rebuySuggestion },
-            { label: 'Watch out',   color: 'text-amber-400',  value: stock.watchOut },
-            { label: 'Alternative', color: 'text-blue-400',   value: stock.alternativeAction },
-          ].map(row => (
-            <div key={row.label} className="flex gap-2 text-xs">
-              <span className={`font-semibold shrink-0 w-20 ${row.color}`}>{row.label}</span>
-              <span className="text-slate-400 leading-relaxed">{row.value}</span>
-            </div>
-          ))}
+      {/* Confidence + signals */}
+      <div className="flex items-center gap-4 px-4 pb-3">
+        <div className="flex items-center gap-1.5">
+          <span className="text-[10px] text-slate-600 uppercase tracking-wider">AI confidence</span>
+          <span className="flex gap-0.5">
+            {[1,2,3,4,5].map(i => (
+              <span key={i} className={`w-1.5 h-1.5 rounded-full ${i <= confidence ? 'bg-violet-400' : 'bg-slate-700'}`} />
+            ))}
+          </span>
         </div>
-      )}
+        <div className="flex items-center gap-1 text-[11px]">
+          <span className="text-slate-500">Business:</span>
+          <span className={`font-semibold ${HEALTH_CFG[stock.businessHealth] ?? 'text-slate-400'}`}>{stock.businessHealth}</span>
+        </div>
+        <div className="flex items-center gap-1 text-[11px]">
+          <span className="text-slate-500">Sector:</span>
+          <span className={`font-semibold ${OUTLOOK_CFG[stock.sectorOutlook] ?? 'text-slate-400'}`}>{stock.sectorOutlook}</span>
+        </div>
+      </div>
+
+      {/* Deep analysis rows */}
+      <div className="border-t border-slate-700/40 divide-y divide-slate-700/30">
+        {[
+          { label: 'Market Position', color: 'text-blue-400',    value: stock.marketPosition },
+          { label: 'Quarterly Trend',  color: 'text-violet-400', value: stock.quarterlyTrend },
+          { label: 'Why This Verdict', color: 'text-emerald-400', value: stock.verdictReason },
+          { label: 'Key Risk',         color: 'text-red-400',    value: stock.keyRisk },
+          { label: 'Rebuy Strategy',   color: 'text-teal-400',   value: stock.rebuySuggestion },
+        ].map(row => (
+          <div key={row.label} className="px-4 py-2.5 flex gap-3">
+            <span className={`text-[11px] font-bold shrink-0 w-28 ${row.color} pt-0.5`}>{row.label}</span>
+            <span className="text-xs text-slate-400 leading-relaxed">{row.value}</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
 
 function StockIntelSection({ data }: { readonly data: StockIntelResponse }) {
   const stocks = data.stocks ?? [];
+  const harvestCount = stocks.filter(s => s.verdict === 'Harvest Now').length;
   return (
-    <div className="space-y-3">
-      <p className="text-xs text-slate-500 pb-1">
-        {stocks.length} stock{stocks.length !== 1 ? 's' : ''} analyzed  tap any row to expand
-      </p>
+    <div className="space-y-4">
+      <div className="flex items-center gap-3 flex-wrap">
+        <span className="text-xs text-slate-500">Top 3 biggest losses · deep AI analysis</span>
+        {harvestCount > 0 && (
+          <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+            {harvestCount} recommended to harvest
+          </span>
+        )}
+      </div>
       {stocks.length === 0
-        ? <p className="text-sm text-slate-500 py-6 text-center">No stocks in your harvest plan yet.</p>
+        ? <p className="text-sm text-slate-500 py-6 text-center">No loss-making holdings found to analyze.</p>
         : stocks.map(s => <StockCard key={s.symbol} stock={s} />)
       }
     </div>
@@ -518,54 +544,44 @@ export function AiInsightsModal({
   const [riskError, setRiskError] = useState<string | null>(null);
 
   const [checkStates, setCheckStates] = useState<boolean[]>([]);
+  const lastKeyRef = useRef<string | null>(null);
 
   const fetchAll = useCallback(() => {
     const cacheKey = buildCacheKey(optimalResult, fyDaysLeft);
-    const cached = cache[cacheKey] as AiSectionsResult | undefined;
+    const sk = (section: string) => `${cacheKey}:${section}`;
 
-    if (cached) {
-      setScorecardData(cached.scorecard);    setScorecardLoading(false);
-      setStockIntelData(cached.stockIntel);  setStockIntelLoading(false);
-      setOpportunityData(cached.opportunities); setOpportunityLoading(false);
-      setRiskData(cached.riskRadar);        setRiskLoading(false);
-      setCheckStates(new Array(cached.riskRadar?.clearanceChecklist?.length ?? 0).fill(false));
-      return;
-    }
-
-    setScorecardLoading(true);    setScorecardError(null);    setScorecardData(null);
-    setStockIntelLoading(true);   setStockIntelError(null);   setStockIntelData(null);
-    setOpportunityLoading(true);  setOpportunityError(null);  setOpportunityData(null);
-    setRiskLoading(true);         setRiskError(null);         setRiskData(null);
-
-    const resolved: Partial<AiSectionsResult> = {};
-    const tryCache = () => {
-      if (resolved.scorecard && resolved.stockIntel && resolved.opportunities && resolved.riskRadar) {
-        setCache(cacheKey, resolved as AiSectionsResult);
-      }
+    // Per-section cache check — only call API if that section isn't cached yet
+    const loadSection = <T,>(
+      section: string,
+      setData: (d: T | null) => void,
+      setLoading: (b: boolean) => void,
+      setError: (s: string | null) => void,
+      caller: () => Promise<T>,
+      onSuccess?: (r: T) => void,
+    ) => {
+      const hit = cache[sk(section)] as T | undefined;
+      if (hit) { setData(hit); onSuccess?.(hit); return; }
+      setLoading(true); setError(null); setData(null);
+      caller()
+        .then(r => { setData(r); setCache(sk(section), r as object); onSuccess?.(r); })
+        .catch(e => setError(e instanceof Error ? e.message : 'Failed'))
+        .finally(() => setLoading(false));
     };
 
-    callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax))
-      .then(r => { setScorecardData(r); resolved.scorecard = r; tryCache(); })
-      .catch(e => setScorecardError(e instanceof Error ? e.message : 'Failed'))
-      .finally(() => setScorecardLoading(false));
+    loadSection('scorecard', setScorecardData, setScorecardLoading, setScorecardError,
+      () => callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax)));
 
-    callStockIntelligence(buildStockIntelPayload(optimalResult, holdings))
-      .then(r => { setStockIntelData(r); resolved.stockIntel = r; tryCache(); })
-      .catch(e => setStockIntelError(e instanceof Error ? e.message : 'Failed'))
-      .finally(() => setStockIntelLoading(false));
+    loadSection('stocks', setStockIntelData, setStockIntelLoading, setStockIntelError,
+      () => callStockIntelligence(buildStockIntelPayload(optimalResult, holdings)));
 
-    callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult))
-      .then(r => { setOpportunityData(r); resolved.opportunities = r; tryCache(); })
-      .catch(e => setOpportunityError(e instanceof Error ? e.message : 'Failed'))
-      .finally(() => setOpportunityLoading(false));
+    loadSection('opportunities', setOpportunityData, setOpportunityLoading, setOpportunityError,
+      () => callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult)));
 
-    callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft))
-      .then(r => {
-        setRiskData(r); resolved.riskRadar = r; tryCache();
-        setCheckStates(new Array(r.clearanceChecklist?.length ?? 0).fill(false));
-      })
-      .catch(e => setRiskError(e instanceof Error ? e.message : 'Failed'))
-      .finally(() => setRiskLoading(false));
+    loadSection('risks', setRiskData, setRiskLoading, setRiskError,
+      () => callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft)),
+      (r: RiskRadarResponse) => setCheckStates(prev =>
+        prev.length === 0 ? new Array(r.clearanceChecklist?.length ?? 0).fill(false) : prev
+      ));
   }, [optimalResult, fyDaysLeft, computedTax, holdings, cache, setCache]);
 
   const retryScorecard = useCallback(async () => {
@@ -601,11 +617,19 @@ export function AiInsightsModal({
   }, [optimalResult, holdings, fyDaysLeft]);
 
   useEffect(() => {
-    if (open) {
+    if (!open) return;
+    const key = buildCacheKey(optimalResult, fyDaysLeft);
+    // Reset UI state only when the portfolio key changes (new plan/data)
+    if (key !== lastKeyRef.current) {
+      lastKeyRef.current = key;
       setActiveTab('scorecard');
       setCheckStates([]);
-      fetchAll();
+      setScorecardData(null); setScorecardError(null);
+      setStockIntelData(null); setStockIntelError(null);
+      setOpportunityData(null); setOpportunityError(null);
+      setRiskData(null); setRiskError(null);
     }
+    fetchAll();
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const toggleCheck = (i: number) =>
@@ -629,15 +653,8 @@ export function AiInsightsModal({
             </div>
             <div className="flex-1 min-w-0">
               <DialogTitle className="text-[15px] font-bold text-white leading-none mb-0.5">AI Tax Insights</DialogTitle>
-              <p className="text-[11px] text-slate-500">4 focused analyses  GPT-4o-mini</p>
+              <p className="text-[11px] text-slate-500">4 focused analyses · GPT-4o-mini</p>
             </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="w-7 h-7 rounded-lg flex items-center justify-center text-slate-500 hover:text-white hover:bg-slate-800 transition-colors shrink-0"
-            >
-              <X className="w-4 h-4" />
-            </button>
           </div>
         </DialogHeader>
 
