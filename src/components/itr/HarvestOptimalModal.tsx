@@ -5,7 +5,7 @@ import {
 import { Button } from '@/components/ui/button';
 import {
   CheckCircle2, XCircle, AlertTriangle, Info, Lightbulb,
-  Clock, TrendingUp, Sparkles, X,
+  Clock, TrendingUp, Sparkles, X, Pencil,
 } from 'lucide-react';
 import { CountUpNumber } from '@/components/CountUpNumber';
 import type { OptimalHarvestResult, SelectedPosition, SkippedPosition, EfficiencyLabel } from '@/lib/harvestOptimizer';
@@ -390,7 +390,8 @@ export function HarvestOptimalModal({ open, loading, result, onApply, onCustomiz
               className="flex-1 gap-2 border-slate-700"
               onClick={() => onCustomize(result)}
             >
-              ✏️ Customize
+              <Pencil className="w-4 h-4" />
+              Customize
             </Button>
             <Button
               variant="ghost"
