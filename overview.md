@@ -74,13 +74,7 @@
    - **Exemption Details**: Clear exemption calculations and utilization
    - **Compliance Ready**: All figures calculated per Indian tax regulations
 
-### 9. **Year-over-Year Comparison**
-   - **Multi-Year View**: Compare tax metrics across financial years
-   - **Trend Analysis**: See how your tax liability is changing over time
-   - **Performance Comparison**: Track your P&L and tax efficiency year by year
-   - **Growth Metrics**: Monitor your investment portfolio growth
-
-### 10. **Tax Filing Guide**
+### 9. **Tax Filing Guide**
    - **Educational Resource**: Step-by-step guidance on capital gains taxation
    - **ITR Instructions**: Help on filing relevant schedules in ITR
    - **Rule References**: Links to actual tax rules and notifications
@@ -116,12 +110,6 @@
    - Exemption calculations
    - Loss adjustments
    - Carry forward losses
-
-5. **Year Comparison Charts**
-   - Tax liability trends
-   - P&L comparisons
-   - Category distribution changes
-   - Performance metrics
 
 ---
 
@@ -167,10 +155,31 @@ Built with modern web technologies for fast, responsive performance:
 - **Build Tool**: Vite
 - **Styling**: Tailwind CSS
 - **UI Components**: shadcn/ui (Radix UI primitives)
-- **Charts**: Recharts for data visualization
+- **Charts**: ApexCharts for data visualization
 - **State Management**: Zustand for application state
 - **Data Processing**: Custom parsers for broker-specific formats
 - **Testing**: Vitest for unit and integration tests
+
+---
+
+## Recent Improvements
+
+### Data Persistence ✨
+- **Automatic Data Saving**: All imported trades, holdings, and carry-forward losses are automatically saved to browser storage
+- **Session Continuity**: Your data persists across page reloads and browser sessions
+- **No Re-import Required**: Once imported, your data is available every time you visit the dashboard
+- **Clear Data Option**: One-click option to clear all data with confirmation dialog
+
+### India Tax Compliance
+- **Accurate Loss Offset Rules**: STCL (Short-term Capital Loss) correctly offsets STCG first, then LTCG; LTCL (Long-term Capital Loss) only offsets LTCG
+- **Tax Loss Harvesting**: Advanced harvesting simulator with real-time impact calculation following Indian tax law
+- **Intelligent Recommendations**: Smart prioritization of which positions to harvest for maximum tax benefit
+
+### Enhanced User Interface
+- **Collapsible Sidebar**: Compact navigation with icon-only mode and hover tooltips for better space utilization
+- **Dark Theme Optimized**: Sleek dark interface with glow effects for better data visualization
+- **Real-time Calculations**: Instant feedback on tax impact of any portfolio changes
+- **Responsive Design**: Works seamlessly on desktop, tablet, and mobile devices
 
 ---
 
