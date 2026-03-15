@@ -3,6 +3,7 @@ import { useSimulationStore, getSlabLabel, getSlabRate } from '@/store/simulatio
 import { SectionHeader } from '@/components/SectionHeader';
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, BarChart3 } from 'lucide-react';
 import CurrentTaxStatus from '@/components/simulation/CurrentTaxStatus';
 import IncomeSlabExpander from '@/components/simulation/IncomeSlabExpander';
 import ScenarioComparison from '@/components/simulation/ScenarioComparison';
@@ -53,13 +54,15 @@ export default function Simulation() {
       <div className="space-y-6 animate-fade-in">
         <SectionHeader title="Tax Simulation" subtitle="Project your year-end tax and explore what-if scenarios" />
         <div className="card-finance p-12 text-center space-y-4">
-          <div className="text-4xl">📊</div>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10">
+            <BarChart3 className="h-7 w-7 text-primary" />
+          </div>
           <h3 className="text-lg font-semibold text-foreground">Upload your P&L to see projections</h3>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
             Upload your Tax P&L and Portfolio files to unlock powerful tax simulation, what-if analysis, and year-end planning tools.
           </p>
-          <Link to="/upload" className="inline-block mt-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors">
-            Upload Files →
+          <Link to="/upload" className="inline-flex items-center gap-2 mt-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors">
+            Upload Files <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
       </div>

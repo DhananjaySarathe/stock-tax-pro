@@ -1,6 +1,6 @@
 import { useStore } from '@/store/useStore';
 import { useMemo } from 'react';
-import { Clock, CheckCircle2, Lightbulb } from 'lucide-react';
+import { Clock, CheckCircle2, Lightbulb, Sparkles } from 'lucide-react';
 
 const fmt = (n: number) => `₹${Math.round(n).toLocaleString('en-IN')}`;
 
@@ -121,8 +121,9 @@ export default function WaitVsSell() {
                   {h.saving > 0 ? (
                     <div>
                       <span className="font-mono text-primary font-medium">{fmt(h.taxIfWait)}</span>
-                      <div className="text-[10px] text-primary">
-                        💡 Save {fmt(h.saving)}
+                      <div className="text-[10px] text-primary inline-flex items-center gap-1">
+                        <Sparkles className="w-3 h-3" />
+                        Save {fmt(h.saving)}
                       </div>
                     </div>
                   ) : h.category === 'LTCG' ? (

@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { Activity } from 'lucide-react';
 
 const opportunities = [
-  { ticker: 'TSLA', name: 'Tesla Inc.', type: 'Equity', price: '₹14,522', loss: '-₹12,450' },
+  { ticker: 'INFY', name: 'Infosys Ltd.', type: 'Equity', price: '₹1,872', loss: '-₹12,450' },
   { ticker: 'RELI', name: 'Reliance Ind.', type: 'Equity', price: '₹2,410', loss: '-₹8,120' },
   { ticker: 'TATA', name: 'Tata Motors', type: 'Equity', price: '₹648', loss: '-₹3,405' },
 ];
