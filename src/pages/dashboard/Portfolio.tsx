@@ -74,7 +74,7 @@ export default function PortfolioPage() {
     const sectorMap: Record<string, { value: number; qty: number; gainLoss: number; return: number }> = {};
 
     holdings.forEach(h => {
-      const sector = h.isin ? h.symbol : 'Other';
+      const sector = h.symbol?.trim() || 'Other';
       if (!sectorMap[sector]) {
         sectorMap[sector] = { value: 0, qty: 0, gainLoss: 0, return: 0 };
       }
@@ -193,21 +193,21 @@ export default function PortfolioPage() {
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
         <Card className="p-4 bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
-          <div className="text-xs text-muted-foreground mb-2">Total Invested</div>
+          <div className="mb-2 text-xs text-muted-foreground">Total Invested</div>
           <div className="text-2xl font-bold text-white">{formatCurrency(summary.totalInvested)}</div>
-          <div className="text-xs text-slate-400 mt-1">{summary.totalHoldings} holdings</div>
+          <div className="mt-1 text-xs text-slate-400">{summary.totalHoldings} holdings</div>
         </Card>
 
         <Card className="p-4 bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
-          <div className="text-xs text-muted-foreground mb-2">Current Value</div>
+          <div className="mb-2 text-xs text-muted-foreground">Current Value</div>
           <div className="text-2xl font-bold text-white">{formatCurrency(summary.totalMarketValue)}</div>
-          <div className="text-xs text-slate-400 mt-1">Real-time market prices</div>
+          <div className="mt-1 text-xs text-slate-400">Real-time market prices</div>
         </Card>
 
         <Card className="p-4 bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
-          <div className="text-xs text-muted-foreground mb-2">Overall Gain/Loss</div>
+          <div className="mb-2 text-xs text-muted-foreground">Overall Gain/Loss</div>
           <div className={`text-2xl font-bold ${summary.totalGainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
             {formatCurrency(Math.abs(summary.totalGainLoss))}
           </div>
@@ -218,15 +218,15 @@ export default function PortfolioPage() {
         </Card>
 
         <Card className="p-4 bg-gradient-to-br from-slate-900 to-slate-800 border-slate-700">
-          <div className="text-xs text-muted-foreground mb-2">Taxable Categories</div>
+          <div className="mb-2 text-xs text-muted-foreground">Taxable Categories</div>
           <div className="space-y-1">
             <div className="flex justify-between text-sm">
               <span className="text-green-400">LTCG</span>
-              <span className="text-white font-semibold">{summary.ltcgHoldings}</span>
+              <span className="font-semibold text-white">{summary.ltcgHoldings}</span>
             </div>
             <div className="flex justify-between text-sm">
               <span className="text-amber-400">STCG</span>
-              <span className="text-white font-semibold">{summary.stcgHoldings}</span>
+              <span className="font-semibold text-white">{summary.stcgHoldings}</span>
             </div>
           </div>
         </Card>
@@ -256,7 +256,7 @@ export default function PortfolioPage() {
         {/* Allocation by Symbol */}
         <TabsContent value="allocation">
           <Card className="p-6 bg-slate-900/50 border-slate-800">
-            <h3 className="text-sm font-semibold mb-4">Holdings Distribution (Top 10)</h3>
+            <h3 className="mb-4 text-sm font-semibold">Holdings Distribution (Top 10)</h3>
             <div style={{ height: '300px' }}>
               <Chart
                 type="pie"
@@ -285,7 +285,7 @@ export default function PortfolioPage() {
         {/* Top 10 Holdings */}
         <TabsContent value="top-holdings">
           <Card className="p-6 bg-slate-900/50 border-slate-800">
-            <h3 className="text-sm font-semibold mb-4">Top 10 Holdings by Market Value</h3>
+            <h3 className="mb-4 text-sm font-semibold">Top 10 Holdings by Market Value</h3>
             <div style={{ height: '300px' }}>
               <Chart
                 type="bar"
@@ -317,9 +317,9 @@ export default function PortfolioPage() {
 
         {/* LTCG vs STCG */}
         <TabsContent value="category-split">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="p-6 bg-slate-900/50 border-slate-800">
-              <h3 className="text-sm font-semibold mb-4">Market Value Distribution</h3>
+              <h3 className="mb-4 text-sm font-semibold">Market Value Distribution</h3>
               <div style={{ height: '300px' }}>
                 <Chart
                   type="pie"
@@ -345,16 +345,16 @@ export default function PortfolioPage() {
             </Card>
 
             <Card className="p-6 bg-slate-900/50 border-slate-800">
-              <h3 className="text-sm font-semibold mb-4">Quantity Distribution</h3>
+              <h3 className="mb-4 text-sm font-semibold">Quantity Distribution</h3>
               <div className="space-y-4">
                 <div>
                   <div className="flex justify-between mb-2">
                     <span className="text-sm text-green-400">LTCG Holdings</span>
                     <span className="text-sm font-semibold">{summary.ltcgQty.toLocaleString()}</span>
                   </div>
-                  <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div className="w-full h-2 rounded-full bg-slate-700">
                     <div
-                      className="bg-green-500 h-2 rounded-full"
+                      className="h-2 bg-green-500 rounded-full"
                       style={{ width: `${(summary.ltcgQty / (summary.ltcgQty + summary.stcgQty)) * 100}%` }}
                     />
                   </div>
@@ -364,23 +364,23 @@ export default function PortfolioPage() {
                     <span className="text-sm text-amber-400">STCG Holdings</span>
                     <span className="text-sm font-semibold">{summary.stcgQty.toLocaleString()}</span>
                   </div>
-                  <div className="w-full bg-slate-700 rounded-full h-2">
+                  <div className="w-full h-2 rounded-full bg-slate-700">
                     <div
-                      className="bg-amber-500 h-2 rounded-full"
+                      className="h-2 rounded-full bg-amber-500"
                       style={{ width: `${(summary.stcgQty / (summary.ltcgQty + summary.stcgQty)) * 100}%` }}
                     />
                   </div>
                 </div>
               </div>
 
-              <div className="mt-6 pt-6 border-t border-slate-700 space-y-2 text-sm">
+              <div className="pt-6 mt-6 space-y-2 text-sm border-t border-slate-700">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">LTCG Value</span>
-                  <span className="text-green-400 font-semibold">{formatCurrency(summary.ltcgValue)}</span>
+                  <span className="font-semibold text-green-400">{formatCurrency(summary.ltcgValue)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">STCG Value</span>
-                  <span className="text-amber-400 font-semibold">{formatCurrency(summary.stcgValue)}</span>
+                  <span className="font-semibold text-amber-400">{formatCurrency(summary.stcgValue)}</span>
                 </div>
               </div>
             </Card>
@@ -389,9 +389,9 @@ export default function PortfolioPage() {
 
         {/* Performance */}
         <TabsContent value="performance">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             <Card className="p-6 bg-slate-900/50 border-slate-800">
-              <h3 className="text-sm font-semibold mb-4">Gains vs Losses</h3>
+              <h3 className="mb-4 text-sm font-semibold">Gains vs Losses</h3>
               <div style={{ height: '300px' }}>
                 <Chart
                   type="bar"
@@ -421,7 +421,7 @@ export default function PortfolioPage() {
             </Card>
 
             <Card className="p-6 bg-slate-900/50 border-slate-800">
-              <h3 className="text-sm font-semibold mb-4">Return Distribution</h3>
+              <h3 className="mb-4 text-sm font-semibold">Return Distribution</h3>
               <div className="space-y-3">
                 {gainLossData.map((item) => (
                   <div key={item.name}>
@@ -431,7 +431,7 @@ export default function PortfolioPage() {
                         {formatCurrency(item.value)} ({item.count} holdings)
                       </span>
                     </div>
-                    <div className="w-full bg-slate-700 rounded-full h-3">
+                    <div className="w-full h-3 rounded-full bg-slate-700">
                       <div
                         className={`h-3 rounded-full ${item.name === 'Gains' ? 'bg-green-500' : 'bg-red-500'}`}
                         style={{
@@ -449,11 +449,11 @@ export default function PortfolioPage() {
 
       {/* Holdings Table */}
       <Card className="p-6 bg-slate-900/50 border-slate-800">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex items-center justify-between mb-4">
           <h3 className="text-sm font-semibold">All Holdings</h3>
-          <div className="flex gap-3 items-center">
+          <div className="flex items-center gap-3">
             <Select value={categoryFilter} onValueChange={(value) => setCategoryFilter(value as 'all' | 'ltcg' | 'stcg')}>
-              <SelectTrigger className="w-32 h-9 text-xs">
+              <SelectTrigger className="w-32 text-xs h-9">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -483,16 +483,16 @@ export default function PortfolioPage() {
           <table className="w-full text-sm">
             <thead className="border-b border-slate-700">
               <tr className="text-muted-foreground">
-                <th className="text-left py-2 px-3">Symbol</th>
-                <th className="text-right py-2 px-3">Qty</th>
-                <th className="text-right py-2 px-3">Avg Price</th>
-                <th className="text-right py-2 px-3">Current Price</th>
-                <th className="text-right py-2 px-3">Invested</th>
-                <th className="text-right py-2 px-3">Current Value</th>
-                <th className="text-right py-2 px-3">Gain/Loss</th>
-                <th className="text-right py-2 px-3">Return %</th>
-                <th className="text-center py-2 px-3">Allocation</th>
-                <th className="text-center py-2 px-3">Category</th>
+                <th className="px-3 py-2 text-left">Symbol</th>
+                <th className="px-3 py-2 text-right">Qty</th>
+                <th className="px-3 py-2 text-right">Avg Price</th>
+                <th className="px-3 py-2 text-right">Current Price</th>
+                <th className="px-3 py-2 text-right">Invested</th>
+                <th className="px-3 py-2 text-right">Current Value</th>
+                <th className="px-3 py-2 text-right">Gain/Loss</th>
+                <th className="px-3 py-2 text-right">Return %</th>
+                <th className="px-3 py-2 text-center">Allocation</th>
+                <th className="px-3 py-2 text-center">Category</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-700">
@@ -504,21 +504,21 @@ export default function PortfolioPage() {
                 const allocation = (current / summary.totalMarketValue) * 100;
 
                 return (
-                  <tr key={h.symbol} className="hover:bg-slate-800/50 transition-colors">
-                    <td className="py-3 px-3 font-medium">{h.symbol}</td>
-                    <td className="py-3 px-3 text-right">{h.quantity.toLocaleString()}</td>
-                    <td className="py-3 px-3 text-right">₹{h.avgBuyPrice.toFixed(2)}</td>
-                    <td className="py-3 px-3 text-right">₹{h.currentPrice.toFixed(2)}</td>
-                    <td className="py-3 px-3 text-right">{formatCurrency(invested)}</td>
-                    <td className="py-3 px-3 text-right">{formatCurrency(current)}</td>
+                  <tr key={h.symbol} className="transition-colors hover:bg-slate-800/50">
+                    <td className="px-3 py-3 font-medium">{h.symbol}</td>
+                    <td className="px-3 py-3 text-right">{h.quantity.toLocaleString()}</td>
+                    <td className="px-3 py-3 text-right">₹{h.avgBuyPrice.toFixed(2)}</td>
+                    <td className="px-3 py-3 text-right">₹{h.currentPrice.toFixed(2)}</td>
+                    <td className="px-3 py-3 text-right">{formatCurrency(invested)}</td>
+                    <td className="px-3 py-3 text-right">{formatCurrency(current)}</td>
                     <td className={`py-3 px-3 text-right font-semibold ${gainLoss >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                       {gainLoss >= 0 ? '+' : ''}{formatCurrency(gainLoss)}
                     </td>
                     <td className={`py-3 px-3 text-right font-semibold ${returnPct >= 0 ? 'text-green-400' : 'text-red-400'}`}>
                       {returnPct >= 0 ? '+' : ''}{returnPct.toFixed(2)}%
                     </td>
-                    <td className="py-3 px-3 text-center text-muted-foreground">{allocation.toFixed(1)}%</td>
-                    <td className="py-3 px-3 text-center">
+                    <td className="px-3 py-3 text-center text-muted-foreground">{allocation.toFixed(1)}%</td>
+                    <td className="px-3 py-3 text-center">
                       <span className={`px-2 py-1 rounded text-xs font-semibold ${
                         h.category === 'LTCG' ? 'bg-green-500/20 text-green-400' : 'bg-amber-500/20 text-amber-400'
                       }`}>
