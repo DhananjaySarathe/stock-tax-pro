@@ -12,6 +12,7 @@ export default function HeroSection() {
     // Ensure mock trades (FY 2024-25) are loaded against the correct year
     useStore.getState().setSelectedFY('2024-25');
     useStore.getState().loadData(generateMockTrades(), generateMockHoldings(), generateMockCarryForwardLosses());
+    useStore.getState().setIsDemoData(true);
 
     // Seed simulation store so Simulation page sections render with realistic data
     const { totalTaxLiability } = useStore.getState().computedTax;

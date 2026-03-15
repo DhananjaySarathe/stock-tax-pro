@@ -86,6 +86,8 @@ interface StoreState {
   clearData: () => void;
   aiInsightsCache: Record<string, object>;
   setAiInsightsCache: (key: string, data: object) => void;
+  isDemoData: boolean;
+  setIsDemoData: (v: boolean) => void;
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
@@ -105,6 +107,7 @@ export const useStore = create<StoreState>()(
       simulatedTax: emptyTax,
       pnlSummary: null,
       aiInsightsCache: {},
+      isDemoData: false,
 
       setTrades: (trades) => {
         const { selectedFY, carryForwardLosses } = get();
@@ -159,6 +162,8 @@ export const useStore = create<StoreState>()(
       setAiInsightsCache: (key, data) =>
         set(s => ({ aiInsightsCache: { ...s.aiInsightsCache, [key]: data } })),
 
+      setIsDemoData: (v) => set({ isDemoData: v }),
+
       clearData: () => {
         set({
           allTrades: [],
@@ -172,6 +177,7 @@ export const useStore = create<StoreState>()(
           simulatedTax: emptyTax,
           pnlSummary: null,
           aiInsightsCache: {},
+          isDemoData: false,
         });
       },
     }),
@@ -189,6 +195,7 @@ export const useStore = create<StoreState>()(
         selectedFY: state.selectedFY,
         salaryIncome: state.salaryIncome,
         aiInsightsCache: state.aiInsightsCache,
+        isDemoData: state.isDemoData,
       }),
 
       // After rehydration: rebuild derived state from the restored raw data
