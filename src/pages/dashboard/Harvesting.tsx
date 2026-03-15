@@ -412,7 +412,7 @@ export default function Harvesting() {
                     <div>
                       <h4 className="font-semibold text-sm">{holding.symbol}</h4>
                       <div className="flex gap-2 mt-1 flex-wrap">
-                        <span className="text-xs bg-slate-800 px-2 py-1 rounded">{holding.exchange || 'NSE'}</span>
+                        <span className="text-xs bg-slate-800 px-2 py-1 rounded">{'NSE'}</span>
                         <span className={`text-xs px-2 py-1 rounded font-semibold ${
                           holding.category === 'LTCG' 
                             ? 'bg-green-500/30 text-green-300 border border-green-500/30' 

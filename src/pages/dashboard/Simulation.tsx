@@ -1,125 +1,102 @@
 import { useStore } from '@/store/useStore';
+import { useSimulationStore, getSlabLabel, getSlabRate } from '@/store/simulationStore';
 import { SectionHeader } from '@/components/SectionHeader';
-import { GlowCard } from '@/components/GlowCard';
-import { CountUpNumber } from '@/components/CountUpNumber';
-import { useState } from 'react';
+import { useMemo } from 'react';
+import { Link } from 'react-router-dom';
+import CurrentTaxStatus from '@/components/simulation/CurrentTaxStatus';
+import IncomeSlabExpander from '@/components/simulation/IncomeSlabExpander';
+import ScenarioComparison from '@/components/simulation/ScenarioComparison';
+import WhatIfSimulator from '@/components/simulation/WhatIfSimulator';
+import AdvanceTaxCalculator from '@/components/simulation/AdvanceTaxCalculator';
+import WaitVsSell from '@/components/simulation/WaitVsSell';
+import TaxProjectionChart from '@/components/simulation/TaxProjectionChart';
+import TaxBudgetTracker from '@/components/simulation/TaxBudgetTracker';
 
 export default function Simulation() {
-  const { computedTax, simulatedTax, salaryIncome, setSalaryIncome } = useStore();
-  const [showSalary, setShowSalary] = useState(false);
-  const saving = computedTax.totalTaxLiability - simulatedTax.totalTaxLiability;
+  const { computedTax, trades, holdings } = useStore();
+  const { simulatedTrades, otherIncome } = useSimulationStore();
+  const hasData = trades.length > 0;
+
+  // Compute custom scenario tax impact from simulated trades
+  const customScenarioTax = useMemo(() => {
+    let additionalSTCG = 0;
+    let additionalLTCG = 0;
+    simulatedTrades.forEach((t) => {
+      if (t.action === 'SELL') {
+        const pnl = (t.price - t.avgBuyPrice) * t.qty;
+        if (t.category === 'STCG' || t.category === 'NEW') additionalSTCG += pnl;
+        else additionalLTCG += pnl;
+      }
+    });
+
+    const totalOtherIncome = otherIncome.salary + otherIncome.business + otherIncome.rental + otherIncome.other;
+    const slabRate = totalOtherIncome > 0 ? getSlabRate(totalOtherIncome + Math.max(0, computedTax.intradayIncome) + Math.max(0, computedTax.fnoIncome)) : 0.3;
+
+    const stcgNet = Math.max(0, computedTax.stcgGains - computedTax.stcgLosses + additionalSTCG);
+    const ltcgNet = Math.max(0, computedTax.ltcgGains - computedTax.ltcgLosses + additionalLTCG);
+    const stcgTax = stcgNet * 0.2;
+    const ltcgTax = Math.max(0, ltcgNet - 125000) * 0.125;
+    const intradayTax = Math.max(0, computedTax.intradayIncome) * slabRate;
+    const fnoTax = Math.max(0, computedTax.fnoIncome) * slabRate;
+
+    return {
+      stcgTax: Math.round(stcgTax),
+      ltcgTax: Math.round(ltcgTax),
+      intradayTax: Math.round(intradayTax),
+      fnoTax: Math.round(fnoTax),
+      totalTaxLiability: Math.round(stcgTax + ltcgTax + intradayTax + fnoTax),
+    };
+  }, [computedTax, simulatedTrades, otherIncome]);
+
+  if (!hasData) {
+    return (
+      <div className="space-y-6 animate-fade-in">
+        <SectionHeader title="Tax Simulation" subtitle="Project your year-end tax and explore what-if scenarios" />
+        <div className="card-finance p-12 text-center space-y-4">
+          <div className="text-4xl">📊</div>
+          <h3 className="text-lg font-semibold text-foreground">Upload your P&L to see projections</h3>
+          <p className="text-sm text-muted-foreground max-w-md mx-auto">
+            Upload your Tax P&L and Portfolio files to unlock powerful tax simulation, what-if analysis, and year-end planning tools.
+          </p>
+          <Link to="/upload" className="inline-block mt-2 px-6 py-2 bg-primary text-primary-foreground rounded-lg font-medium text-sm hover:bg-primary/90 transition-colors">
+            Upload Files →
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 animate-fade-in">
-      <SectionHeader title="Tax Simulation" subtitle="Project your year-end tax and explore what-if scenarios" />
+    <div className="space-y-8 animate-fade-in">
+      <SectionHeader
+        title="Tax Simulation"
+        subtitle="Project your year-end tax and explore what-if scenarios"
+        badge={`FY ${useStore.getState().selectedFY}`}
+      />
 
-      {/* Year-end projection */}
-      <GlowCard color="teal" className="text-center py-8">
-        <div className="text-sm text-muted-foreground mb-3">If you make no more trades before March 31st, your final tax will be:</div>
-        <CountUpNumber target={computedTax.totalTaxLiability} className="text-4xl font-bold text-primary" />
-        <div className="mt-4 grid grid-cols-2 md:grid-cols-4 gap-4 max-w-lg mx-auto">
-          <div>
-            <div className="text-[10px] text-muted-foreground">STCG</div>
-            <div className="font-mono text-sm text-foreground">₹{Math.round(computedTax.stcgTax).toLocaleString('en-IN')}</div>
-          </div>
-          <div>
-            <div className="text-[10px] text-muted-foreground">LTCG</div>
-            <div className="font-mono text-sm text-foreground">₹{Math.round(computedTax.ltcgTax).toLocaleString('en-IN')}</div>
-          </div>
-          <div>
-            <div className="text-[10px] text-muted-foreground">Intraday</div>
-            <div className="font-mono text-sm text-foreground">₹{Math.round(Math.max(0, computedTax.intradayIncome * 0.3)).toLocaleString('en-IN')}</div>
-          </div>
-          <div>
-            <div className="text-[10px] text-muted-foreground">F&O</div>
-            <div className="font-mono text-sm text-foreground">₹{Math.round(Math.max(0, computedTax.fnoIncome * 0.3)).toLocaleString('en-IN')}</div>
-          </div>
-        </div>
-      </GlowCard>
+      {/* Section 1 */}
+      <CurrentTaxStatus />
 
-      {/* Salary toggle */}
-      <div className="card-finance p-5 space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h3 className="font-medium text-foreground">Add Other Income for Accurate Slab Rate</h3>
-            <p className="text-xs text-muted-foreground">Intraday and F&O income is taxed at your income slab rate</p>
-          </div>
-          <button
-            onClick={() => setShowSalary(!showSalary)}
-            className={`w-11 h-6 rounded-full transition-colors ${showSalary ? 'bg-primary' : 'bg-muted'} relative`}
-          >
-            <span className={`absolute top-0.5 w-5 h-5 rounded-full bg-foreground transition-transform ${showSalary ? 'left-[22px]' : 'left-0.5'}`} />
-          </button>
-        </div>
+      {/* Section 2 */}
+      <IncomeSlabExpander />
 
-        {showSalary && (
-          <div className="space-y-3 animate-fade-in">
-            <div>
-              <label className="text-xs text-muted-foreground">Annual Salary / Other Income</label>
-              <input
-                type="number"
-                value={salaryIncome || ''}
-                onChange={e => setSalaryIncome(parseFloat(e.target.value) || null)}
-                className="w-full mt-1 bg-muted border border-border rounded-lg px-4 py-2 font-mono text-foreground"
-                placeholder="e.g. 1200000"
-              />
-            </div>
-            {salaryIncome && (
-              <div className="bg-muted/30 rounded-lg p-3 text-sm">
-                <span className="text-muted-foreground">Your effective slab rate: </span>
-                <span className="text-primary font-mono font-medium">
-                  {salaryIncome > 1500000 ? '30%' : salaryIncome > 1200000 ? '20%' : salaryIncome > 900000 ? '15%' : salaryIncome > 600000 ? '10%' : '5%'}
-                </span>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      {/* Section 3 */}
+      <ScenarioComparison customScenarioTax={customScenarioTax} />
 
-      {/* Do nothing vs harvest */}
-      <div className="grid md:grid-cols-2 gap-4">
-        <div className="card-finance p-5 border-l-4 border-destructive">
-          <h3 className="text-sm font-medium text-destructive mb-4">If You Do Nothing</h3>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">STCG Tax</span>
-              <span className="font-mono text-foreground">₹{Math.round(computedTax.stcgTax).toLocaleString('en-IN')}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">LTCG Tax</span>
-              <span className="font-mono text-foreground">₹{Math.round(computedTax.ltcgTax).toLocaleString('en-IN')}</span>
-            </div>
-            <div className="flex justify-between text-sm font-semibold pt-2 border-t border-border">
-              <span className="text-foreground">Total</span>
-              <span className="font-mono text-destructive">₹{Math.round(computedTax.totalTaxLiability).toLocaleString('en-IN')}</span>
-            </div>
-          </div>
-        </div>
+      {/* Section 4 */}
+      <WhatIfSimulator />
 
-        <div className="card-finance p-5 border-l-4 border-primary">
-          <h3 className="text-sm font-medium text-primary mb-4">With Optimal Harvesting</h3>
-          <div className="space-y-2">
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">STCG Tax</span>
-              <span className="font-mono text-foreground">₹{Math.round(simulatedTax.stcgTax).toLocaleString('en-IN')}</span>
-            </div>
-            <div className="flex justify-between text-sm">
-              <span className="text-muted-foreground">LTCG Tax</span>
-              <span className="font-mono text-foreground">₹{Math.round(simulatedTax.ltcgTax).toLocaleString('en-IN')}</span>
-            </div>
-            <div className="flex justify-between text-sm font-semibold pt-2 border-t border-border">
-              <span className="text-foreground">Total</span>
-              <span className="font-mono text-primary">₹{Math.round(simulatedTax.totalTaxLiability).toLocaleString('en-IN')}</span>
-            </div>
-          </div>
-        </div>
-      </div>
+      {/* Section 5 */}
+      <AdvanceTaxCalculator />
 
-      {saving > 0 && (
-        <div className="text-center text-sm text-primary font-medium py-3">
-          You could save ₹{Math.round(saving).toLocaleString('en-IN')} with tax harvesting →
-        </div>
-      )}
+      {/* Section 6 */}
+      <WaitVsSell />
+
+      {/* Section 7 */}
+      <TaxProjectionChart />
+
+      {/* Section 8 */}
+      <TaxBudgetTracker />
     </div>
   );
 }
