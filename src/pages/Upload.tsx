@@ -309,12 +309,12 @@ export default function UploadPage() {
               {pnlDone && pnlData && (
                 <div className="card-finance p-4 space-y-3 animate-fade-in">
                   <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Parsed Summary</h3>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <SummaryCard label="Delivery Trades" value={pnlData.deliveryTrades.length} />
                     <SummaryCard label="Intraday Trades" value={pnlData.intradayTrades.length} />
                     <SummaryCard label="F&O Trades" value={pnlData.derivativeTrades.length} />
                   </div>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <SummaryCard label="Short Term P&L" value={`₹${pnlData.shortTermNetPnl.toLocaleString('en-IN')}`} isPositive={pnlData.shortTermNetPnl >= 0} />
                     <SummaryCard label="Long Term P&L" value={`₹${pnlData.longTermNetPnl.toLocaleString('en-IN')}`} isPositive={pnlData.longTermNetPnl >= 0} />
                     <SummaryCard label="Intraday P&L" value={`₹${pnlData.intradayNetPnl.toLocaleString('en-IN')}`} isPositive={pnlData.intradayNetPnl >= 0} />
@@ -409,12 +409,12 @@ export default function UploadPage() {
               {portDone && portData && (
                 <div className="card-finance p-4 space-y-3 animate-fade-in">
                   <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Portfolio Summary</h3>
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <SummaryCard label="Total Holdings" value={portData.holdings.length} />
                     <SummaryCard label="Invested Value" value={`₹${portData.totalInvestment.toLocaleString('en-IN')}`} />
                     <SummaryCard label="Current Value" value={`₹${portData.totalCurrentValue.toLocaleString('en-IN')}`} />
                   </div>
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <SummaryCard label="Overall P&L" value={`₹${portData.totalPnL.toLocaleString('en-IN')}`} isPositive={portData.totalPnL >= 0} />
                     <SummaryCard label="Loss Positions" value={`${lossHoldings.length} stocks`} isPositive={false} />
                   </div>
@@ -442,7 +442,7 @@ export default function UploadPage() {
 
               <div className="card-finance p-4 space-y-3">
                 <h3 className="text-xs font-medium text-muted-foreground uppercase tracking-wider">Data Loaded</h3>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="flex items-center gap-2 p-3 rounded-lg bg-primary/5 border border-primary/10">
                     <FileSpreadsheet className="w-5 h-5 text-primary" />
                     <div>
@@ -537,7 +537,7 @@ export default function UploadPage() {
                     {Object.entries(cfLosses).map(([fyYear, vals]) => (
                       <div key={fyYear} className="space-y-2">
                         <span className="text-xs font-medium text-muted-foreground">FY {fyYear}</span>
-                        <div className="grid grid-cols-4 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                           {(['stcl', 'ltcl', 'spec', 'nonspec'] as const).map(key => (
                             <div key={key}>
                               <label className="text-[10px] text-muted-foreground uppercase">{key === 'spec' ? 'Speculative' : key === 'nonspec' ? 'Non-Spec' : key.toUpperCase()}</label>

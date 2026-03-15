@@ -276,7 +276,7 @@ export default function Harvesting() {
       </div>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {/* LEFT PANEL */}
         <div className="space-y-4">
           <Card className="p-6 bg-slate-900/50 border-slate-800 space-y-5">

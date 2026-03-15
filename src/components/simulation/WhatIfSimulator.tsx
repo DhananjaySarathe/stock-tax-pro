@@ -83,8 +83,8 @@ export default function WhatIfSimulator() {
       </div>
 
       {/* Add trade form */}
-      <div className="grid grid-cols-2 md:grid-cols-6 gap-3 items-end">
-        <div className="relative col-span-2 md:col-span-1">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+        <div className="relative col-span-1 sm:col-span-2 lg:col-span-1">
           <label className="text-[10px] text-muted-foreground uppercase">Stock</label>
           <input
             value={symbol}
@@ -168,7 +168,7 @@ export default function WhatIfSimulator() {
           />
         </div>
 
-        <div className="col-span-2 md:col-span-1">
+        <div className="col-span-1 sm:col-span-2 lg:col-span-1">
           <Button onClick={handleAdd} className="w-full mt-1" disabled={!symbol || qty <= 0 || price <= 0}>
             <Plus className="w-3 h-3 mr-1" /> Add
           </Button>
