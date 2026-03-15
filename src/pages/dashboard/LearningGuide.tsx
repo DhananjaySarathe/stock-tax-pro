@@ -101,7 +101,7 @@ function BeforeAfterBoxes() {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 my-4">
       <div className="rounded-xl border border-red-500/30 bg-red-500/[0.07] p-4 space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-red-400">❌ Without Harvesting</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-red-400 flex items-center gap-1.5"><XCircle className="w-3.5 h-3.5" />Without Harvesting</p>
         <div className="space-y-1 font-mono text-sm">
           <div className="flex justify-between"><span>Profit</span><span className="text-foreground">₹20,000</span></div>
           <div className="flex justify-between"><span>Tax @ 20%</span><span className="text-red-400 font-semibold">₹4,000</span></div>
@@ -111,14 +111,14 @@ function BeforeAfterBoxes() {
         </div>
       </div>
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.07] p-4 space-y-2">
-        <p className="text-xs font-bold uppercase tracking-wide text-emerald-400">✅ With Harvesting</p>
+        <p className="text-xs font-bold uppercase tracking-wide text-emerald-400 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />With Harvesting</p>
         <div className="space-y-1 font-mono text-sm">
           <div className="flex justify-between"><span>Profit</span><span className="text-foreground">₹20,000</span></div>
           <div className="flex justify-between text-emerald-400"><span>Loss booked</span><span>−₹15,000</span></div>
           <div className="flex justify-between"><span>Net taxable</span><span className="text-foreground">₹5,000</span></div>
           <div className="flex justify-between"><span>Tax @ 20%</span><span className="text-foreground">₹1,000</span></div>
           <div className="border-t border-emerald-500/20 pt-1 flex justify-between font-bold">
-            <span className="text-emerald-400">You save</span><span className="text-emerald-400">₹3,000 ✅</span>
+            <span className="text-emerald-400">You save</span><span className="text-emerald-400 flex items-center gap-1">₹3,000 <CheckCircle2 className="w-3.5 h-3.5" /></span>
           </div>
         </div>
       </div>
@@ -136,7 +136,7 @@ function ExemptionGauge({ ltcg, exemption = 125000 }: { ltcg: number; exemption?
       <div className="flex justify-between text-xs text-muted-foreground">
         <span>LTCG: ₹{ltcg.toLocaleString('en-IN')}</span>
         <span className={taxable > 0 ? 'text-red-400' : 'text-emerald-400'}>
-          {taxable > 0 ? `Tax: ₹${(taxable * 0.125).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : 'Tax: ₹0 ✅'}
+          {taxable > 0 ? `Tax: ₹${(taxable * 0.125).toLocaleString('en-IN', { maximumFractionDigits: 0 })}` : <span className="flex items-center gap-1">Tax: ₹0 <CheckCircle2 className="w-3 h-3" /></span>}
         </span>
       </div>
       <div className="h-3 rounded-full bg-muted/30 overflow-hidden">
@@ -174,8 +174,8 @@ function OffsetMatrix() {
             <tr key={row} className={ri % 2 === 1 ? 'bg-muted/10' : ''}>
               <td className="px-4 py-2.5 font-medium text-sm text-foreground">{row}</td>
               {data[ri].map((ok, ci) => (
-                <td key={ci} className={`text-center py-2.5 text-base ${ok ? 'text-emerald-400' : 'text-red-500/70'}`}>
-                  {ok ? '✅' : '❌'}
+                <td key={ci} className={`text-center py-2.5 ${ok ? 'text-emerald-400' : 'text-red-500/70'}`}>
+                  {ok ? <CheckCircle2 className="w-4 h-4 mx-auto" /> : <XCircle className="w-4 h-4 mx-auto" />}
                 </td>
               ))}
             </tr>
@@ -266,7 +266,7 @@ function FYCalendar() {
     'bg-amber-500/20 text-amber-400',
     'bg-red-500/25 text-red-400',
   ];
-  const labels = ['','','','','','','Harvest window','','','Last chance','','Deadline ⚠️'];
+  const labels = ['','','','','','','Harvest window','','','Last chance','','Deadline !'];
   return (
     <div className="my-4 space-y-2">
       <div className="grid grid-cols-6 sm:grid-cols-12 gap-1">
@@ -488,7 +488,7 @@ const CHAPTERS: Chapter[] = [
               <p className={`text-xs font-bold uppercase tracking-wide ${tc}`}>{title}</p>
               {items.map(({ ok, t }) => (
                 <div key={t} className="flex items-start gap-2 text-xs">
-                  <span className={ok ? 'text-emerald-400' : 'text-red-500/80'}>{ok ? '✅' : '❌'}</span>
+                  {ok ? <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" /> : <XCircle className="w-3.5 h-3.5 text-red-500/80 shrink-0 mt-0.5" />}
                   <span className={ok ? 'text-foreground' : 'text-muted-foreground'}>{t}</span>
                 </div>
               ))}
@@ -505,12 +505,12 @@ const CHAPTERS: Chapter[] = [
             {
               label: 'Case A', ok: true,
               color: 'border-emerald-500/30 bg-emerald-500/[0.06]', tc: 'text-emerald-400',
-              text: '₹30,000 LTCG gains + ₹20,000 STCG losses → STCG losses CAN offset LTCG gains ✅ → Net taxable LTCG = ₹10,000',
+              text: '₹30,000 LTCG gains + ₹20,000 STCG losses → STCG losses CAN offset LTCG gains → Net taxable LTCG = ₹10,000',
             },
             {
               label: 'Case B', ok: false,
               color: 'border-red-500/30 bg-red-500/[0.06]', tc: 'text-red-400',
-              text: '₹30,000 STCG gains + ₹20,000 LTCG losses → LTCG losses CANNOT offset STCG gains ❌ → Still owe tax on full ₹30,000 STCG → LTCG losses wait for future LTCG gains',
+              text: '₹30,000 STCG gains + ₹20,000 LTCG losses → LTCG losses CANNOT offset STCG gains → Still owe tax on full ₹30,000 STCG → LTCG losses wait for future LTCG gains',
             },
           ].map(({ label, color, tc, text }) => (
             <div key={label} className={`rounded-xl border ${color} p-4`}>
@@ -556,12 +556,12 @@ const CHAPTERS: Chapter[] = [
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
             <div className="rounded-lg border border-red-500/20 bg-red-500/[0.05] p-3 space-y-1">
-              <p className="text-xs font-bold text-red-400">❌ Wrong move</p>
+              <p className="text-xs font-bold text-red-400 flex items-center gap-1.5"><XCircle className="w-3.5 h-3.5" />Wrong move</p>
               <p className="text-xs">Harvest LTCG losses → reduces ₹80,000 (already tax-free)</p>
               <p className="text-xs text-muted-foreground/70">Unnecessary selling + brokerage for zero benefit</p>
             </div>
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] p-3 space-y-1">
-              <p className="text-xs font-bold text-emerald-400">✅ Right move</p>
+              <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />Right move</p>
               <p className="text-xs">Book ₹45,000 more LTCG gains → still fully exempt (total = ₹1,25,000)</p>
               <p className="text-xs text-muted-foreground/70">Rebuy shares → higher cost basis → less tax in future years</p>
             </div>
@@ -594,7 +594,7 @@ const CHAPTERS: Chapter[] = [
             { ok: false, t: 'LTCG gains already above ₹1,25,000' },
           ].map(({ ok, t }) => (
             <div key={t} className="flex items-center gap-2 text-sm">
-              <span className={ok ? 'text-emerald-400' : 'text-red-500/80'}>{ok ? '✅' : '❌'}</span>
+              {ok ? <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" /> : <XCircle className="w-4 h-4 text-red-500/80 shrink-0" />}
               <span>{t}</span>
             </div>
           ))}
@@ -639,7 +639,7 @@ const CHAPTERS: Chapter[] = [
                 ['STCG gains', '₹40,000'],
                 ['Carry forward used', '−₹30,000'],
                 ['Net taxable', '₹10,000'],
-                ['Tax saved vs no CF', '₹6,000 ✅'],
+                ['Tax saved vs no CF', '₹6,000'],
               ],
             },
           ].map(({ label, color, tc, rows }) => (
@@ -648,7 +648,9 @@ const CHAPTERS: Chapter[] = [
               {rows.map(([k, v]) => (
                 <div key={k} className="flex justify-between text-xs border-t border-border/30 pt-1.5">
                   <span className="text-muted-foreground">{k}</span>
-                  <span className={`font-medium ${v.includes('✅') ? 'text-emerald-400' : 'text-foreground'}`}>{v}</span>
+                  <span className={`font-medium ${k === 'Tax saved vs no CF' ? 'text-emerald-400' : 'text-foreground'}`}>
+                    {v}{k === 'Tax saved vs no CF' && <CheckCircle2 className="w-3 h-3 inline-block ml-1 align-middle" />}
+                  </span>
                 </div>
               ))}
             </div>
@@ -665,7 +667,7 @@ const CHAPTERS: Chapter[] = [
             { ok: false, t: 'CRITICAL: Must file ITR before July 31 to claim carry forward. Missing this date = loss gone permanently.' },
           ].map(({ ok, t }) => (
             <div key={t} className="flex items-start gap-2 text-sm">
-              <span className={`mt-0.5 shrink-0 ${ok ? 'text-emerald-400' : 'text-red-400'}`}>{ok ? '✅' : '❌'}</span>
+              {ok ? <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0 text-emerald-400" /> : <XCircle className="w-4 h-4 mt-0.5 shrink-0 text-red-400" />}
               <span className={ok ? '' : 'text-red-300 font-medium'}>{t}</span>
             </div>
           ))}
@@ -776,7 +778,7 @@ const CHAPTERS: Chapter[] = [
               <p className="font-mono text-xs">Gain = ₹1,800 − ₹500 = <span className="text-red-400">₹1,300</span> taxable</p>
             </div>
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/[0.05] p-3 space-y-1">
-              <p className="text-xs font-bold text-emerald-400">With grandfathering ✅</p>
+              <p className="text-xs font-bold text-emerald-400 flex items-center gap-1.5"><CheckCircle2 className="w-3.5 h-3.5" />With grandfathering</p>
               <p className="font-mono text-xs">Gain = ₹1,800 − ₹1,100 = <span className="text-emerald-400">₹700</span> taxable</p>
               <p className="font-mono text-xs">Tax saved/share = ₹600 × 12.5% = <strong className="text-emerald-400">₹75</strong></p>
             </div>
@@ -878,43 +880,43 @@ const CHAPTERS: Chapter[] = [
       <div className="space-y-3 text-sm text-muted-foreground">
         {[
           {
-            n: 1, sev: '🔴', color: 'border-red-500/30 bg-red-500/[0.06]',
+            n: 1, sev: 'high', color: 'border-red-500/30 bg-red-500/[0.06]',
             title: 'Harvesting LTCL when LTCG is under exemption',
             desc: 'Your LTCG gains are ₹80,000 and exemption is ₹1,25,000. LTCG is already tax-free. Harvesting LTCL here helps nothing. You\'re selling for zero benefit and paying brokerage for it.',
           },
           {
-            n: 2, sev: '🔴', color: 'border-red-500/30 bg-red-500/[0.06]',
+            n: 2, sev: 'high', color: 'border-red-500/30 bg-red-500/[0.06]',
             title: 'Using LTCL to offset STCG gains',
             desc: 'LTCL cannot offset STCG gains. Ever. Period. This is the most common and most costly mistake. Check your loss category before harvesting.',
           },
           {
-            n: 3, sev: '🟡', color: 'border-amber-500/30 bg-amber-500/[0.06]',
+            n: 3, sev: 'med', color: 'border-amber-500/30 bg-amber-500/[0.06]',
             title: 'Over-harvesting',
             desc: 'Calculate exactly how much loss you need. Harvesting ₹2,00,000 when you only need ₹50,000 means unnecessary selling, brokerage, and portfolio disruption.',
           },
           {
-            n: 4, sev: '🟡', color: 'border-amber-500/30 bg-amber-500/[0.06]',
+            n: 4, sev: 'med', color: 'border-amber-500/30 bg-amber-500/[0.06]',
             title: 'Ignoring brokerage on small losses',
             desc: 'A ₹500 loss saves ₹100 in tax (20%). If brokerage is ₹80 round trip, net saving is ₹20. Focus on losses where net saving is at least ₹500+.',
           },
           {
-            n: 5, sev: '🔴', color: 'border-red-500/30 bg-red-500/[0.06]',
+            n: 5, sev: 'high', color: 'border-red-500/30 bg-red-500/[0.06]',
             title: 'Not filing ITR and losing carry forward',
             desc: 'If you can\'t fully offset losses this year, carry them forward. But you MUST file ITR before July 31. Many people skip filing (no tax due) and permanently lose years of carry forward losses.',
           },
           {
-            n: 6, sev: '🟡', color: 'border-amber-500/30 bg-amber-500/[0.06]',
+            n: 6, sev: 'med', color: 'border-amber-500/30 bg-amber-500/[0.06]',
             title: 'Rebuying within 30 days',
             desc: 'Selling TMPV at a loss and buying it back the next week can be flagged as a sham transaction by your AO. Wait 30 days or buy a similar stock immediately.',
           },
           {
-            n: 7, sev: '🟡', color: 'border-amber-500/30 bg-amber-500/[0.06]',
+            n: 7, sev: 'med', color: 'border-amber-500/30 bg-amber-500/[0.06]',
             title: 'Treating F&O losses as delivery losses',
             desc: 'F&O and intraday losses live in a separate bucket. They cannot offset STCG or LTCG gains from delivery trades.',
           },
         ].map(({ n, sev, color, title, desc }) => (
           <div key={n} className={`rounded-xl border ${color} p-4 flex gap-3`}>
-            <span className="text-base shrink-0">{sev}</span>
+            {sev === 'high' ? <XCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" /> : <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />}
             <div className="space-y-1">
               <p className="font-semibold text-foreground">{n}. {title}</p>
               <p>{desc}</p>
@@ -1034,8 +1036,8 @@ function QuickReferencePanel() {
       <div className="rounded-xl border border-border bg-card/50 p-4 space-y-2">
         <p className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Offset Rules</p>
         <div className="space-y-1 font-mono text-xs">
-          <div className="flex gap-2"><span className="text-orange-400 w-10 shrink-0">STCL</span><span>→ STCG ✅  LTCG ✅</span></div>
-          <div className="flex gap-2"><span className="text-emerald-400 w-10 shrink-0">LTCL</span><span>→ STCG ❌  LTCG ✅</span></div>
+          <div className="flex items-center gap-2"><span className="text-orange-400 w-10 shrink-0">STCL</span><span className="flex items-center gap-1">→ STCG <CheckCircle2 className="w-3 h-3 text-emerald-400" /> LTCG <CheckCircle2 className="w-3 h-3 text-emerald-400" /></span></div>
+          <div className="flex items-center gap-2"><span className="text-emerald-400 w-10 shrink-0">LTCL</span><span className="flex items-center gap-1">→ STCG <XCircle className="w-3 h-3 text-red-400" /> LTCG <CheckCircle2 className="w-3 h-3 text-emerald-400" /></span></div>
         </div>
       </div>
 
@@ -1143,7 +1145,7 @@ export default function LearningGuide() {
         <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/[0.08] p-5 flex items-start gap-4">
           <Trophy className="w-8 h-8 text-yellow-400 shrink-0 mt-0.5" />
           <div className="flex-1">
-            <p className="font-bold text-emerald-300 text-base">🎉 Guide complete! You're ready to start harvesting.</p>
+            <p className="font-bold text-emerald-300 text-base">Guide complete! You're ready to start harvesting.</p>
             <p className="text-sm text-muted-foreground mt-1">
               You now understand every rule needed for tax-optimal investing in India.
             </p>
