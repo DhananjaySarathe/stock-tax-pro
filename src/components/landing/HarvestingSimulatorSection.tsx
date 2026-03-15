@@ -1,6 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
-import { Bitcoin, CandlestickChart, LineChart, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { CandlestickChart, Clock3, LineChart, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 
 export default function HarvestingSimulatorSection() {
   const ref = useRef(null);
@@ -71,7 +71,7 @@ export default function HarvestingSimulatorSection() {
             <div className="flex flex-col gap-3">
               <label className="font-mono text-xs uppercase tracking-widest text-muted-foreground mb-1">Asset Classes</label>
               <div className="grid grid-cols-3 gap-2">
-                {(['equities', 'crypto', 'fno'] as const).map(asset => (
+                {(['equities', 'intraday', 'fno'] as const).map(asset => (
                   <button
                     key={asset}
                     onClick={() => setActiveAsset(asset)}
@@ -81,7 +81,7 @@ export default function HarvestingSimulatorSection() {
                         : 'border-border text-foreground/60 hover:border-foreground/30 bg-background/40'}`}
                   >
                     {asset === 'equities' && <LineChart className="w-4 h-4" />}
-                    {asset === 'crypto' && <Bitcoin className="w-4 h-4" />}
+                    {asset === 'intraday' && <Clock3 className="w-4 h-4" />}
                     {asset === 'fno' && <CandlestickChart className="w-4 h-4" />}
                     <span className="capitalize">{asset === 'fno' ? 'F&O' : asset}</span>
                   </button>
