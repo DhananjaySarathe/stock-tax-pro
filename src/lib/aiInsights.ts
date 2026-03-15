@@ -21,12 +21,18 @@ export interface ScorecardResponse {
 
 export interface StockIntelItem {
   symbol: string;
-  status: 'harvest' | 'wait' | 'skip' | 'opportunity';
-  confidenceLevel: number; // 1–5
-  primaryReason: string;
-  rebuySuggestion: string;
-  watchOut: string;
-  alternativeAction: string;
+  unrealizedLoss: number;            // INR — filled from payload, not AI
+  holdingDays: number;               // filled from payload
+  category: 'STCG' | 'LTCG';
+  verdict: 'Harvest Now' | 'Wait for LTCG' | 'Hold & Monitor';
+  confidenceLevel: number;           // 1–5
+  businessHealth: 'Strong' | 'Moderate' | 'Weak' | 'Declining';
+  sectorOutlook: 'Positive' | 'Neutral' | 'Negative';
+  quarterlyTrend: string;            // e.g. "Revenue up 12% YoY in Q3, margins compressed"
+  marketPosition: string;            // e.g. "#2 in FMCG oral care, strong retail moat"
+  verdictReason: string;             // 2–3 sentence explanation
+  keyRisk: string;                   // biggest risk to the stock
+  rebuySuggestion: string;           // when/how to rebuy after harvesting
 }
 
 export interface StockIntelResponse {
@@ -125,28 +131,25 @@ export function buildScorecardPayload(
 }
 
 export function buildStockIntelPayload(
-  optimalResult: OptimalHarvestResult | null,
+  _optimalResult: OptimalHarvestResult | null,
   holdings: Holding[],
 ) {
-  const holdingMap = new Map(holdings.map(h => [h.symbol, h]));
+  // Pick top 3 stocks with the largest unrealized losses
+  const top3 = [...holdings]
+    .filter(h => h.unrealizedPnL < 0)
+    .sort((a, b) => a.unrealizedPnL - b.unrealizedPnL) // most negative first
+    .slice(0, 3)
+    .map(h => ({
+      symbol: h.symbol,
+      unrealizedLoss: Math.round(Math.abs(h.unrealizedPnL)),
+      holdingDays: h.holdingPeriod ?? 0,
+      category: h.category,
+      quantity: h.quantity,
+      avgBuyPrice: Math.round(h.avgBuyPrice),
+      currentPrice: Math.round(h.currentPrice),
+    }));
 
-  const selected = (optimalResult?.selected ?? []).map(p => ({
-    symbol: p.symbol,
-    category: p.category,
-    holdingDays: holdingMap.get(p.symbol)?.holdingPeriod ?? 0,
-    lossAmount: p.lossAmount,
-    harvestQty: p.harvestQty,
-    totalQty: p.totalQty,
-    taxSaving: p.taxSaving,
-  }));
-
-  const skipped = (optimalResult?.skipped ?? []).map(s => ({
-    symbol: s.symbol,
-    skipType: s.skipType,
-    daysToConvert: s.daysToConvert,
-  }));
-
-  return { selected, skipped };
+  return { top3LossStocks: top3 };
 }
 
 export function buildOpportunityPayload(
@@ -207,38 +210,33 @@ export function buildRiskPayload(
 
 // ─── OpenAI API caller ────────────────────────────────────────────────────────
 
-async function callOpenAI<T>(systemPrompt: string, userPayload: object): Promise<T> {
-  const apiKey = import.meta.env.VITE_OPENAI_API_KEY as string | undefined;
-  if (!apiKey) throw new Error('VITE_OPENAI_API_KEY is not configured in .env');
+async function callOpenAI<T>(systemPrompt: string, userPayload: object, maxTokens = 700): Promise<T> {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined;
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY is not configured in .env');
+  }
 
-  const response = await fetch('https://api.openai.com/v1/chat/completions', {
+  const response = await fetch(`${supabaseUrl}/functions/v1/ai-proxy`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: `Bearer ${apiKey}`,
+      'apikey': supabaseAnonKey,
+      'Authorization': `Bearer ${supabaseAnonKey}`,
     },
-    body: JSON.stringify({
-      model: 'gpt-4o-mini',
-      max_tokens: 600,
-      temperature: 0.3,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: JSON.stringify(userPayload) },
-      ],
-    }),
+    body: JSON.stringify({ systemPrompt, userPayload, maxTokens }),
   });
 
   if (!response.ok) {
     const body = await response.text().catch(() => '');
-    throw new Error(`OpenAI API error ${response.status}: ${body.slice(0, 200)}`);
+    throw new Error(`AI proxy error ${response.status}: ${body.slice(0, 200)}`);
   }
 
-  const json = await response.json() as {
-    choices: Array<{ message: { content: string } }>;
-  };
+  const json = await response.json() as { content?: string; finishReason?: string; error?: string };
+  if (json.error) throw new Error(json.error);
 
-  const raw = json.choices?.[0]?.message?.content ?? '';
-  if (!raw.trim()) throw new Error('Empty response from OpenAI');
+  const raw = json.content ?? '';
+  if (!raw.trim()) throw new Error('Empty response from AI proxy');
 
   // Robust JSON extraction: handle code fences, extra text before/after JSON
   let jsonStr = raw;
@@ -266,7 +264,26 @@ async function callOpenAI<T>(systemPrompt: string, userPayload: object): Promise
       if (jsonStr[i] === '{') depth++;
       else if (jsonStr[i] === '}') { depth--; if (depth === 0) { endIdx = i; break; } }
     }
-    if (endIdx > 0) jsonStr = jsonStr.slice(0, endIdx + 1);
+    if (endIdx > 0) {
+      jsonStr = jsonStr.slice(0, endIdx + 1);
+    } else {
+      // Response was truncated (finish_reason: "length") — repair by finding the last
+      // complete array item: scan backwards for the last `},` pattern and close the structure.
+      let lastCompleteEnd = -1;
+      for (let i = jsonStr.length - 1; i >= 1; i--) {
+        if (jsonStr[i] === ',') {
+          let j = i - 1;
+          while (j >= 0 && ' \n\r\t'.includes(jsonStr[j])) j--;
+          if (j >= 0 && jsonStr[j] === '}') {
+            lastCompleteEnd = j;
+            break;
+          }
+        }
+      }
+      if (lastCompleteEnd > 0) {
+        jsonStr = jsonStr.slice(0, lastCompleteEnd + 1) + ']}';
+      }
+    }
   }
 
   try {
@@ -293,18 +310,29 @@ Return ONLY a JSON object. No markdown, no extra text.
   ]
 }`;
 
-const STOCK_INTEL_PROMPT = `You are an Indian stock market advisor. Analyze each stock in this harvest plan.
-Return ONLY a JSON object. No markdown, no extra text.
+const STOCK_INTEL_PROMPT = `You are a senior Indian equity analyst and tax advisor. You will receive the top 3 loss-making stocks from a portfolio.
+For EACH stock, use your training knowledge to do a deep analysis — business health, recent quarterly trend, sector position, and market outlook.
+Then combine that with the tax data (unrealized loss amount, holding days, STCG vs LTCG) to give a clear harvest verdict.
+
+Verdict rules:
+- "Harvest Now" — stock is fundamentally weak OR sector declining OR the unrealized loss is large enough that harvesting the tax benefit outweighs waiting
+- "Wait for LTCG" — holdingDays is close to 365 (within 90 days), stock is moderately OK, waiting converts STCG loss to LTCG loss for better tax offset
+- "Hold & Monitor" — stock is fundamentally strong, temporary dip, harvesting now would be a mistake
+
+Return ONLY a valid JSON object. No markdown, no extra text.
 {
   "stocks": [
     {
       "symbol": "SYMBOL",
-      "status": "harvest|wait|skip|opportunity",
+      "verdict": "Harvest Now|Wait for LTCG|Hold & Monitor",
       "confidenceLevel": 1-5,
-      "primaryReason": "1 sentence specific reason",
-      "rebuySuggestion": "when and how to rebuy",
-      "watchOut": "1 risk to watch for this stock",
-      "alternativeAction": "what else the user could do instead"
+      "businessHealth": "Strong|Moderate|Weak|Declining",
+      "sectorOutlook": "Positive|Neutral|Negative",
+      "quarterlyTrend": "1-2 sentences on recent quarterly performance based on your knowledge",
+      "marketPosition": "1 sentence on the company's competitive position in its sector",
+      "verdictReason": "2-3 sentences explaining why you recommend this verdict combining fundamentals + tax logic",
+      "keyRisk": "1 sentence on the biggest risk if user follows your recommendation",
+      "rebuySuggestion": "Specific advice on when and how to re-enter if harvesting (or N/A)"
     }
   ]
 }`;
@@ -354,7 +382,7 @@ export async function callHarvestScorecard(payload: object): Promise<ScorecardRe
 }
 
 export async function callStockIntelligence(payload: object): Promise<StockIntelResponse> {
-  return callOpenAI<StockIntelResponse>(STOCK_INTEL_PROMPT, payload);
+  return callOpenAI<StockIntelResponse>(STOCK_INTEL_PROMPT, payload, 2000);
 }
 
 export async function callOpportunityScanner(payload: object): Promise<OpportunityResponse> {
