@@ -19,10 +19,11 @@ import type {
 import {
   callHarvestScorecard, callStockIntelligence, callOpportunityScanner, callRiskRadar,
   buildScorecardPayload, buildStockIntelPayload, buildOpportunityPayload, buildRiskPayload,
-  buildCacheKey,
+  buildCacheKey, DEMO_AI_RESPONSES,
 } from '@/lib/aiInsights';
 import type { Holding, TaxSummary } from '@/lib/types';
 import type { OptimalHarvestResult } from '@/lib/harvestOptimizer';
+import { useStore } from '@/store/useStore';
 
 //  Props 
 
@@ -545,6 +546,11 @@ export function AiInsightsModal({
 
   const [checkStates, setCheckStates] = useState<boolean[]>([]);
   const lastKeyRef = useRef<string | null>(null);
+  const isDemoData = useStore(s => s.isDemoData);
+
+  // Returns a caller that resolves after a random 3–5 s fake delay (for demo data)
+  const fakeCaller = <T,>(data: T): (() => Promise<T>) =>
+    () => new Promise(r => setTimeout(() => r(data), 3000 + Math.random() * 2000));
 
   const fetchAll = useCallback(() => {
     const cacheKey = buildCacheKey(optimalResult, fyDaysLeft);
@@ -569,52 +575,69 @@ export function AiInsightsModal({
     };
 
     loadSection('scorecard', setScorecardData, setScorecardLoading, setScorecardError,
-      () => callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax)));
+      isDemoData ? fakeCaller(DEMO_AI_RESPONSES.scorecard) : () => callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax)));
 
     loadSection('stocks', setStockIntelData, setStockIntelLoading, setStockIntelError,
-      () => callStockIntelligence(buildStockIntelPayload(optimalResult, holdings)));
+      isDemoData ? fakeCaller(DEMO_AI_RESPONSES.stocks) : () => callStockIntelligence(buildStockIntelPayload(optimalResult, holdings)));
 
     loadSection('opportunities', setOpportunityData, setOpportunityLoading, setOpportunityError,
-      () => callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult)));
+      isDemoData ? fakeCaller(DEMO_AI_RESPONSES.opportunities) : () => callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult)));
 
     loadSection('risks', setRiskData, setRiskLoading, setRiskError,
-      () => callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft)),
+      isDemoData ? fakeCaller(DEMO_AI_RESPONSES.risks) : () => callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft)),
       (r: RiskRadarResponse) => setCheckStates(prev =>
         prev.length === 0 ? new Array(r.clearanceChecklist?.length ?? 0).fill(false) : prev
       ));
-  }, [optimalResult, fyDaysLeft, computedTax, holdings, cache, setCache]);
+  }, [optimalResult, fyDaysLeft, computedTax, holdings, cache, setCache, isDemoData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retryScorecard = useCallback(async () => {
     setScorecardLoading(true); setScorecardError(null);
-    try { setScorecardData(await callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax))); }
+    try {
+      const r = isDemoData
+        ? await fakeCaller(DEMO_AI_RESPONSES.scorecard)()
+        : await callHarvestScorecard(buildScorecardPayload(optimalResult, fyDaysLeft, computedTax));
+      setScorecardData(r);
+    }
     catch (e) { setScorecardError(e instanceof Error ? e.message : 'Failed'); }
     finally { setScorecardLoading(false); }
-  }, [optimalResult, fyDaysLeft, computedTax]);
+  }, [optimalResult, fyDaysLeft, computedTax, isDemoData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retryStockIntel = useCallback(async () => {
     setStockIntelLoading(true); setStockIntelError(null);
-    try { setStockIntelData(await callStockIntelligence(buildStockIntelPayload(optimalResult, holdings))); }
+    try {
+      const r = isDemoData
+        ? await fakeCaller(DEMO_AI_RESPONSES.stocks)()
+        : await callStockIntelligence(buildStockIntelPayload(optimalResult, holdings));
+      setStockIntelData(r);
+    }
     catch (e) { setStockIntelError(e instanceof Error ? e.message : 'Failed'); }
     finally { setStockIntelLoading(false); }
-  }, [optimalResult, holdings]);
+  }, [optimalResult, holdings, isDemoData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retryOpportunity = useCallback(async () => {
     setOpportunityLoading(true); setOpportunityError(null);
-    try { setOpportunityData(await callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult))); }
+    try {
+      const r = isDemoData
+        ? await fakeCaller(DEMO_AI_RESPONSES.opportunities)()
+        : await callOpportunityScanner(buildOpportunityPayload(computedTax, holdings, fyDaysLeft, optimalResult));
+      setOpportunityData(r);
+    }
     catch (e) { setOpportunityError(e instanceof Error ? e.message : 'Failed'); }
     finally { setOpportunityLoading(false); }
-  }, [computedTax, holdings, fyDaysLeft, optimalResult]);
+  }, [computedTax, holdings, fyDaysLeft, optimalResult, isDemoData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const retryRisk = useCallback(async () => {
     setRiskLoading(true); setRiskError(null);
     try {
-      const r = await callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft));
+      const r = isDemoData
+        ? await fakeCaller(DEMO_AI_RESPONSES.risks)()
+        : await callRiskRadar(buildRiskPayload(optimalResult, holdings, fyDaysLeft));
       setRiskData(r);
       setCheckStates(new Array(r.clearanceChecklist?.length ?? 0).fill(false));
     }
     catch (e) { setRiskError(e instanceof Error ? e.message : 'Failed'); }
     finally { setRiskLoading(false); }
-  }, [optimalResult, holdings, fyDaysLeft]);
+  }, [optimalResult, holdings, fyDaysLeft, isDemoData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!open) return;
@@ -653,7 +676,9 @@ export function AiInsightsModal({
             </div>
             <div className="flex-1 min-w-0">
               <DialogTitle className="text-[15px] font-bold text-white leading-none mb-0.5">AI Tax Insights</DialogTitle>
-              <p className="text-[11px] text-slate-500">4 focused analyses · GPT-4o-mini</p>
+              <p className="text-[11px] text-slate-500">
+                4 focused analyses · {isDemoData ? <span className="text-amber-400/80">Demo portfolio · pre-loaded responses</span> : 'GPT-4o-mini'}
+              </p>
             </div>
           </div>
         </DialogHeader>
