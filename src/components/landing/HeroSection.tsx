@@ -1,5 +1,5 @@
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight, Scissors } from 'lucide-react';
+import { ArrowRight, BarChart3, LineChart, Lock, Scissors, ShieldCheck } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useStore } from '@/store/useStore';
 import { generateMockTrades, generateMockHoldings, generateMockCarryForwardLosses } from '@/lib/mockData';
@@ -64,11 +64,20 @@ export default function HeroSection() {
           </div>
 
           <div className="flex flex-wrap gap-4 text-sm text-muted-foreground">
-            <span>🔒 No permanent storage</span>
+            <span className="inline-flex items-center gap-1.5">
+              <Lock className="w-4 h-4 text-primary" />
+              No permanent storage
+            </span>
             <span>·</span>
-            <span>📊 AngelOne supported</span>
+            <span className="inline-flex items-center gap-1.5">
+              <BarChart3 className="w-4 h-4 text-primary" />
+              AngelOne supported
+            </span>
             <span>·</span>
-            <span>✅ AY 2025-26 ready</span>
+            <span className="inline-flex items-center gap-1.5">
+              <ShieldCheck className="w-4 h-4 text-primary" />
+              AY 2025-26 ready
+            </span>
           </div>
         </motion.div>
 
@@ -85,7 +94,7 @@ export default function HeroSection() {
             {/* Card Header */}
             <div className="flex justify-between items-center mb-8 border-b border-border pb-4">
               <h3 className="font-semibold text-lg text-foreground flex items-center gap-2">
-                <span className="w-5 h-5 text-purple">📊</span>
+                <LineChart className="w-5 h-5 text-purple" />
                 Live Projection
               </h3>
               <div className="flex gap-1.5">

@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { Activity } from 'lucide-react';
 
 const opportunities = [
   { ticker: 'TSLA', name: 'Tesla Inc.', type: 'Equity', price: '₹14,522', loss: '-₹12,450' },
@@ -207,7 +208,8 @@ export default function TaxBreakdownSection() {
             transition={{ duration: 0.6, delay: 0.4 }}
           >
             <h3 className="text-xl font-semibold text-foreground flex items-center gap-2 mb-4">
-              <span className="text-purple">⚡</span> Activity Feed
+              <Activity className="w-5 h-5 text-purple" />
+              Activity Feed
             </h3>
             <div className="bg-background/40 rounded-lg border border-border p-4 flex-1 overflow-hidden relative font-mono text-xs"
               style={{ maskImage: 'linear-gradient(to bottom, black 50%, transparent 100%)' }}

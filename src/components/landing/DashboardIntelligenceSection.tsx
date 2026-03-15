@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { CalendarDays, ClipboardCheck, Sparkles, TrendingUp } from 'lucide-react';
 
 const categories = [
   { label: 'LTCG (Equities)', value: '₹8,45,200', tax: 'Tax: 10%', highlight: false },
@@ -58,7 +59,7 @@ export default function DashboardIntelligenceSection() {
                 <span className="text-xs font-medium text-foreground">Syncing Data</span>
               </div>
               <div className="bg-foreground/5 px-4 py-2 rounded-lg border border-border flex items-center gap-2">
-                <span className="text-sm">📅</span>
+                <CalendarDays className="w-4 h-4 text-foreground" />
                 <span className="text-xs font-medium text-foreground">Mar 31 Target</span>
               </div>
             </div>
@@ -84,7 +85,7 @@ export default function DashboardIntelligenceSection() {
                   ₹1,42,850
                 </motion.span>
                 <div className="mt-4 flex items-center gap-2 text-xs text-primary/80">
-                  <span>📈</span>
+                  <TrendingUp className="w-4 h-4" />
                   <span>+12.4% vs last quarter</span>
                 </div>
               </motion.div>
@@ -149,7 +150,9 @@ export default function DashboardIntelligenceSection() {
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.8 }}
                 >
-                  <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center text-xl">✨</div>
+                  <div className="w-12 h-12 rounded-lg bg-primary/20 flex items-center justify-center">
+                    <Sparkles className="w-5 h-5 text-primary" />
+                  </div>
                   <div>
                     <p className="text-xs font-bold text-primary uppercase">Smart Harvest Alert</p>
                     <p className="text-sm text-muted-foreground">Sell 40 units of RELIANCE to offset STCG by ₹12,400.</p>
@@ -161,7 +164,9 @@ export default function DashboardIntelligenceSection() {
                   animate={isInView ? { opacity: 1, y: 0 } : {}}
                   transition={{ delay: 0.9 }}
                 >
-                  <div className="w-12 h-12 rounded-lg bg-purple/20 flex items-center justify-center text-xl">📋</div>
+                  <div className="w-12 h-12 rounded-lg bg-purple/20 flex items-center justify-center">
+                    <ClipboardCheck className="w-5 h-5 text-purple" />
+                  </div>
                   <div>
                     <p className="text-xs font-bold text-purple uppercase">Compliance Status</p>
                     <p className="text-sm text-muted-foreground">Quarterly advance tax payment due in 14 days.</p>

@@ -1,11 +1,20 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Database, GitBranch, LucideIcon, Zap } from 'lucide-react';
 
-const steps = [
+const steps: {
+  icon: LucideIcon;
+  iconColor: string;
+  title: string;
+  description: string;
+  borderColor: string;
+  accentColor: string;
+  side: 'left' | 'right';
+}[] = [
   {
-    icon: '🗄️',
+    icon: Database,
+    iconColor: 'text-purple',
     title: 'Ingestion',
     description: 'Real-time P&L sync via AngelOne CSV or broker API. All trade data parsed and normalized instantly.',
     borderColor: 'border-purple',
@@ -13,7 +22,8 @@ const steps = [
     side: 'right' as const,
   },
   {
-    icon: '📈',
+    icon: GitBranch,
+    iconColor: 'text-foreground/80',
     title: 'FIFO Matching & Classification',
     description: 'Cross-references holding periods for every trade. Automatic STCG/LTCG classification per Section 112A/111A.',
     borderColor: 'border-foreground/40',
@@ -21,7 +31,8 @@ const steps = [
     side: 'left' as const,
   },
   {
-    icon: '⚡',
+    icon: Zap,
+    iconColor: 'text-primary',
     title: 'Tax Computation & Harvesting',
     description: 'Complete tax engine with carry-forward loss offset, grandfathering, and real-time harvesting recommendations.',
     borderColor: 'border-primary',
@@ -83,7 +94,7 @@ export default function AlgorithmSection() {
                 animate={isInView ? { scale: 1 } : {}}
                 transition={{ delay: 0.5 + i * 0.2, type: 'spring', stiffness: 200 }}
               >
-                <span className="text-sm">{step.icon}</span>
+                <step.icon className={`w-4 h-4 ${step.iconColor}`} />
               </motion.div>
 
               <div className={`w-full md:w-5/12 pl-20 md:pl-0 ${step.side === 'left' ? 'md:pr-0 md:text-right flex flex-col items-start md:items-end' : ''}`}>
@@ -92,7 +103,7 @@ export default function AlgorithmSection() {
                   {step.side === 'left' && <div className={`absolute top-0 left-0 w-1 h-full ${step.accentColor} md:hidden block`} />}
 
                   <div className={`flex items-center gap-4 mb-3 ${step.side === 'left' ? 'md:flex-row-reverse' : ''}`}>
-                    <span className="text-2xl">{step.icon}</span>
+                    <step.icon className={`w-7 h-7 ${step.iconColor}`} />
                     <h3 className="text-2xl font-bold text-foreground">{step.title}</h3>
                   </div>
                   <p className={`text-muted-foreground font-mono text-sm leading-relaxed ${step.side === 'left' ? 'md:text-right' : ''}`}>

@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef, useState } from 'react';
+import { Bitcoin, CandlestickChart, LineChart, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 
 export default function HarvestingSimulatorSection() {
   const ref = useRef(null);
@@ -42,7 +43,7 @@ export default function HarvestingSimulatorSection() {
           {/* Left Panel: Controls */}
           <div className="w-full lg:w-[40%] p-6 md:p-8 border-b lg:border-b-0 lg:border-r border-border flex flex-col gap-8 bg-background/20">
             <div className="flex items-center gap-3 border-b border-border pb-4">
-              <span className="text-purple text-lg">⚙️</span>
+              <SlidersHorizontal className="w-5 h-5 text-purple" />
               <h3 className="text-xl font-bold text-foreground tracking-wide">Simulation Parameters</h3>
             </div>
 
@@ -79,9 +80,9 @@ export default function HarvestingSimulatorSection() {
                         ? 'border-primary text-primary bg-primary/5 glow-teal'
                         : 'border-border text-foreground/60 hover:border-foreground/30 bg-background/40'}`}
                   >
-                    {asset === 'equities' && '📈'}
-                    {asset === 'crypto' && '₿'}
-                    {asset === 'fno' && '📊'}
+                    {asset === 'equities' && <LineChart className="w-4 h-4" />}
+                    {asset === 'crypto' && <Bitcoin className="w-4 h-4" />}
+                    {asset === 'fno' && <CandlestickChart className="w-4 h-4" />}
                     <span className="capitalize">{asset === 'fno' ? 'F&O' : asset}</span>
                   </button>
                 ))}
@@ -128,7 +129,7 @@ export default function HarvestingSimulatorSection() {
               </div>
               <div className="bg-card p-6 flex flex-col justify-center">
                 <div className="flex items-center gap-2 mb-2">
-                  <span className="text-purple text-sm">🛡️</span>
+                  <ShieldCheck className="w-4 h-4 text-purple" />
                   <span className="font-mono text-xs uppercase tracking-widest text-muted-foreground">Compliance Checks</span>
                 </div>
                 <span className="font-mono text-3xl md:text-4xl font-bold text-foreground tracking-tight tabular-nums">

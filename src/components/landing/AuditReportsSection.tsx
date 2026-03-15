@@ -1,5 +1,6 @@
 import { motion, useInView } from 'framer-motion';
 import { useRef } from 'react';
+import { ArrowRight, BarChart3, CheckCircle2, FileText, Rocket, ShieldCheck } from 'lucide-react';
 
 const auditLogs = [
   { time: '[14:02:11]', level: 'INFO', levelColor: 'text-blue-400', msg: 'Syncing AngelOne API... Done' },
@@ -56,7 +57,7 @@ export default function AuditReportsSection() {
                 transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
               >
                 <div className="w-48 h-48 rounded-full border-4 border-primary/20 flex items-center justify-center bg-primary/5">
-                  <span className="text-8xl text-primary drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)]">✓</span>
+                  <CheckCircle2 className="w-24 h-24 text-primary drop-shadow-[0_0_10px_hsl(var(--primary)/0.5)]" />
                 </div>
                 <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 bg-background px-4 py-1 border border-primary rounded-full">
                   <span className="text-primary font-mono text-xs font-bold tracking-tighter">VERIFIED</span>
@@ -93,7 +94,8 @@ export default function AuditReportsSection() {
                   </div>
                 </div>
                 <button className="w-full bg-primary text-primary-foreground font-bold py-4 rounded-lg flex items-center justify-center gap-2 hover:scale-[1.01] transition-transform">
-                  🚀 DOWNLOAD FINAL ITR-3 REPORT
+                  <Rocket className="w-4 h-4" />
+                  DOWNLOAD FINAL ITR-3 REPORT
                 </button>
               </div>
             </div>
@@ -113,13 +115,15 @@ export default function AuditReportsSection() {
             transition={{ duration: 0.6, delay: 0.3 }}
           >
             <div>
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 text-primary text-xl">📄</div>
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+                <FileText className="w-5 h-5 text-primary" />
+              </div>
               <h3 className="text-lg font-bold mb-2 text-foreground">Tax Summary Report</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">Consolidated view of all realized gains, dividend income, and carried forward losses.</p>
             </div>
             <div className="mt-6 flex items-center gap-2 text-primary text-xs font-mono font-bold cursor-pointer group">
               VIEW DETAILS
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
             </div>
           </motion.div>
 
@@ -170,13 +174,15 @@ export default function AuditReportsSection() {
             transition={{ duration: 0.6, delay: 0.5 }}
           >
             <div>
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 text-primary text-xl">📊</div>
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+                <BarChart3 className="w-5 h-5 text-primary" />
+              </div>
               <h3 className="text-lg font-bold mb-2 text-foreground">Trade Analysis</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">Deep-dive into every buy/sell event with FIFO matching logic verification.</p>
             </div>
             <div className="mt-6 flex items-center gap-2 text-primary text-xs font-mono font-bold cursor-pointer group">
               EXPLORE DATA
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
             </div>
           </motion.div>
 
@@ -188,13 +194,15 @@ export default function AuditReportsSection() {
             transition={{ duration: 0.6, delay: 0.6 }}
           >
             <div>
-              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4 text-primary text-xl">✅</div>
+              <div className="w-10 h-10 rounded-lg bg-primary/10 border border-primary/20 flex items-center justify-center mb-4">
+                <ShieldCheck className="w-5 h-5 text-primary" />
+              </div>
               <h3 className="text-lg font-bold mb-2 text-foreground">ITR Filing Summary</h3>
               <p className="text-muted-foreground text-sm leading-relaxed">The final JSON/XML generation status for hassle-free upload to the IT portal.</p>
             </div>
             <div className="mt-6 flex items-center gap-2 text-primary text-xs font-mono font-bold cursor-pointer group">
               VIEW SUMMARY
-              <span className="group-hover:translate-x-1 transition-transform">→</span>
+              <ArrowRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
             </div>
           </motion.div>
         </div>
