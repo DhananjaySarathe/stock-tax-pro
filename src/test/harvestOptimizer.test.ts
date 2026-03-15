@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { autoSelectOptimalHarvest } from '@/lib/harvestOptimizer';
-import type { Holding } from '@/lib/types';
-import type { TaxSummary } from '@/lib/types';
+import type { Holding, TaxSummary } from '@/lib/types';
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
 

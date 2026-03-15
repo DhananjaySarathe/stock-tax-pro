@@ -1,10 +1,11 @@
 import { useStore } from '@/store/useStore';
 import { useState, useMemo } from 'react';
 import { pdf } from '@react-pdf/renderer';
-import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle } from 'lucide-react';
+import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle, Bot } from 'lucide-react';
 import { HarvestPdfDocument, type HarvestRow } from '@/components/itr/HarvestPdfDocument';
 import { autoSelectOptimalHarvest, type OptimalHarvestResult } from '@/lib/harvestOptimizer';
 import { HarvestOptimalModal } from '@/components/itr/HarvestOptimalModal';
+import { AiInsightsModal } from '@/components/itr/AiInsightsModal';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -54,7 +55,7 @@ const formatIndian = (num: number) => {
 };
 
 export default function Harvesting() {
-  const { holdings, computedTax, selectedFY } = useStore();
+  const { holdings, computedTax, selectedFY, aiInsightsCache, setAiInsightsCache } = useStore();
   const { toast } = useToast();
   const [filter, setFilter] = useState<'all' | 'loss' | 'gain' | 'stcg' | 'ltcg'>('loss');
   const [sortBy, setSortBy] = useState<'priority' | 'loss' | 'saving' | 'name'>('priority');
@@ -70,6 +71,8 @@ export default function Harvesting() {
     'Applying India tax rules...',
     'Finding optimal combination...',
   ];
+
+  const [showAiModal, setShowAiModal] = useState(false);
 
   // Calculate dates
   const fyStart = Number.parseInt(selectedFY.split('-')[0], 10);
@@ -275,12 +278,10 @@ export default function Harvesting() {
     setShowOptimalModal(false);
   };
 
-  const handleCustomizePlan = (result: OptimalHarvestResult) => {
-    const sels: Record<string, number> = {};
-    for (const pos of result.selected) sels[pos.symbol] = pos.harvestQty;
-    setSelections(sels);
-    setShowOptimalModal(false);
-  };
+  // Customize pre-fills sliders identically to Apply — user can then adjust manually
+  const handleCustomizePlan = handleApplyPlan;
+
+  const handleAiInsights = () => { setShowAiModal(true); };
 
   const getBannerClass = () => {
     if (isFyClosed) return 'bg-slate-900/20 border-slate-600/40 text-slate-300';
@@ -421,6 +422,15 @@ export default function Harvesting() {
                 Auto Select Optimal Harvest
               </>
             )}
+          </Button>
+
+          {/* AI Insights Button */}
+          <Button
+            onClick={handleAiInsights}
+            className="w-full bg-gradient-to-r from-violet-600 to-purple-600 hover:from-violet-700 hover:to-purple-700 text-white font-semibold py-6 gap-2"
+          >
+            <Bot className="w-4 h-4" />
+            AI Insights
           </Button>
         </div>
 
@@ -793,6 +803,22 @@ export default function Harvesting() {
         onApply={handleApplyPlan}
         onCustomize={handleCustomizePlan}
         onClose={() => setShowOptimalModal(false)}
+      />
+
+      <AiInsightsModal
+        open={showAiModal}
+        onClose={() => setShowAiModal(false)}
+        onApplyPlan={() => {
+          if (optimalResult) handleApplyPlan(optimalResult);
+          setShowAiModal(false);
+        }}
+        hasHarvestPlan={!!optimalResult && !optimalResult.noPositionsQualify}
+        holdings={holdings}
+        computedTax={computedTax}
+        optimalResult={optimalResult}
+        fyDaysLeft={fyDaysLeft}
+        cache={aiInsightsCache}
+        setCache={setAiInsightsCache}
       />
     </div>
   );

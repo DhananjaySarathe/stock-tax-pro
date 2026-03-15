@@ -170,7 +170,7 @@ export function autoSelectOptimalHarvest(
         symbol:   h.symbol,
         category: h.category,
         skipType: 'near_ltcg',
-        detail: `Converts to LTCG in ${daysToConvert} day${daysToConvert !== 1 ? 's' : ''} — waiting saves ₹${Math.round(ltcgSaving).toLocaleString('en-IN')} more`,
+        detail: `Converts to LTCG in ${daysToConvert} day${daysToConvert === 1 ? '' : 's'} — waiting saves ₹${Math.round(ltcgSaving).toLocaleString('en-IN')} more`,
         daysToConvert,
         ltcgSaving,
       });
@@ -198,7 +198,7 @@ export function autoSelectOptimalHarvest(
         symbol:      h.symbol,
         category:    h.category,
         skipType:    'wash_sale',
-        detail:      `Wash sale risk — shares bought ${daysSince} day${daysSince !== 1 ? 's' : ''} ago`,
+        detail:      `Wash sale risk — shares bought ${daysSince} day${daysSince === 1 ? '' : 's'} ago`,
         daysSinceBuy: daysSince,
       });
       continue;
@@ -206,8 +206,8 @@ export function autoSelectOptimalHarvest(
 
     // ── Step 3: Score ────────────────────────────────────────────────────────
     const baseScore     = fullTaxSaving / Math.max(1, fullBrok);
-    const catBonus      = h.category === 'STCG' && stcgTarget > 0 ? 1.5 : 1.0;
-    const urgencyBonus  = fyDaysLeft < 30 ? 2.0 : fyDaysLeft < 60 ? 1.5 : 1.0;
+    const catBonus      = h.category === 'STCG' && stcgTarget > 0 ? 1.5 : 1;
+    const urgencyBonus  = fyDaysLeft < 30 ? 2 : fyDaysLeft < 60 ? 1.5 : 1;
     const score         = baseScore * catBonus * urgencyBonus;
 
     candidates.push({

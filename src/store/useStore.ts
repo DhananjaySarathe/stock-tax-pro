@@ -84,6 +84,8 @@ interface StoreState {
   loadData: (trades: Trade[], holdings: Holding[], losses: CarryForwardLoss[]) => void;
   setPnlSummary: (pnl: PnLSummary) => void;
   clearData: () => void;
+  aiInsightsCache: Record<string, object>;
+  setAiInsightsCache: (key: string, data: object) => void;
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
@@ -102,6 +104,7 @@ export const useStore = create<StoreState>()(
       computedTax: emptyTax,
       simulatedTax: emptyTax,
       pnlSummary: null,
+      aiInsightsCache: {},
 
       setTrades: (trades) => {
         const { selectedFY, carryForwardLosses } = get();
@@ -153,6 +156,9 @@ export const useStore = create<StoreState>()(
 
       setPnlSummary: (pnl) => set({ pnlSummary: pnl }),
 
+      setAiInsightsCache: (key, data) =>
+        set(s => ({ aiInsightsCache: { ...s.aiInsightsCache, [key]: data } })),
+
       clearData: () => {
         set({
           allTrades: [],
@@ -165,6 +171,7 @@ export const useStore = create<StoreState>()(
           computedTax: emptyTax,
           simulatedTax: emptyTax,
           pnlSummary: null,
+          aiInsightsCache: {},
         });
       },
     }),

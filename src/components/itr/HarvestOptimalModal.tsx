@@ -3,10 +3,9 @@ import {
   Sheet, SheetContent, SheetHeader, SheetTitle,
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import {
   CheckCircle2, XCircle, AlertTriangle, Info, Lightbulb,
-  Clock, TrendingUp, Sparkles, X,
+  Clock, TrendingUp, Sparkles, X, Pencil,
 } from 'lucide-react';
 import { CountUpNumber } from '@/components/CountUpNumber';
 import type { OptimalHarvestResult, SelectedPosition, SkippedPosition, EfficiencyLabel } from '@/lib/harvestOptimizer';
@@ -260,7 +259,7 @@ export function HarvestOptimalModal({ open, loading, result, onApply, onCustomiz
               <div className="rounded-xl bg-emerald-950/60 border border-emerald-700/40 p-4 space-y-3">
                 <div className="text-emerald-300 font-semibold text-sm flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
-                  Sell {result.selected.length} stock{result.selected.length !== 1 ? 's' : ''} to save{' '}
+                  Sell {result.selected.length} stock{result.selected.length === 1 ? '' : 's'} to save{' '}
                   {animate
                     ? <CountUpNumber target={result.netSaving} prefix="₹" className="text-emerald-300 font-bold" />
                     : <span className="text-emerald-300 font-bold">₹{fmt(result.netSaving)}</span>}{' '}
@@ -391,7 +390,8 @@ export function HarvestOptimalModal({ open, loading, result, onApply, onCustomiz
               className="flex-1 gap-2 border-slate-700"
               onClick={() => onCustomize(result)}
             >
-              ✏️ Customize
+              <Pencil className="w-4 h-4" />
+              Customize
             </Button>
             <Button
               variant="ghost"
