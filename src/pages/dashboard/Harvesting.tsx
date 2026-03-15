@@ -3,6 +3,8 @@ import { useState, useMemo } from 'react';
 import { pdf } from '@react-pdf/renderer';
 import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle } from 'lucide-react';
 import { HarvestPdfDocument, type HarvestRow } from '@/components/itr/HarvestPdfDocument';
+import { autoSelectOptimalHarvest, type OptimalHarvestResult } from '@/lib/harvestOptimizer';
+import { HarvestOptimalModal } from '@/components/itr/HarvestOptimalModal';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -58,6 +60,16 @@ export default function Harvesting() {
   const [sortBy, setSortBy] = useState<'priority' | 'loss' | 'saving' | 'name'>('priority');
   const [selections, setSelections] = useState<Record<string, number>>({});
   const [pdfLoading, setPdfLoading] = useState(false);
+  const [optimalResult, setOptimalResult] = useState<OptimalHarvestResult | null>(null);
+  const [showOptimalModal, setShowOptimalModal] = useState(false);
+  const [isAnalyzing, setIsAnalyzing] = useState(false);
+  const [analyzeStep, setAnalyzeStep] = useState(0);
+
+  const analyzeMessages = [
+    'Analyzing your portfolio...',
+    'Applying India tax rules...',
+    'Finding optimal combination...',
+  ];
 
   // Calculate dates
   const fyStart = Number.parseInt(selectedFY.split('-')[0], 10);
@@ -242,59 +254,32 @@ export default function Harvesting() {
     }
   };
 
-  // Auto-recommend: Prioritize STCL to offset STCG first (since LTCL can't help with STCG)
-  const handleAutoRecommend = () => {
-    const newSelections: Record<string, number> = {};
-    
-    // Step 1: Harvest STCL losses to offset STCG gains first
-    // STCG gains not yet used for existing STCG losses
-    let stcgGainsRemaining = Math.max(0, computedTax.stcgGains - computedTax.stcgLosses);
-    
-    const stclHoldings = filteredHoldings
-      .filter(h => h.category === 'STCG' && h.unrealizedPnL < 0)
-      .sort((a, b) => b.loss - a.loss);
-
-    for (const holding of stclHoldings) {
-      if (stcgGainsRemaining <= 0) break;
-      const harvestedQty = Math.ceil(
-        Math.min(holding.quantity, stcgGainsRemaining / (holding.loss / holding.quantity))
-      );
-      newSelections[holding.symbol] = harvestedQty;
-      stcgGainsRemaining -= (harvestedQty * holding.loss) / holding.quantity;
+  // Auto-recommend: runs the optimizer algorithm then opens the result modal
+  const handleAutoRecommend = async () => {
+    setIsAnalyzing(true);
+    for (let i = 0; i < 3; i++) {
+      setAnalyzeStep(i);
+      await new Promise(r => setTimeout(r, 180));
     }
+    const result = autoSelectOptimalHarvest(holdings, computedTax, fyDaysLeft);
+    await new Promise(r => setTimeout(r, 80));
+    setOptimalResult(result);
+    setIsAnalyzing(false);
+    setShowOptimalModal(true);
+  };
 
-    // Step 2: If STCG gains still remain, harvest more STCL to use as LTCG offset
-    // Or harvest LTCL to offset remaining LTCG gains
-    let ltcgGainsRemaining = Math.max(0, computedTax.ltcgGains - computedTax.ltcgLosses);
+  const handleApplyPlan = (result: OptimalHarvestResult) => {
+    const sels: Record<string, number> = {};
+    for (const pos of result.selected) sels[pos.symbol] = pos.harvestQty;
+    setSelections(sels);
+    setShowOptimalModal(false);
+  };
 
-    // Harvest remaining STCL if beneficial
-    const remainingSTCL = stclHoldings.filter(h => !newSelections[h.symbol]);
-    for (const holding of remainingSTCL) {
-      if (ltcgGainsRemaining <= 0 || stcgGainsRemaining <= 0) break;
-      const currentQty = newSelections[holding.symbol] || 0;
-      const availableQty = holding.quantity - currentQty;
-      const harvestedQty = Math.ceil(
-        Math.min(availableQty, ltcgGainsRemaining / (holding.loss / holding.quantity))
-      );
-      newSelections[holding.symbol] = currentQty + harvestedQty;
-      ltcgGainsRemaining -= (harvestedQty * holding.loss) / holding.quantity;
-    }
-
-    // Then harvest LTCL to offset remaining LTCG gains
-    const ltclHoldings = filteredHoldings
-      .filter(h => h.category === 'LTCG' && h.unrealizedPnL < 0)
-      .sort((a, b) => b.loss - a.loss);
-
-    for (const holding of ltclHoldings) {
-      if (ltcgGainsRemaining <= 0) break;
-      const harvestedQty = Math.ceil(
-        Math.min(holding.quantity, ltcgGainsRemaining / (holding.loss / holding.quantity))
-      );
-      newSelections[holding.symbol] = harvestedQty;
-      ltcgGainsRemaining -= (harvestedQty * holding.loss) / holding.quantity;
-    }
-
-    setSelections(newSelections);
+  const handleCustomizePlan = (result: OptimalHarvestResult) => {
+    const sels: Record<string, number> = {};
+    for (const pos of result.selected) sels[pos.symbol] = pos.harvestQty;
+    setSelections(sels);
+    setShowOptimalModal(false);
   };
 
   const getBannerClass = () => {
@@ -422,10 +407,20 @@ export default function Harvesting() {
           {/* Auto Recommend Button */}
           <Button
             onClick={handleAutoRecommend}
+            disabled={isAnalyzing}
             className="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold py-6"
           >
-            <Zap className="w-4 h-4 mr-2" />
-            Auto Select Optimal Harvest
+            {isAnalyzing ? (
+              <>
+                <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
+                {analyzeMessages[analyzeStep]}
+              </>
+            ) : (
+              <>
+                <Zap className="w-4 h-4 mr-2" />
+                Auto Select Optimal Harvest
+              </>
+            )}
           </Button>
         </div>
 
@@ -790,6 +785,15 @@ export default function Harvesting() {
           )}
         </div>
       </div>
+
+      <HarvestOptimalModal
+        open={showOptimalModal}
+        loading={isAnalyzing}
+        result={optimalResult}
+        onApply={handleApplyPlan}
+        onCustomize={handleCustomizePlan}
+        onClose={() => setShowOptimalModal(false)}
+      />
     </div>
   );
 }
