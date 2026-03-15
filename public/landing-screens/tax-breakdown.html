@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TaxAlpha Pro - Tax Breakdown Dashboard</title>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&amp;family=Space+Grotesk:wght@400;600;700&amp;family=Satoshi:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#06f967",
+                        "background-light": "#f5f8f7",
+                        "background-dark": "#08080c",
+                        "surface": "rgba(20, 20, 30, 0.6)",
+                        "muted": "#8A8A99",
+                        "accent": "#BF00FF",
+                        "negative": "#FF3366",
+                        "glass-border": "rgba(255, 255, 255, 0.08)",
+                    },
+                    fontFamily: {
+                        "display": ["Space Grotesk", "sans-serif"],
+                        "body": ["Satoshi", "sans-serif"],
+                        "mono": ["JetBrains Mono", "monospace"],
+                    },
+                    borderRadius: {"DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem"},
+                    boxShadow: {
+                        'glow-primary': '0 0 20px rgba(6, 249, 103, 0.3)',
+                        'glow-accent': '0 0 30px rgba(191, 0, 255, 0.2)',
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: theme('colors.background-dark');
+            color: #F2F2F5;
+            font-family: theme('fontFamily.body');
+        }
+        
+        .glass-panel {
+            background: theme('colors.surface');
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid theme('colors.glass-border');
+            border-radius: theme('borderRadius.DEFAULT');
+        }
+
+        .terminal-scroll {
+            mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+            -webkit-mask-image: linear-gradient(to bottom, black 50%, transparent 100%);
+        }
+
+        .ticker-row {
+            transition: background-color 0.2s ease;
+            border-left: 2px solid transparent;
+        }
+
+        .ticker-row:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            border-left-color: theme('colors.primary');
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-background-dark text-slate-100 overflow-x-hidden p-6 md:p-10 font-body">
+<div class="max-w-[1400px] mx-auto">
+<!-- Header -->
+<header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+<div>
+<h1 class="font-display text-4xl md:text-5xl font-bold tracking-tight text-white mb-2 shadow-glow-primary inline-block" style="text-shadow: 0 0 20px rgba(6,249,103,0.3);">Tax Breakdown</h1>
+<p class="text-muted font-mono text-sm uppercase tracking-widest">YTD Capital Gains vs. Harvested Losses</p>
+</div>
+<div class="flex items-center gap-4">
+<span class="flex items-center gap-2 text-sm font-mono text-muted bg-surface border border-glass-border px-4 py-2 rounded">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse" style="box-shadow: 0 0 10px #06f967;"></span>
+                    Live Sync: Plaid API
+                </span>
+<button class="bg-primary/10 text-primary border border-primary/30 hover:bg-primary/20 px-6 py-2 rounded font-display font-semibold transition-all duration-200" style="box-shadow: var(--tw-shadow-glow-primary);">
+                    Run Manual Sweep
+                </button>
+</div>
+</header>
+<!-- 3x2 Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-rows-fr">
+<!-- YTD Gains Card (Span 2 cols on md+) -->
+<div class="glass-panel p-6 flex flex-col justify-between col-span-1 md:col-span-2 lg:col-span-2">
+<div class="flex justify-between items-start mb-6">
+<h2 class="font-display text-2xl font-semibold text-white">YTD Performance</h2>
+<span class="material-symbols-outlined text-muted" data-icon="insights">insights</span>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8">
+<div>
+<p class="text-muted font-mono text-xs uppercase tracking-wider mb-2">Total Realized Gains</p>
+<p class="font-mono text-3xl font-bold text-white tracking-tight">$142,590.00</p>
+</div>
+<div>
+<p class="text-muted font-mono text-xs uppercase tracking-wider mb-2">Harvested Losses</p>
+<p class="font-mono text-3xl font-bold text-negative tracking-tight">-$48,210.50</p>
+</div>
+<div>
+<p class="text-muted font-mono text-xs uppercase tracking-wider mb-2">Net Est. Tax Offset</p>
+<p class="font-mono text-3xl font-bold text-primary tracking-tight" style="text-shadow: 0 0 15px rgba(6,249,103,0.4);">$16,873.67</p>
+</div>
+</div>
+<!-- Abstract Visual representation -->
+<div class="h-32 w-full relative overflow-hidden rounded border border-glass-border bg-black/40">
+<div class="absolute bottom-0 left-0 w-full h-[2px] bg-glass-border"></div>
+<!-- Mock chart lines -->
+<svg class="absolute inset-0 h-full w-full" preserveaspectratio="none" viewbox="0 0 100 100">
+<path d="M0,80 Q20,70 40,85 T80,40 T100,20" fill="none" opacity="0.6" stroke="#FF3366" stroke-dasharray="4 4" stroke-width="1.5"></path>
+<path d="M0,90 Q30,60 50,40 T80,10 T100,5" fill="none" stroke="#06f967" stroke-width="2" style="filter: drop-shadow(0 0 8px rgba(6,249,103,0.5));"></path>
+<!-- Gradient Fill under primary line -->
+<path d="M0,90 Q30,60 50,40 T80,10 T100,5 L100,100 L0,100 Z" fill="url(#greenGrad)" opacity="0.2"></path>
+<defs>
+<lineargradient id="greenGrad" x1="0" x2="0" y1="0" y2="1">
+<stop offset="0%" stop-color="#06f967" stop-opacity="1"></stop>
+<stop offset="100%" stop-color="#06f967" stop-opacity="0"></stop>
+</lineargradient>
+</defs>
+</svg>
+</div>
+</div>
+<!-- Tax Liability Overview -->
+<div class="glass-panel p-6 flex flex-col col-span-1">
+<div class="flex justify-between items-start mb-6">
+<h2 class="font-display text-xl font-semibold text-white">Current Liability</h2>
+<span class="material-symbols-outlined text-muted" data-icon="account_balance">account_balance</span>
+</div>
+<div class="flex-1 flex flex-col justify-center items-center text-center">
+<div class="relative inline-flex items-center justify-center w-40 h-40 rounded-full border-4 border-glass-border mb-4">
+<div class="absolute inset-0 rounded-full border-4 border-t-primary border-r-primary border-b-transparent border-l-transparent" style="transform: rotate(45deg); filter: drop-shadow(0 0 10px rgba(6,249,103,0.3));"></div>
+<div class="flex flex-col items-center">
+<span class="font-mono text-2xl font-bold text-white">65%</span>
+<span class="text-xs font-mono text-muted uppercase">Offset</span>
+</div>
+</div>
+<p class="text-sm text-muted mt-2">Remaining Estimated Owed</p>
+<p class="font-mono text-xl text-white mt-1">$33,033.00</p>
+</div>
+</div>
+<!-- Harvesting Opportunities List (Span 2 cols on lg) -->
+<div class="glass-panel p-0 flex flex-col col-span-1 md:col-span-2 lg:col-span-2 overflow-hidden">
+<div class="p-6 border-b border-glass-border flex justify-between items-center bg-white/[0.02]">
+<h2 class="font-display text-xl font-semibold text-white">Active Harvesting Opportunities</h2>
+<span class="bg-accent/20 text-accent text-xs font-mono px-2 py-1 rounded border border-accent/30">3 Identified</span>
+</div>
+<div class="flex flex-col w-full">
+<!-- Table Header -->
+<div class="flex justify-between px-6 py-3 border-b border-glass-border/50 text-xs font-mono text-muted uppercase tracking-wider bg-black/20">
+<div class="w-1/4">Asset</div>
+<div class="w-1/4 text-right">Current Price</div>
+<div class="w-1/4 text-right">Unrealized Loss</div>
+<div class="w-1/4 text-right">Action</div>
+</div>
+<!-- Ticker Rows -->
+<div class="flex flex-col">
+<div class="ticker-row flex justify-between items-center px-6 py-4 border-b border-glass-border/30">
+<div class="w-1/4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-sm">TSLA</div>
+<div>
+<p class="font-display font-semibold text-white">Tesla Inc.</p>
+<p class="text-xs font-mono text-muted">Equity</p>
+</div>
+</div>
+<div class="w-1/4 text-right font-mono text-sm text-white">
+                                $175.22
+                            </div>
+<div class="w-1/4 text-right font-mono text-sm text-negative">
+                                -$12,450.00
+                            </div>
+<div class="w-1/4 text-right flex justify-end">
+<button class="bg-primary text-background-dark font-display font-semibold text-sm px-4 py-1.5 rounded hover:bg-white transition-colors">
+                                    Harvest
+                                </button>
+</div>
+</div>
+<div class="ticker-row flex justify-between items-center px-6 py-4 border-b border-glass-border/30">
+<div class="w-1/4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-sm text-[#F7931A]">BTC</div>
+<div>
+<p class="font-display font-semibold text-white">Bitcoin</p>
+<p class="text-xs font-mono text-muted">Crypto</p>
+</div>
+</div>
+<div class="w-1/4 text-right font-mono text-sm text-white">
+                                $64,210.50
+                            </div>
+<div class="w-1/4 text-right font-mono text-sm text-negative">
+                                -$8,120.25
+                            </div>
+<div class="w-1/4 text-right flex justify-end">
+<button class="bg-primary text-background-dark font-display font-semibold text-sm px-4 py-1.5 rounded hover:bg-white transition-colors">
+                                    Harvest
+                                </button>
+</div>
+</div>
+<div class="ticker-row flex justify-between items-center px-6 py-4">
+<div class="w-1/4 flex items-center gap-3">
+<div class="w-8 h-8 rounded bg-white/10 flex items-center justify-center font-display font-bold text-sm">ARKK</div>
+<div>
+<p class="font-display font-semibold text-white">ARK Innovation</p>
+<p class="text-xs font-mono text-muted">ETF</p>
+</div>
+</div>
+<div class="w-1/4 text-right font-mono text-sm text-white">
+                                $48.90
+                            </div>
+<div class="w-1/4 text-right font-mono text-sm text-negative">
+                                -$3,405.00
+                            </div>
+<div class="w-1/4 text-right flex justify-end">
+<button class="bg-primary text-background-dark font-display font-semibold text-sm px-4 py-1.5 rounded hover:bg-white transition-colors">
+                                    Harvest
+                                </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Terminal Activity Log -->
+<div class="glass-panel p-6 flex flex-col col-span-1 h-[400px]">
+<div class="flex justify-between items-center mb-4">
+<h2 class="font-display text-xl font-semibold text-white flex items-center gap-2">
+<span class="material-symbols-outlined text-accent text-lg" data-icon="terminal">terminal</span>
+                        Activity Feed
+                    </h2>
+</div>
+<div class="bg-black/40 rounded border border-glass-border p-4 flex-1 overflow-hidden relative font-mono text-xs">
+<div class="terminal-scroll h-full flex flex-col gap-2 text-muted">
+<div class="flex gap-3">
+<span class="text-primary/70">[10:42:05]</span>
+<span class="text-white">SYS: Wash-sale check passed for TSLA.</span>
+</div>
+<div class="flex gap-3">
+<span class="text-primary/70">[10:41:12]</span>
+<span class="text-accent">EXEC: Swapped BTC -&gt; ETH (0 fee route).</span>
+</div>
+<div class="flex gap-3">
+<span class="text-primary/70">[10:35:00]</span>
+<span class="text-white">API: Plaid sync complete. Delta updated.</span>
+</div>
+<div class="flex gap-3">
+<span class="text-primary/70">[09:15:22]</span>
+<span class="text-negative">WARN: High volatility detected in ARKK.</span>
+</div>
+<div class="flex gap-3 opacity-80">
+<span class="text-primary/70">[09:00:01]</span>
+<span class="text-white">SYS: Daily market open routine initialized.</span>
+</div>
+<div class="flex gap-3 opacity-60">
+<span class="text-primary/70">[08:45:10]</span>
+<span class="text-white">API: Pre-market data cached.</span>
+</div>
+<div class="flex gap-3 opacity-40">
+<span class="text-primary/70">[YDAY]</span>
+<span class="text-white">EXEC: Harvested $4,200 loss on AAPL.</span>
+</div>
+<div class="flex gap-3 opacity-20">
+<span class="text-primary/70">[YDAY]</span>
+<span class="text-white">SYS: End of day summary generated.</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</body></html>
