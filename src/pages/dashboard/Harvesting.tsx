@@ -1,6 +1,9 @@
 import { useStore } from '@/store/useStore';
 import { useState, useMemo } from 'react';
-import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Copy, Info, Lightbulb, MapPin, Sparkles, XCircle } from 'lucide-react';
+import { pdf } from '@react-pdf/renderer';
+import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle } from 'lucide-react';
+import { HarvestPdfDocument, type HarvestRow } from '@/components/itr/HarvestPdfDocument';
+import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
@@ -50,9 +53,11 @@ const formatIndian = (num: number) => {
 
 export default function Harvesting() {
   const { holdings, computedTax, selectedFY } = useStore();
+  const { toast } = useToast();
   const [filter, setFilter] = useState<'all' | 'loss' | 'gain' | 'stcg' | 'ltcg'>('loss');
   const [sortBy, setSortBy] = useState<'priority' | 'loss' | 'saving' | 'name'>('priority');
   const [selections, setSelections] = useState<Record<string, number>>({});
+  const [pdfLoading, setPdfLoading] = useState(false);
 
   // Calculate dates
   const fyStart = Number.parseInt(selectedFY.split('-')[0], 10);
@@ -192,6 +197,50 @@ export default function Harvesting() {
       selectedStocks: selectedCount,
     };
   }, [selections, holdings, computedTax]);
+
+  // Build rows for PDF
+  const harvestRows: HarvestRow[] = useMemo(() =>
+    Object.entries(selections)
+      .filter(([, qty]) => qty > 0)
+      .map(([symbol, qty]) => {
+        const h = holdings.find(x => x.symbol === symbol)!;
+        const totalLoss = Math.abs((h.unrealizedPnL / h.quantity) * qty);
+        const taxSaving = totalLoss * (h.category === 'STCG' ? STCG_TAX_RATE : LTCG_TAX_RATE);
+        const brokerage = getEstimatedBrokerage(qty, h.currentPrice);
+        return { symbol, category: h.category as 'STCG' | 'LTCG', qty, totalLoss, taxSaving, brokerage };
+      }),
+    [selections, holdings]
+  );
+
+  const handleDownloadPdf = async () => {
+    if (harvestRows.length === 0) {
+      toast({ title: 'No stocks selected', description: 'Select at least one stock to harvest before downloading.', variant: 'destructive' });
+      return;
+    }
+    setPdfLoading(true);
+    try {
+      const blob = await pdf(
+        <HarvestPdfDocument
+          selectedFY={selectedFY}
+          computedTax={computedTax}
+          stats={stats}
+          rows={harvestRows}
+        />
+      ).toBlob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `StockTaxPro_HarvestPlan_FY${selectedFY.replace('/', '-')}.pdf`;
+      a.click();
+      URL.revokeObjectURL(url);
+      toast({ title: 'PDF downloaded', description: 'Harvest plan saved to Downloads.' });
+    } catch (err) {
+      console.error(err);
+      toast({ title: 'PDF failed', description: 'Could not generate PDF. Try again.', variant: 'destructive' });
+    } finally {
+      setPdfLoading(false);
+    }
+  };
 
   // Auto-recommend: Prioritize STCL to offset STCG first (since LTCL can't help with STCG)
   const handleAutoRecommend = () => {
@@ -692,14 +741,18 @@ export default function Harvesting() {
             </div>
 
             {/* Actions */}
-            <div className="space-y-2 pt-2 border-t border-border">
-              <Button className="w-full bg-primary hover:bg-primary/90 text-sm">
-                <Download className="w-4 h-4 mr-2" />
-                Download Harvest Plan PDF
-              </Button>
-              <Button variant="outline" className="w-full text-sm">
-                <Copy className="w-4 h-4 mr-2" />
-                Copy to Simulation
+            <div className="pt-2 border-t border-border">
+              <Button
+                className="w-full bg-primary hover:bg-primary/90 text-sm"
+                onClick={handleDownloadPdf}
+                disabled={pdfLoading || harvestRows.length === 0}
+              >
+                {pdfLoading ? (
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent mr-2" />
+                ) : (
+                  <Download className="w-4 h-4 mr-2" />
+                )}
+                {pdfLoading ? 'Generating PDF...' : 'Download Harvest Plan PDF'}
               </Button>
             </div>
           </Card>
