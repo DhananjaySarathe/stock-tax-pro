@@ -201,6 +201,7 @@ export default function DashboardLayout() {
 
               {/* Drawer footer */}
               <div className="p-4 border-t border-border/50 space-y-3">
+                <BrokerManager />
                 <select
                   value={selectedFY}
                   onChange={(e) => setSelectedFY(e.target.value)}
