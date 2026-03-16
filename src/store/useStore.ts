@@ -128,6 +128,7 @@ export const useStore = create<StoreState>()(
       pnlSummary: null,
       aiInsightsCache: {},
       isDemoData: false,
+      brokerData: {},
 
       setTrades: (trades) => {
         const { selectedFY, carryForwardLosses } = get();
@@ -184,6 +185,88 @@ export const useStore = create<StoreState>()(
 
       setIsDemoData: (v) => set({ isDemoData: v }),
 
+      setBrokerData: (brokerId, data) =>
+        set(s => ({ brokerData: { ...s.brokerData, [brokerId]: data } })),
+
+      removeBrokerData: (brokerId) =>
+        set(s => {
+          const next = { ...s.brokerData };
+          delete next[brokerId];
+          return { brokerData: next };
+        }),
+
+      rebuildFromBrokers: () => {
+        const { brokerData, selectedFY, carryForwardLosses } = get();
+        const entries = Object.values(brokerData);
+        if (entries.length === 0) return;
+
+        const allTrades: Trade[] = [];
+        const holdingsMap = new Map<string, Holding>();
+        const allDelivery: PnLSummary['deliveryTrades'] = [];
+        const allIntraday: PnLSummary['intradayTrades'] = [];
+        const allDerivative: PnLSummary['derivativeTrades'] = [];
+        let totalGrossPnl = 0, totalNetPnl = 0, intradayNetPnl = 0;
+        let shortTermNetPnl = 0, longTermNetPnl = 0, derivativeNetPnl = 0;
+        let totalBrokerage = 0, totalSTT = 0;
+
+        for (const entry of entries) {
+          allTrades.push(...entry.trades);
+          for (const h of entry.holdings) {
+            const key = h.isin || h.symbol;
+            const existing = holdingsMap.get(key);
+            if (existing) {
+              const totalQty = existing.quantity + h.quantity;
+              const weightedAvg = totalQty > 0
+                ? (existing.avgBuyPrice * existing.quantity + h.avgBuyPrice * h.quantity) / totalQty
+                : 0;
+              holdingsMap.set(key, {
+                ...existing,
+                quantity: totalQty,
+                avgBuyPrice: weightedAvg,
+                currentPrice: h.currentPrice || existing.currentPrice,
+                unrealizedPnL: existing.unrealizedPnL + h.unrealizedPnL,
+              });
+            } else {
+              holdingsMap.set(key, { ...h });
+            }
+          }
+          if (entry.pnl) {
+            totalGrossPnl += entry.pnl.totalGrossPnl;
+            totalNetPnl += entry.pnl.totalNetPnl;
+            intradayNetPnl += entry.pnl.intradayNetPnl;
+            shortTermNetPnl += entry.pnl.shortTermNetPnl;
+            longTermNetPnl += entry.pnl.longTermNetPnl;
+            derivativeNetPnl += entry.pnl.derivativeNetPnl;
+            totalBrokerage += entry.pnl.totalBrokerage;
+            totalSTT += entry.pnl.totalSTT;
+            allDelivery.push(...entry.pnl.deliveryTrades);
+            allIntraday.push(...entry.pnl.intradayTrades);
+            allDerivative.push(...entry.pnl.derivativeTrades);
+          }
+        }
+
+        const mergedHoldings = Array.from(holdingsMap.values());
+        const mergedPnl: PnLSummary = {
+          totalGrossPnl, totalNetPnl, intradayNetPnl, shortTermNetPnl,
+          longTermNetPnl, totalBrokerage, totalSTT,
+          deliveryTrades: allDelivery, intradayTrades: allIntraday,
+          derivativeTrades: allDerivative, derivativeNetPnl,
+          openHoldings: mergedHoldings,
+        };
+
+        const { filteredTrades, computedTax } = recomputeTax(allTrades, selectedFY, carryForwardLosses);
+        set({
+          allTrades,
+          trades: filteredTrades,
+          holdings: mergedHoldings,
+          computedTax,
+          simulatedTax: computedTax,
+          simulationState: {},
+          pnlSummary: mergedPnl,
+          isDemoData: false,
+        });
+      },
+
       clearData: () => {
         set({
           allTrades: [],
@@ -198,6 +281,7 @@ export const useStore = create<StoreState>()(
           pnlSummary: null,
           aiInsightsCache: {},
           isDemoData: false,
+          brokerData: {},
         });
       },
     }),
