@@ -198,7 +198,18 @@ export const useStore = create<StoreState>()(
       rebuildFromBrokers: () => {
         const { brokerData, selectedFY, carryForwardLosses } = get();
         const entries = Object.values(brokerData);
-        if (entries.length === 0) return;
+        if (entries.length === 0) {
+          set({
+            allTrades: [],
+            trades: [],
+            holdings: [],
+            computedTax: emptyTax,
+            simulatedTax: emptyTax,
+            simulationState: {},
+            pnlSummary: null,
+          });
+          return;
+        }
 
         const allTrades: Trade[] = [];
         const holdingsMap = new Map<string, Holding>();
