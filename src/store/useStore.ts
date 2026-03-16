@@ -300,6 +300,7 @@ export const useStore = create<StoreState>()(
         salaryIncome: state.salaryIncome,
         aiInsightsCache: state.aiInsightsCache,
         isDemoData: state.isDemoData,
+        brokerData: state.brokerData,
       }),
 
       // After rehydration: rebuild derived state from the restored raw data
