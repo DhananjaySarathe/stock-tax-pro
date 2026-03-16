@@ -2,6 +2,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import BrokerManager from '@/components/BrokerManager';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
   Sliders, FileText, BookOpen, Briefcase, GraduationCap, ChevronLeft, ChevronRight, Trash2, CheckCircle2,
