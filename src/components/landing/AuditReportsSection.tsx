@@ -3,7 +3,7 @@ import { useRef } from 'react';
 import { ArrowRight, BarChart3, CheckCircle2, FileText, Rocket, ShieldCheck } from 'lucide-react';
 
 const auditLogs = [
-  { time: '[14:02:11]', level: 'INFO', levelColor: 'text-blue-400', msg: 'Syncing AngelOne API... Done' },
+  { time: '[14:02:11]', level: 'INFO', levelColor: 'text-blue-400', msg: 'Syncing brokers: Angel One · Kite · Upstox... Done' },
   { time: '[14:02:15]', level: 'INFO', levelColor: 'text-blue-400', msg: 'Validating Section 112A limits...' },
   { time: '[14:02:18]', level: 'PASS', levelColor: 'text-primary', msg: 'LTCG threshold verification OK' },
   { time: '[14:02:22]', level: 'WARN', levelColor: 'text-warning-amber', msg: 'Speculative loss detected: ₹520' },
