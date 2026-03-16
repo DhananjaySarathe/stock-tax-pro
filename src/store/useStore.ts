@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { Trade, Holding, CarryForwardLoss, TaxSummary, SimulationState, PnLSummary } from '@/lib/types';
 import { computeFullTax, simulateSale, applyCarryForwardLosses } from '@/lib/taxEngine';
+import { BrokerType } from '@/lib/brokerTypes';
 
 // ─── Constants ───────────────────────────────────────────────────────────────
 
