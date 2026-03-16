@@ -17,6 +17,9 @@ import ItrSummary from "./pages/dashboard/ItrSummary";
 import YearComparison from "./pages/dashboard/YearComparison";
 import Guide from "./pages/dashboard/Guide";
 import LearningGuide from "./pages/dashboard/LearningGuide";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import RiskDisclosure from "./pages/RiskDisclosure";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -45,6 +48,9 @@ const App = () => (
             <Route path="guide" element={<Guide />} />
             <Route path="learning" element={<LearningGuide />} />
           </Route>
+          <Route path="/privacy" element={<PrivacyPolicy />} />
+          <Route path="/terms" element={<TermsOfService />} />
+          <Route path="/risk-disclosure" element={<RiskDisclosure />} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </BrowserRouter>

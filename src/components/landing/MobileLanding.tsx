@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import {
   TrendingUp,
   Upload,
@@ -493,9 +493,9 @@ export default function MobileLanding() {
           <div>
             <h4 className="mb-3 text-xs font-bold">Support</h4>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
-              <li className="transition-colors cursor-pointer hover:text-primary">Privacy Policy</li>
-              <li className="transition-colors cursor-pointer hover:text-primary">Terms of Service</li>
-              <li className="transition-colors cursor-pointer hover:text-primary">Risk Disclosure</li>
+              <li><Link to="/privacy" className="transition-colors hover:text-primary">Privacy Policy</Link></li>
+              <li><Link to="/terms" className="transition-colors hover:text-primary">Terms of Service</Link></li>
+              <li><Link to="/risk-disclosure" className="transition-colors hover:text-primary">Risk Disclosure</Link></li>
             </ul>
           </div>
         </div>

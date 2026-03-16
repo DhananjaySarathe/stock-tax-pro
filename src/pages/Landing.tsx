@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { TrendingUp, ArrowRight, Clock3 } from 'lucide-react';
 import HeroSection from '@/components/landing/HeroSection';
 import TaxBreakdownSection from '@/components/landing/TaxBreakdownSection';
@@ -107,9 +107,9 @@ export default function Landing() {
             <div>
               <h4 className="mb-6 text-sm font-bold text-foreground">Support</h4>
               <ul className="space-y-4 text-sm text-muted-foreground">
-                <li><span className="transition-colors cursor-pointer hover:text-primary">Privacy Policy</span></li>
-                <li><span className="transition-colors cursor-pointer hover:text-primary">Terms of Service</span></li>
-                <li><span className="transition-colors cursor-pointer hover:text-primary">Risk Disclosure</span></li>
+                <li><Link to="/privacy" className="transition-colors hover:text-primary">Privacy Policy</Link></li>
+                <li><Link to="/terms" className="transition-colors hover:text-primary">Terms of Service</Link></li>
+                <li><Link to="/risk-disclosure" className="transition-colors hover:text-primary">Risk Disclosure</Link></li>
               </ul>
             </div>
           </div>
