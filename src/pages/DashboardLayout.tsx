@@ -290,7 +290,8 @@ export default function DashboardLayout() {
         {sidebarNav}
 
         {!isSidebarCollapsed && (
-          <div className="p-4">
+          <div className="p-4 space-y-3 border-t border-border/50">
+            <BrokerManager />
             <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
           </div>
         )}
