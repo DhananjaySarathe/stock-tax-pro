@@ -2,6 +2,7 @@ import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useStore } from '@/store/useStore';
 import { useState, useEffect } from 'react';
 import { useIsMobile } from '@/hooks/use-mobile';
+import BrokerManager from '@/components/BrokerManager';
 import {
   LayoutDashboard, TrendingUp, Shuffle, Scissors, RotateCcw,
   Sliders, FileText, BookOpen, Briefcase, GraduationCap, ChevronLeft, ChevronRight, Trash2, CheckCircle2,
@@ -200,6 +201,7 @@ export default function DashboardLayout() {
 
               {/* Drawer footer */}
               <div className="p-4 border-t border-border/50 space-y-3">
+                <BrokerManager />
                 <select
                   value={selectedFY}
                   onChange={(e) => setSelectedFY(e.target.value)}
@@ -289,7 +291,8 @@ export default function DashboardLayout() {
         {sidebarNav}
 
         {!isSidebarCollapsed && (
-          <div className="p-4">
+          <div className="p-4 space-y-3 border-t border-border/50">
+            <BrokerManager />
             <div className="text-xs text-muted-foreground px-3 py-2 rounded-lg bg-muted/30">FY {selectedFY}</div>
           </div>
         )}
