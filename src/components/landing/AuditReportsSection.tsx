@@ -67,7 +67,7 @@ export default function AuditReportsSection() {
               <div className="space-y-6 flex-grow">
                 <div>
                   <h3 className="text-3xl font-bold mb-1 text-foreground">Ready for Filing</h3>
-                  <p className="text-muted-foreground font-mono text-xs">All checks passed: SEBI, Income Tax Dept, Internal Logic V4.2</p>
+                  <p className="text-muted-foreground font-mono text-xs">All checks passed: Section 111A / 112A, Income Tax Act, Internal Logic V4.2</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div className="p-4 border border-border rounded-lg bg-foreground/5">

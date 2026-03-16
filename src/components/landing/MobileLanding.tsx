@@ -38,24 +38,24 @@ export default function MobileLanding() {
   const offset = circumference - (Math.max(tradeVolume, exitPrice) / 100) * circumference;
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans antialiased">
+    <div className="min-h-screen font-sans antialiased bg-background text-foreground">
 
       {/* ── NAV ─────────────────────────────────────────────────────────────── */}
       <nav className="sticky top-0 z-50 bg-background/85 backdrop-blur-md border-b border-border px-5 py-3.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <TrendingUp className="w-5 h-5 text-primary" />
-          <span className="font-bold text-base tracking-tight text-foreground">StockTax Pro</span>
+          <span className="text-base font-bold tracking-tight text-foreground">StockTax Pro</span>
         </div>
         <button
           onClick={() => navigate('/upload')}
-          className="bg-primary text-primary-foreground px-4 py-2 text-xs font-bold rounded-md glow-teal hover:brightness-110 transition-all"
+          className="px-4 py-2 text-xs font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
         >
           Get Started
         </button>
       </nav>
 
       {/* ── HERO ────────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden px-5 pt-14 pb-16 flex flex-col items-center text-center">
+      <section className="relative flex flex-col items-center px-5 pb-16 overflow-hidden text-center pt-14">
         {/* grid perspective bg */}
         <div
           className="pointer-events-none absolute bottom-0 left-[-10%] right-[-10%] h-[55%]"
@@ -70,34 +70,34 @@ export default function MobileLanding() {
         />
 
         <div className="relative z-10 w-full max-w-sm">
-          <h1 className="text-4xl font-extrabold leading-none tracking-tighter mb-5">
+          <h1 className="mb-5 text-4xl font-extrabold leading-none tracking-tighter">
             Master Your Indian{' '}
             <br />
-            <span className="text-primary italic">Stock Taxes.</span>
+            <span className="italic text-primary">Stock Taxes.</span>
             <br />
             Automatically.
           </h1>
-          <p className="text-sm text-muted-foreground leading-relaxed mb-8 max-w-xs mx-auto">
+          <p className="max-w-xs mx-auto mb-8 text-sm leading-relaxed text-muted-foreground">
             The high-velocity tax engine for active traders. Wash-sale compliance, P&L ingestion,
             and LTCG optimisation in milliseconds.
           </p>
 
           <button
             onClick={() => navigate('/upload')}
-            className="w-full bg-primary text-primary-foreground py-4 font-bold text-base rounded-md glow-teal hover:brightness-110 transition-all mb-6"
+            className="w-full py-4 mb-6 text-base font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
           >
             Optimise My Portfolio
           </button>
 
           {/* upload widget */}
-          <div className="bg-card/60 backdrop-blur border border-border rounded-lg p-4 text-left">
+          <div className="p-4 text-left border rounded-lg bg-card/60 backdrop-blur border-border">
             <div className="flex items-center gap-2 mb-3">
               <Upload className="w-4 h-4 text-primary" />
               <span className="text-[10px] font-bold uppercase tracking-widest text-primary">
                 Document Ingestion
               </span>
             </div>
-            <div className="border-2 border-dashed border-border rounded-md py-6 flex flex-col items-center gap-1">
+            <div className="flex flex-col items-center gap-1 py-6 border-2 border-dashed rounded-md border-border">
               <CloudUpload className="w-6 h-6 text-muted-foreground" />
               <p className="text-[11px] text-muted-foreground">Drop Zerodha / Upstox P&amp;L PDF</p>
             </div>
@@ -108,7 +108,7 @@ export default function MobileLanding() {
       {/* ── DASHBOARD INTELLIGENCE ──────────────────────────────────────────── */}
       <section className="px-5 py-12">
         <div className="flex items-end justify-between mb-7">
-          <h2 className="text-2xl font-bold tracking-tight leading-tight">
+          <h2 className="text-2xl font-bold leading-tight tracking-tight">
             Dashboard
             <br />
             Intelligence
@@ -121,7 +121,7 @@ export default function MobileLanding() {
 
         <div className="space-y-4">
           {/* Total Tax Liability */}
-          <div className="bg-card border border-border rounded-lg p-5 relative overflow-hidden">
+          <div className="relative p-5 overflow-hidden border rounded-lg bg-card border-border">
             <div className="absolute top-3 right-3 opacity-10">
               <Wallet className="w-12 h-12 text-primary" />
             </div>
@@ -136,7 +136,7 @@ export default function MobileLanding() {
           </div>
 
           {/* STCG/LTCG Breakdown */}
-          <div className="bg-card border border-border rounded-lg p-5">
+          <div className="p-5 border rounded-lg bg-card border-border">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-5">
               Tax Structure Breakdown
             </p>
@@ -146,7 +146,7 @@ export default function MobileLanding() {
                   <span>STCG (15%)</span>
                   <span>₹3,12,000</span>
                 </div>
-                <div className="h-1 bg-muted rounded-full">
+                <div className="h-1 rounded-full bg-muted">
                   <div className="h-1 bg-primary rounded-full w-[65%]" />
                 </div>
               </div>
@@ -155,7 +155,7 @@ export default function MobileLanding() {
                   <span>LTCG (10%)</span>
                   <span>₹1,70,190</span>
                 </div>
-                <div className="h-1 bg-muted rounded-full">
+                <div className="h-1 rounded-full bg-muted">
                   <div className="h-1 bg-secondary rounded-full w-[35%]" />
                 </div>
               </div>
@@ -163,16 +163,16 @@ export default function MobileLanding() {
           </div>
 
           {/* LTCG Exemption Tracker */}
-          <div className="bg-card border border-border rounded-lg p-5">
+          <div className="p-5 border rounded-lg bg-card border-border">
             <p className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground mb-3">
               LTCG Exemption Tracker
             </p>
-            <div className="flex justify-between items-baseline mb-2">
+            <div className="flex items-baseline justify-between mb-2">
               <span className="font-mono text-lg font-bold">
                 ₹84,200{' '}
-                <span className="text-muted-foreground text-xs font-normal">/ ₹1,25,000</span>
+                <span className="text-xs font-normal text-muted-foreground">/ ₹1,25,000</span>
               </span>
-              <span className="text-primary font-mono text-xs">67% Utilised</span>
+              <span className="font-mono text-xs text-primary">67% Utilised</span>
             </div>
             <div className="h-2.5 bg-muted rounded-full overflow-hidden">
               <div className="h-full bg-primary rounded-full w-[67%] glow-teal" />
@@ -185,9 +185,9 @@ export default function MobileLanding() {
       </section>
 
       {/* ── WHAT-IF SIMULATION ──────────────────────────────────────────────── */}
-      <section className="px-5 py-12 bg-card/30 relative overflow-hidden">
+      <section className="relative px-5 py-12 overflow-hidden bg-card/30">
         <div
-          className="pointer-events-none absolute inset-0 opacity-20"
+          className="absolute inset-0 pointer-events-none opacity-20"
           style={{
             background: 'radial-gradient(circle at 70% 50%,hsl(var(--purple)/0.5) 0%,transparent 60%)',
           }}
@@ -196,13 +196,13 @@ export default function MobileLanding() {
           <span className="text-[10px] font-bold tracking-[0.3em] uppercase text-secondary border-b border-secondary pb-1">
             Simulation Zone
           </span>
-          <h2 className="text-3xl font-bold tracking-tight mt-4 mb-8">What-If Scenarios</h2>
+          <h2 className="mt-4 mb-8 text-3xl font-bold tracking-tight">What-If Scenarios</h2>
 
-          <div className="space-y-8 mb-8">
+          <div className="mb-8 space-y-8">
             <div>
-              <div className="flex justify-between items-center mb-3">
-                <label className="text-xs font-bold uppercase tracking-widest">Trade Volume</label>
-                <span className="font-mono text-secondary text-sm">{tradeVolume * 50} Units</span>
+              <div className="flex items-center justify-between mb-3">
+                <label className="text-xs font-bold tracking-widest uppercase">Trade Volume</label>
+                <span className="font-mono text-sm text-secondary">{tradeVolume * 50} Units</span>
               </div>
               <input
                 type="range"
@@ -210,13 +210,13 @@ export default function MobileLanding() {
                 max={100}
                 value={tradeVolume}
                 onChange={(e) => setTradeVolume(Number(e.target.value))}
-                className="w-full h-1 bg-muted appearance-none cursor-pointer accent-secondary rounded-full"
+                className="w-full h-1 rounded-full appearance-none cursor-pointer bg-muted accent-secondary"
               />
             </div>
             <div>
-              <div className="flex justify-between items-center mb-3">
-                <label className="text-xs font-bold uppercase tracking-widest">Exit Price (INR)</label>
-                <span className="font-mono text-secondary text-sm">
+              <div className="flex items-center justify-between mb-3">
+                <label className="text-xs font-bold tracking-widest uppercase">Exit Price (INR)</label>
+                <span className="font-mono text-sm text-secondary">
                   ₹{(exitPrice * 142).toLocaleString('en-IN')}.00
                 </span>
               </div>
@@ -226,17 +226,17 @@ export default function MobileLanding() {
                 max={100}
                 value={exitPrice}
                 onChange={(e) => setExitPrice(Number(e.target.value))}
-                className="w-full h-1 bg-muted appearance-none cursor-pointer accent-secondary rounded-full"
+                className="w-full h-1 rounded-full appearance-none cursor-pointer bg-muted accent-secondary"
               />
             </div>
           </div>
 
           {/* Circular savings */}
-          <div className="bg-card/60 border border-secondary/30 rounded-lg p-8 flex flex-col items-center">
+          <div className="flex flex-col items-center p-8 border rounded-lg bg-card/60 border-secondary/30">
             <p className="text-[10px] uppercase tracking-[0.5em] text-muted-foreground mb-6">
               Projected Savings
             </p>
-            <div className="relative w-44 h-44 flex items-center justify-center">
+            <div className="relative flex items-center justify-center w-44 h-44">
               <svg className="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
                 <circle cx="50" cy="50" r="44" fill="none" stroke="hsl(var(--purple)/0.15)" strokeWidth="3" />
                 <circle
@@ -261,13 +261,13 @@ export default function MobileLanding() {
                 </p>
               </div>
             </div>
-            <p className="text-xs text-muted-foreground text-center mt-5 max-w-xs">
+            <p className="max-w-xs mt-5 text-xs text-center text-muted-foreground">
               Simulate exit strategies to visualise tax impact before you click sell. Powered by
               the StockTax neural engine.
             </p>
             <button
               onClick={() => navigate('/upload')}
-              className="mt-5 border border-secondary text-secondary px-6 py-3 text-xs font-bold uppercase tracking-widest rounded-md hover:bg-secondary hover:text-secondary-foreground transition-all"
+              className="px-6 py-3 mt-5 text-xs font-bold tracking-widest uppercase transition-all border rounded-md border-secondary text-secondary hover:bg-secondary hover:text-secondary-foreground"
             >
               Run Calculation
             </button>
@@ -277,7 +277,7 @@ export default function MobileLanding() {
 
       {/* ── HARVESTING OPPORTUNITIES ─────────────────────────────────────────── */}
       <section className="px-5 py-12">
-        <h2 className="text-2xl font-bold mb-7 flex items-center gap-2">
+        <h2 className="flex items-center gap-2 text-2xl font-bold mb-7">
           <Leaf className="w-6 h-6 text-primary" />
           Harvesting Opportunities
         </h2>
@@ -289,11 +289,11 @@ export default function MobileLanding() {
           ].map((stock) => (
             <div
               key={stock.ticker}
-              className="bg-card border-l-4 border-destructive border border-border rounded-lg p-4"
+              className="p-4 border border-l-4 rounded-lg bg-card border-destructive border-border"
             >
               <div className="flex items-start justify-between mb-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-9 h-9 bg-muted rounded flex items-center justify-center font-mono text-xs font-bold">
+                  <div className="flex items-center justify-center font-mono text-xs font-bold rounded w-9 h-9 bg-muted">
                     {stock.ticker.slice(0, 4)}
                   </div>
                   <div>
@@ -303,12 +303,12 @@ export default function MobileLanding() {
                     </p>
                   </div>
                 </div>
-                <span className="font-mono text-destructive font-bold text-sm">{stock.pnl}</span>
+                <span className="font-mono text-sm font-bold text-destructive">{stock.pnl}</span>
               </div>
               <div className="flex items-center justify-between">
-                <div className="text-xs text-muted-foreground font-mono">{stock.days}</div>
+                <div className="font-mono text-xs text-muted-foreground">{stock.days}</div>
                 <div className="flex items-center gap-3">
-                  <span className="font-mono text-primary font-bold text-sm">{stock.credit}</span>
+                  <span className="font-mono text-sm font-bold text-primary">{stock.credit}</span>
                   <button
                     onClick={() => navigate('/upload')}
                     className="bg-primary/10 text-primary border border-primary/30 px-3 py-1.5 text-[10px] font-bold uppercase rounded hover:bg-primary hover:text-primary-foreground transition-all"
@@ -324,16 +324,16 @@ export default function MobileLanding() {
 
       {/* ── NEURAL ENGINE FLOW ──────────────────────────────────────────────── */}
       <section className="px-5 py-12 bg-card/30">
-        <div className="text-center mb-10">
-          <h2 className="text-2xl font-bold mb-2">Neural Engine Architecture</h2>
-          <p className="text-sm text-muted-foreground max-w-xs mx-auto">
-            Proprietary logic mapping every transaction to SEBI-compliant tax rules.
+        <div className="mb-10 text-center">
+          <h2 className="mb-2 text-2xl font-bold">Neural Engine Architecture</h2>
+          <p className="max-w-xs mx-auto text-sm text-muted-foreground">
+            Proprietary logic mapping every transaction to Income Tax Act rules (Sec 111A & 112A).
           </p>
         </div>
 
         <div className="relative">
           {/* vertical line */}
-          <div className="absolute left-5 top-5 bottom-5 w-px bg-gradient-to-b from-primary via-secondary to-destructive" />
+          <div className="absolute w-px left-5 top-5 bottom-5 bg-gradient-to-b from-primary via-secondary to-destructive" />
 
           <div className="space-y-8">
             {[
@@ -366,7 +366,7 @@ export default function MobileLanding() {
                 </div>
                 <div className="pt-1">
                   <h3 className={`font-bold text-base mb-1 ${labelColor ?? ''}`}>{label}</h3>
-                  <p className="text-xs text-muted-foreground leading-relaxed">{desc}</p>
+                  <p className="text-xs leading-relaxed text-muted-foreground">{desc}</p>
                 </div>
               </div>
             ))}
@@ -376,13 +376,13 @@ export default function MobileLanding() {
 
       {/* ── AUDIT-READY REPORTS ──────────────────────────────────────────────── */}
       <section className="px-5 py-12">
-        <h2 className="text-2xl font-bold italic mb-3">Audit-Ready Reports</h2>
+        <h2 className="mb-3 text-2xl italic font-bold">Audit-Ready Reports</h2>
         <p className="text-sm text-muted-foreground mb-7">
           Precision-crafted summaries verified against Section 111A and 112A of the Income Tax Act.
         </p>
 
         {/* report cards */}
-        <div className="space-y-3 mb-8">
+        <div className="mb-8 space-y-3">
           {[
             {
               icon: FileText,
@@ -397,14 +397,14 @@ export default function MobileLanding() {
           ].map(({ icon: Icon, title, meta }) => (
             <div
               key={title}
-              className="bg-card border border-border rounded-lg p-4 flex items-center justify-between hover:border-primary/40 transition-all cursor-pointer"
+              className="flex items-center justify-between p-4 transition-all border rounded-lg cursor-pointer bg-card border-border hover:border-primary/40"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 bg-muted rounded-md flex items-center justify-center text-primary">
+                <div className="flex items-center justify-center w-10 h-10 rounded-md bg-muted text-primary">
                   <Icon className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm">{title}</h4>
+                  <h4 className="text-sm font-bold">{title}</h4>
                   <p className="text-[10px] text-muted-foreground font-mono">{meta}</p>
                 </div>
               </div>
@@ -414,7 +414,7 @@ export default function MobileLanding() {
         </div>
 
         {/* terminal */}
-        <div className="bg-black border border-border rounded-lg p-4 shadow-2xl">
+        <div className="p-4 bg-black border rounded-lg shadow-2xl border-border">
           <div className="flex items-center gap-1.5 mb-4 pb-3 border-b border-border">
             <span className="w-2.5 h-2.5 rounded-full bg-destructive" />
             <span className="w-2.5 h-2.5 rounded-full bg-secondary" />
@@ -438,7 +438,7 @@ export default function MobileLanding() {
       <section className="px-5 pb-10">
         <div className="grid grid-cols-3 gap-3">
           {[
-            { icon: ShieldCheck, label: 'SEBI\nCompliant' },
+            { icon: ShieldCheck, label: 'IT Act\nAligned' },
             { icon: CheckCircle2, label: 'AY 2025-26\nReady' },
             { icon: Sliders, label: 'Zero\nData Stored' },
           ].map(({ icon: Icon, label }) => (
@@ -458,7 +458,7 @@ export default function MobileLanding() {
       {/* ── URGENCY BANNER ──────────────────────────────────────────────────── */}
       <section className="px-5 py-4 bg-warning/5 border-y border-warning/15">
         <div className="flex items-center justify-between text-sm">
-          <span className="inline-flex items-center gap-2 text-warning-amber text-xs">
+          <span className="inline-flex items-center gap-2 text-xs text-warning-amber">
             <Clock3 className="w-4 h-4" />
             Tax harvesting window closes March 31st.
           </span>
@@ -475,7 +475,7 @@ export default function MobileLanding() {
       <footer className="px-5 py-10 border-t border-border">
         <div className="flex items-center gap-2 mb-4">
           <TrendingUp className="w-5 h-5 text-primary" />
-          <span className="font-bold text-base tracking-tight">StockTax Pro</span>
+          <span className="text-base font-bold tracking-tight">StockTax Pro</span>
         </div>
         <p className="text-[11px] text-muted-foreground leading-relaxed mb-8 max-w-xs">
           The ultimate tax automation platform for individual traders and investors in the Indian
@@ -483,19 +483,19 @@ export default function MobileLanding() {
         </p>
         <div className="grid grid-cols-2 gap-6 mb-8">
           <div>
-            <h4 className="text-xs font-bold mb-3">Product</h4>
+            <h4 className="mb-3 text-xs font-bold">Product</h4>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
-              <li><a href="#" className="hover:text-primary transition-colors">Features</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Simulator</a></li>
-              <li><a href="#" className="hover:text-primary transition-colors">Architecture</a></li>
+              <li><a href="#" className="transition-colors hover:text-primary">Features</a></li>
+              <li><a href="#" className="transition-colors hover:text-primary">Simulator</a></li>
+              <li><a href="#" className="transition-colors hover:text-primary">Architecture</a></li>
             </ul>
           </div>
           <div>
-            <h4 className="text-xs font-bold mb-3">Support</h4>
+            <h4 className="mb-3 text-xs font-bold">Support</h4>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
-              <li className="hover:text-primary transition-colors cursor-pointer">Privacy Policy</li>
-              <li className="hover:text-primary transition-colors cursor-pointer">Terms of Service</li>
-              <li className="hover:text-primary transition-colors cursor-pointer">Risk Disclosure</li>
+              <li className="transition-colors cursor-pointer hover:text-primary">Privacy Policy</li>
+              <li className="transition-colors cursor-pointer hover:text-primary">Terms of Service</li>
+              <li className="transition-colors cursor-pointer hover:text-primary">Risk Disclosure</li>
             </ul>
           </div>
         </div>
