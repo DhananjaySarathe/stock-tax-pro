@@ -61,6 +61,17 @@ function recomputeTax(
   return { filteredTrades, computedTax: taxWithCF };
 }
 
+// ─── Broker data type ────────────────────────────────────────────────────
+
+export interface BrokerDataEntry {
+  broker: BrokerType;
+  pnl: PnLSummary | null;
+  holdings: Holding[];
+  trades: Trade[];
+  pnlFileName: string;
+  holdingsFileName: string;
+}
+
 // ─── Store interface ──────────────────────────────────────────────────────────
 
 interface StoreState {
@@ -74,6 +85,9 @@ interface StoreState {
   computedTax: TaxSummary;
   simulatedTax: TaxSummary;
   pnlSummary: PnLSummary | null;
+
+  // Multi-broker support
+  brokerData: Record<string, BrokerDataEntry>;
 
   setTrades: (trades: Trade[]) => void;
   setHoldings: (holdings: Holding[]) => void;
@@ -89,6 +103,11 @@ interface StoreState {
   setAiInsightsCache: (key: string, data: object) => void;
   isDemoData: boolean;
   setIsDemoData: (v: boolean) => void;
+
+  // Multi-broker actions
+  setBrokerData: (brokerId: string, data: BrokerDataEntry) => void;
+  removeBrokerData: (brokerId: string) => void;
+  rebuildFromBrokers: () => void;
 }
 
 // ─── Store ────────────────────────────────────────────────────────────────────
