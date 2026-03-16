@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Check, ChevronDown, TrendingUp, FileSpreadsheet, FileText, Lock, Lightbulb, BarChart3, Plus, Trash2, X } from 'lucide-react';
+import { Check, ChevronDown, TrendingUp, FileSpreadsheet, FileText, Lock, Lightbulb, BarChart3, AlertTriangle, X } from 'lucide-react';
 import { parseBrokerPnL, parseBrokerHoldings, buildBrokerTradesAndHoldings } from '@/lib/brokerParser';
 import { useStore, BrokerDataEntry } from '@/store/useStore';
 import { useSimulationStore } from '@/store/simulationStore';
@@ -43,7 +43,15 @@ export default function UploadPage() {
   const { loadData, setCarryForwardLosses, setBrokerData } = useStore();
 
   const [step, setStep] = useState<UploadStep>('brokers');
-  const [brokerStates, setBrokerStates] = useState<BrokerUploadState[]>([createEmptyBrokerState('angelone')]);
+  const [brokerStates, setBrokerStates] = useState<BrokerUploadState[]>([
+    createEmptyBrokerState('angelone'),
+    createEmptyBrokerState('kite'),
+    createEmptyBrokerState('upstox'),
+  ]);
+  const [validationModal, setValidationModal] = useState<{
+    open: boolean;
+    items: Array<{ index: number; brokerName: string; missing: 'pnl' | 'holdings' }>;
+  }>({ open: false, items: [] });
   const [fy, setFy] = useState('2024-25');
   const [showCF, setShowCF] = useState(false);
   const [showHelp, setShowHelp] = useState<string | null>(null);
@@ -57,19 +65,16 @@ export default function UploadPage() {
     setBrokerStates(prev => prev.map((s, i) => i === index ? { ...s, ...patch } : s));
   }, []);
 
-  const addBroker = useCallback(() => {
-    const usedBrokers = brokerStates.map(s => s.broker);
-    const available = (['angelone', 'kite', 'upstox'] as BrokerType[]).filter(b => !usedBrokers.includes(b));
-    if (available.length === 0) return;
-    setBrokerStates(prev => [...prev, createEmptyBrokerState(available[0])]);
-  }, [brokerStates]);
-
-  const removeBroker = useCallback((index: number) => {
-    setBrokerStates(prev => prev.filter((_, i) => i !== index));
+  const clearPnlFile = useCallback((index: number) => {
+    setBrokerStates(prev => prev.map((s, i) => i === index
+      ? { ...s, pnlFile: null, pnlFileName: '', pnlDone: false, pnlData: null, pnlUploading: false, error: '' }
+      : s));
   }, []);
 
-  const changeBrokerType = useCallback((index: number, broker: BrokerType) => {
-    setBrokerStates(prev => prev.map((s, i) => i === index ? createEmptyBrokerState(broker) : s));
+  const clearHoldingsFile = useCallback((index: number) => {
+    setBrokerStates(prev => prev.map((s, i) => i === index
+      ? { ...s, holdingsFile: null, holdingsFileName: '', holdingsDone: false, holdingsData: null, holdingsUploading: false, needsPassword: false, pendingFile: null, error: '' }
+      : s));
   }, []);
 
   const processPnlFile = useCallback(async (index: number, file: File) => {
@@ -116,13 +121,24 @@ export default function UploadPage() {
   const hasAnyData = brokerStates.some(s => s.pnlDone);
 
   const handleContinue = () => {
-    if (step === 'brokers' && hasAnyData) {
-      setStep('review');
+    if (step === 'brokers') {
+      const incomplete = brokerStates
+        .map((s, i) => {
+          if (s.pnlDone && !s.holdingsDone)
+            return { index: i, brokerName: BROKERS[s.broker].name, missing: 'holdings' as const };
+          if (!s.pnlDone && s.holdingsDone)
+            return { index: i, brokerName: BROKERS[s.broker].name, missing: 'pnl' as const };
+          return null;
+        })
+        .filter(Boolean) as Array<{ index: number; brokerName: string; missing: 'pnl' | 'holdings' }>;
+      if (incomplete.length > 0) {
+        setValidationModal({ open: true, items: incomplete });
+        return;
+      }
+      if (hasAnyData) setStep('review');
       return;
     }
-    if (step === 'review') {
-      finalizeDashboard();
-    }
+    if (step === 'review') finalizeDashboard();
   };
 
   const finalizeDashboard = () => {
@@ -201,9 +217,6 @@ export default function UploadPage() {
     navigate('/dashboard/overview');
   };
 
-  const usedBrokers = brokerStates.map(s => s.broker);
-  const availableBrokers = (['angelone', 'kite', 'upstox'] as BrokerType[]).filter(b => !usedBrokers.includes(b));
-
   return (
     <div className="flex flex-col min-h-screen bg-background grid-bg">
       {/* Header */}
@@ -234,12 +247,10 @@ export default function UploadPage() {
                   key={`${state.broker}-${index}`}
                   state={state}
                   index={index}
-                  canRemove={brokerStates.length > 1}
-                  usedBrokers={usedBrokers}
-                  onChangeBroker={(b) => changeBrokerType(index, b)}
-                  onRemove={() => removeBroker(index)}
                   onPnlFile={(f) => processPnlFile(index, f)}
                   onHoldingsFile={(f) => processHoldingsFile(index, f)}
+                  onClearPnl={() => clearPnlFile(index)}
+                  onClearHoldings={() => clearHoldingsFile(index)}
                   onPasswordSubmit={(pwd) => {
                     if (state.pendingFile) processHoldingsFile(index, state.pendingFile, pwd);
                   }}
@@ -249,17 +260,6 @@ export default function UploadPage() {
                   setShowHelp={setShowHelp}
                 />
               ))}
-
-              {/* Add another broker */}
-              {availableBrokers.length > 0 && (
-                <button
-                  onClick={addBroker}
-                  className="w-full flex items-center justify-center gap-2 py-3 rounded-xl border-2 border-dashed border-primary/20 text-primary hover:border-primary/40 hover:bg-primary/5 transition-all text-sm font-medium"
-                >
-                  <Plus className="w-4 h-4" />
-                  Add Another Broker
-                </button>
-              )}
             </>
           )}
 
@@ -288,7 +288,7 @@ export default function UploadPage() {
                         </p>
                       </div>
                       <div className="text-right">
-                        <p className="text-sm font-mono text-foreground">₹{state.pnlData?.totalNetPnl?.toLocaleString('en-IN') ?? 0}</p>
+                        <p className="font-mono text-sm text-foreground">₹{state.pnlData?.totalNetPnl?.toLocaleString('en-IN') ?? 0}</p>
                         <p className="text-[10px] text-muted-foreground">Net P&L</p>
                       </div>
                     </div>
@@ -386,6 +386,17 @@ export default function UploadPage() {
           </div>
         </div>
       </div>
+      {validationModal.open && (
+        <ValidationModal
+          items={validationModal.items}
+          onClose={() => setValidationModal({ open: false, items: [] })}
+          onRemoveFile={(index, which) => {
+            if (which === 'pnl') clearPnlFile(index);
+            else clearHoldingsFile(index);
+            setValidationModal({ open: false, items: [] });
+          }}
+        />
+      )}
     </div>
   );
 }
@@ -393,19 +404,17 @@ export default function UploadPage() {
 // ─── Broker Upload Card ──────────────────────────────────────────────────
 
 function BrokerUploadCard({
-  state, index, canRemove, usedBrokers,
-  onChangeBroker, onRemove, onPnlFile, onHoldingsFile,
+  state, index,
+  onPnlFile, onHoldingsFile, onClearPnl, onClearHoldings,
   onPasswordSubmit, onPasswordChange, onCancelPassword,
   showHelp, setShowHelp,
 }: {
   state: BrokerUploadState;
   index: number;
-  canRemove: boolean;
-  usedBrokers: BrokerType[];
-  onChangeBroker: (b: BrokerType) => void;
-  onRemove: () => void;
   onPnlFile: (f: File) => void;
   onHoldingsFile: (f: File) => void;
+  onClearPnl: () => void;
+  onClearHoldings: () => void;
   onPasswordSubmit: (pwd: string) => void;
   onPasswordChange: (pwd: string) => void;
   onCancelPassword: () => void;
@@ -419,40 +428,22 @@ function BrokerUploadCard({
     : 0;
 
   return (
-    <div className="p-5 space-y-4 rounded-xl border border-border bg-card/50">
-      {/* Broker header */}
+    <div className="p-5 space-y-4 border rounded-xl border-border bg-card/50">
+      {/* Broker header — static name, no dropdown */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="w-3 h-8 rounded-full" style={{ backgroundColor: info.color }} />
-          <select
-            value={state.broker}
-            onChange={(e) => onChangeBroker(e.target.value as BrokerType)}
-            disabled={state.pnlDone}
-            className="text-sm font-semibold bg-transparent text-foreground border-none cursor-pointer focus:ring-0 disabled:cursor-default"
-          >
-            {(['angelone', 'kite', 'upstox'] as BrokerType[]).map(b => (
-              <option key={b} value={b} disabled={usedBrokers.includes(b) && b !== state.broker}>
-                {BROKERS[b].name}
-              </option>
-            ))}
-          </select>
+          <span className="text-sm font-semibold text-foreground">{info.name}</span>
         </div>
-        <div className="flex items-center gap-2">
-          {state.pnlDone && (
-            <span className="text-[10px] px-2 py-1 rounded-full bg-primary/10 text-primary">
-              {totalTrades} trades
-            </span>
-          )}
-          {canRemove && (
-            <button onClick={onRemove} className="p-1.5 rounded-lg hover:bg-destructive/10 text-muted-foreground hover:text-destructive transition-colors">
-              <X className="w-4 h-4" />
-            </button>
-          )}
-        </div>
+        {state.pnlDone && (
+          <span className="text-[10px] px-2 py-1 rounded-full bg-primary/10 text-primary">
+            {totalTrades} trades
+          </span>
+        )}
       </div>
 
       {/* File uploads grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {/* P&L Upload */}
         <MiniUploadZone
           label={info.pnlLabel}
@@ -463,6 +454,7 @@ function BrokerUploadCard({
           icon={<FileSpreadsheet className="w-5 h-5 text-primary" />}
           successLabel={`₹${state.pnlData?.totalNetPnl?.toLocaleString('en-IN') ?? 0} net P&L`}
           onFile={onPnlFile}
+          onClear={onClearPnl}
         />
 
         {/* Holdings Upload */}
@@ -476,10 +468,10 @@ function BrokerUploadCard({
             icon={<FileText className="w-5 h-5 text-primary" />}
             successLabel={`${state.holdingsData?.holdings.length ?? 0} holdings loaded`}
             onFile={onHoldingsFile}
-            optional
+            onClear={onClearHoldings}
           />
         ) : (
-          <div className="p-4 space-y-3 rounded-lg border border-warning/30 bg-warning/5">
+          <div className="p-4 space-y-3 border rounded-lg border-warning/30 bg-warning/5">
             <div className="flex items-center gap-2">
               <Lock className="w-4 h-4 text-warning" />
               <span className="text-xs font-medium text-foreground">Password Required</span>
@@ -513,7 +505,7 @@ function BrokerUploadCard({
       {/* Help toggle */}
       <button
         onClick={() => setShowHelp(showHelp === helpId ? null : helpId)}
-        className="text-xs text-primary hover:underline flex items-center gap-1"
+        className="flex items-center gap-1 text-xs text-primary hover:underline"
       >
         How to export from {info.name} <ChevronDown className={`w-3 h-3 transition-transform ${showHelp === helpId ? 'rotate-180' : ''}`} />
       </button>
@@ -554,7 +546,7 @@ function BrokerUploadCard({
 // ─── Mini Upload Zone ────────────────────────────────────────────────────
 
 function MiniUploadZone({
-  label, accept, done, uploading, fileName, icon, successLabel, onFile, optional,
+  label, accept, done, uploading, fileName, icon, successLabel, onFile, onClear,
 }: {
   label: string;
   accept: string;
@@ -564,7 +556,7 @@ function MiniUploadZone({
   icon: React.ReactNode;
   successLabel: string;
   onFile: (f: File) => void;
-  optional?: boolean;
+  onClear?: () => void;
 }) {
   const [dragOver, setDragOver] = useState(false);
   const inputId = `upload-${label.replace(/\s/g, '-')}`;
@@ -594,12 +586,11 @@ function MiniUploadZone({
         <>
           {icon}
           <p className="text-xs text-center text-muted-foreground">{label}</p>
-          {optional && <p className="text-[10px] text-muted-foreground/60">(Optional)</p>}
         </>
       )}
 
       {uploading && (
-        <div className="text-center space-y-1">
+        <div className="space-y-1 text-center">
           <div className="w-24 h-1.5 rounded-full bg-muted overflow-hidden">
             <div className="h-full bg-primary rounded-full animate-[pulse_1s_ease-in-out_infinite]" style={{ width: '70%' }} />
           </div>
@@ -608,14 +599,70 @@ function MiniUploadZone({
       )}
 
       {done && (
-        <div className="text-center space-y-1">
-          <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center mx-auto">
+        <div className="relative space-y-1 text-center">
+          {onClear && (
+            <button
+              onClick={(e) => { e.stopPropagation(); onClear(); }}
+              className="absolute top-0 right-0 flex items-center justify-center w-5 h-5 transition-colors rounded-full bg-muted hover:bg-destructive/20 hover:text-destructive text-muted-foreground"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          )}
+          <div className="flex items-center justify-center w-6 h-6 mx-auto rounded-full bg-primary/10">
             <Check className="w-3.5 h-3.5 text-primary" />
           </div>
           <p className="text-xs font-medium text-primary">{successLabel}</p>
           <p className="text-[10px] text-muted-foreground truncate max-w-full">{fileName}</p>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Validation Modal ────────────────────────────────────────────────────
+
+function ValidationModal({
+  items, onClose, onRemoveFile,
+}: {
+  items: Array<{ index: number; brokerName: string; missing: 'pnl' | 'holdings' }>;
+  onClose: () => void;
+  onRemoveFile: (index: number, which: 'pnl' | 'holdings') => void;
+}) {
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
+      <div className="w-full max-w-md p-6 mx-4 space-y-5 border shadow-2xl bg-card border-border rounded-2xl">
+        <div className="flex items-center gap-2">
+          <AlertTriangle className="w-5 h-5 text-amber-400" />
+          <h2 className="text-base font-bold text-foreground">Incomplete uploads</h2>
+        </div>
+        <div className="space-y-3">
+          {items.map((item) => {
+            const existingFile = item.missing === 'holdings' ? 'P&L' : 'Holdings';
+            const missingFile = item.missing === 'holdings' ? 'Holdings' : 'P&L';
+            return (
+              <div key={item.index} className="p-3 space-y-2 border rounded-lg border-amber-500/20 bg-amber-500/5">
+                <p className="text-sm font-semibold text-foreground">{item.brokerName}</p>
+                <p className="text-xs text-muted-foreground">
+                  You uploaded the {existingFile} file but the {missingFile} file is missing.
+                </p>
+                <button
+                  onClick={() => onRemoveFile(item.index, item.missing === 'holdings' ? 'pnl' : 'holdings')}
+                  className="text-xs text-destructive hover:underline"
+                >
+                  Remove {existingFile} file to skip this broker →
+                </button>
+              </div>
+            );
+          })}
+        </div>
+        <p className="text-xs text-muted-foreground">Upload the missing file(s) to proceed, or remove the existing file to skip that broker.</p>
+        <button
+          onClick={onClose}
+          className="w-full py-2.5 rounded-xl text-sm font-semibold bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+        >
+          Go back &amp; fix
+        </button>
+      </div>
     </div>
   );
 }

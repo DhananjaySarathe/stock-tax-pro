@@ -16,7 +16,7 @@ const steps: {
     icon: Database,
     iconColor: 'text-purple',
     title: 'Ingestion',
-    description: 'Real-time P&L sync via AngelOne CSV or broker API. All trade data parsed and normalized instantly.',
+    description: 'Upload P&L exports from Angel One, Kite (Zerodha), or Upstox — even multiple brokers together. All trade data parsed and normalized instantly.',
     borderColor: 'border-purple',
     accentColor: 'bg-purple',
     side: 'right' as const,

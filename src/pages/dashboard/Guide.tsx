@@ -242,7 +242,7 @@ export default function Guide() {
             </h3>
             <ol className="space-y-2.5 text-xs text-muted-foreground">
               {[
-                ['Tax P&L Excel', 'Upload from AngelOne (or use Demo Mode).'],
+                ['Tax P&L Excel', 'Upload from Angel One, Kite (Zerodha), or Upstox (or use Demo Mode).'],
                 ['DP Holding Statement', 'Optionally upload PDF for unrealized positions.'],
                 ['Overview', 'Check your current tax liability.'],
                 ['Tax Harvesting', 'Drag sliders on loss positions to see real-time savings.'],

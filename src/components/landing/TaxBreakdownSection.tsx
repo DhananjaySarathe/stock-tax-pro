@@ -218,7 +218,7 @@ export default function TaxBreakdownSection() {
                 {[
                   { time: '[10:42:05]', msg: 'SYS: FIFO matching passed for RELI.', color: 'text-foreground' },
                   { time: '[10:41:12]', msg: 'EXEC: Tax harvesting alert generated.', color: 'text-purple' },
-                  { time: '[10:35:00]', msg: 'API: AngelOne sync complete.', color: 'text-foreground' },
+                  { time: '[10:35:00]', msg: 'API: Multi-broker sync complete (AO + Kite + Upstox).', color: 'text-foreground' },
                   { time: '[09:15:22]', msg: 'WARN: High volatility in TATA.', color: 'text-loss-red' },
                   { time: '[09:00:01]', msg: 'SYS: Daily trade import started.', color: 'text-foreground' },
                   { time: '[08:45:10]', msg: 'API: Pre-market data cached.', color: 'text-foreground' },

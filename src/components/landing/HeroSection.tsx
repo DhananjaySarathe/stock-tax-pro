@@ -55,7 +55,7 @@ export default function HeroSection() {
             </h1>
 
             <p className="text-lg text-muted-foreground leading-relaxed max-w-md">
-              Upload your AngelOne trades. Get your complete tax picture — STCG, LTCG, F&O, harvesting opportunities, and exactly what to do before March 31st.
+              Upload trades from Angel One, Kite, or Upstox. Get your complete tax picture — STCG, LTCG, F&O, harvesting opportunities, and exactly what to do before March 31st.
             </p>
           </div>
 
@@ -81,9 +81,13 @@ export default function HeroSection() {
               No permanent storage
             </span>
             <span>·</span>
-            <span className="inline-flex items-center gap-1.5">
+            <span className="inline-flex items-center gap-2">
               <BarChart3 className="w-4 h-4 text-primary" />
-              AngelOne supported
+              <span className="flex items-center gap-1.5">
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ backgroundColor: 'hsl(210,100%,50%,0.15)', color: 'hsl(210,100%,65%)' }}>Angel One</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ backgroundColor: 'hsl(140,70%,45%,0.15)', color: 'hsl(140,70%,55%)' }}>Kite</span>
+                <span className="px-1.5 py-0.5 rounded text-[10px] font-semibold" style={{ backgroundColor: 'hsl(270,70%,55%,0.15)', color: 'hsl(270,70%,70%)' }}>Upstox</span>
+              </span>
             </span>
             <span>·</span>
             <span className="inline-flex items-center gap-1.5">

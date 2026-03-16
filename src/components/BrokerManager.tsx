@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import { FileSpreadsheet, FileText, Plus, Trash2, X, Lock, Check, ChevronDown } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { FileSpreadsheet, FileText, Plus, Trash2, X, Lock, Check, ChevronDown, Plug } from 'lucide-react';
 import { useStore, BrokerDataEntry } from '@/store/useStore';
 import { BrokerType, BROKERS } from '@/lib/brokerTypes';
 import { parseBrokerPnL, parseBrokerHoldings, buildBrokerTradesAndHoldings } from '@/lib/brokerParser';
@@ -47,6 +48,8 @@ export default function BrokerManager() {
   const [pendingFile, setPendingFile] = useState<File | null>(null);
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+
+  const navigate = useNavigate();
 
   const existingBrokers = Object.keys(brokerData) as BrokerType[];
   const availableBrokers = (['angelone', 'kite', 'upstox'] as BrokerType[]).filter(b => !existingBrokers.includes(b));
@@ -145,7 +148,28 @@ export default function BrokerManager() {
     setRemoveDialog(null);
   }, [removeBrokerData]);
 
-  if (isDemoData) return null;
+  if (isDemoData) {
+    return (
+      <div className="space-y-2">
+        <h3 className="text-xs font-medium tracking-wider uppercase text-muted-foreground">Connected Brokers</h3>
+        <div className="flex items-center gap-3 p-3 border border-dashed rounded-lg border-primary/30 bg-primary/5">
+          <Plug className="w-4 h-4 text-primary shrink-0" />
+          <div className="flex-1 min-w-0">
+            <p className="text-xs font-medium text-foreground">Demo mode</p>
+          </div>
+          <button
+            onClick={() => {
+              useStore.getState().setIsDemoData(false);
+              navigate('/upload');
+            }}
+            className="shrink-0 text-[10px] font-semibold px-2.5 py-1.5 rounded-lg bg-primary text-primary-foreground hover:opacity-90 transition-opacity whitespace-nowrap"
+          >
+            Connect Broker
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-3">
@@ -174,7 +198,7 @@ export default function BrokerManager() {
           : 0;
 
         return (
-          <div key={brokerId} className="flex items-center gap-3 p-3 rounded-lg border border-border bg-muted/20">
+          <div key={brokerId} className="flex items-center gap-3 p-3 border rounded-lg border-border bg-muted/20">
             <div className="w-2 h-6 rounded-full" style={{ backgroundColor: info.color }} />
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-foreground">{info.name}</p>
@@ -208,7 +232,7 @@ export default function BrokerManager() {
                 value={selectedBroker}
                 onChange={(e) => setSelectedBroker(e.target.value as BrokerType)}
                 disabled={pnlDone}
-                className="w-full mt-1 px-3 py-2 rounded-lg bg-muted border border-border text-sm text-foreground"
+                className="w-full px-3 py-2 mt-1 text-sm border rounded-lg bg-muted border-border text-foreground"
               >
                 {availableBrokers.map(b => (
                   <option key={b} value={b}>{BROKERS[b].name}</option>
@@ -236,7 +260,7 @@ export default function BrokerManager() {
                   optional
                 />
               ) : (
-                <div className="p-3 space-y-2 rounded-lg border border-warning/30 bg-warning/5">
+                <div className="p-3 space-y-2 border rounded-lg border-warning/30 bg-warning/5">
                   <div className="flex items-center gap-1">
                     <Lock className="w-3 h-3 text-warning" />
                     <span className="text-[10px] font-medium">Password</span>
@@ -247,7 +271,7 @@ export default function BrokerManager() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && pendingFile && handleHoldingsFile(pendingFile, password)}
-                    className="h-7 text-xs"
+                    className="text-xs h-7"
                     autoFocus
                   />
                   <button
@@ -334,7 +358,7 @@ function MiniUpload({
       )}
 
       {uploading && (
-        <div className="w-16 h-1 rounded-full bg-muted overflow-hidden">
+        <div className="w-16 h-1 overflow-hidden rounded-full bg-muted">
           <div className="h-full bg-primary rounded-full animate-[pulse_1s_ease-in-out_infinite]" style={{ width: '70%' }} />
         </div>
       )}
