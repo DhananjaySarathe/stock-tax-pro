@@ -1,11 +1,13 @@
 import { useStore } from '@/store/useStore';
 import { useState, useMemo } from 'react';
 import { pdf } from '@react-pdf/renderer';
-import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle, Bot } from 'lucide-react';
+import { Download, Zap, AlertCircle, CalendarDays, CheckCircle2, ClipboardList, Info, Lightbulb, MapPin, Sparkles, XCircle, Bot, Copy } from 'lucide-react';
 import { HarvestPdfDocument, type HarvestRow } from '@/components/itr/HarvestPdfDocument';
 import { autoSelectOptimalHarvest, type OptimalHarvestResult } from '@/lib/harvestOptimizer';
 import { HarvestOptimalModal } from '@/components/itr/HarvestOptimalModal';
 import { AiInsightsModal } from '@/components/itr/AiInsightsModal';
+import { CopyAiPromptModal } from '@/components/itr/CopyAiPromptModal';
+import { buildHarvestDetailPrompt } from '@/lib/harvestAiPrompt';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -65,6 +67,7 @@ export default function Harvesting() {
   const [showOptimalModal, setShowOptimalModal] = useState(false);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
   const [analyzeStep, setAnalyzeStep] = useState(0);
+  const [showPromptModal, setShowPromptModal] = useState(false);
 
   const analyzeMessages = [
     'Analyzing your portfolio...',
@@ -87,6 +90,16 @@ export default function Harvesting() {
   const fyDaysLeft = Math.max(0, daysUntilFyEnd - 1);
   const isFyClosed = daysUntilFyEnd < 0;
   const dayWord = fyDaysLeft === 1 ? 'day' : 'days';
+
+  const detailPrompt = useMemo(() => {
+    return buildHarvestDetailPrompt({
+      holdings,
+      computedTax,
+      selectedFY,
+      fyDaysLeft,
+      optimalResult,
+    });
+  }, [holdings, computedTax, selectedFY, fyDaysLeft, optimalResult]);
 
   // Filter and sort holdings
   const filteredHoldings = useMemo(() => {
@@ -431,6 +444,16 @@ export default function Harvesting() {
           >
             <Bot className="w-4 h-4" />
             AI Insights
+          </Button>
+
+          {/* Copy AI Prompt Button */}
+          <Button
+            onClick={() => setShowPromptModal(true)}
+            variant="outline"
+            className="w-full font-semibold py-6 gap-2 border-slate-700 bg-slate-900/30 hover:bg-slate-900/50 text-slate-200"
+          >
+            <Copy className="w-4 h-4" />
+            Copy AI Prompt (Detailed Suggestion)
           </Button>
         </div>
 
@@ -819,6 +842,12 @@ export default function Harvesting() {
         fyDaysLeft={fyDaysLeft}
         cache={aiInsightsCache}
         setCache={setAiInsightsCache}
+      />
+
+      <CopyAiPromptModal
+        open={showPromptModal}
+        onClose={() => setShowPromptModal(false)}
+        prompt={detailPrompt}
       />
     </div>
   );
