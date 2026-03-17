@@ -9,28 +9,41 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 
 export function CopyAiPromptModal({
   open,
   onClose,
-  prompt,
+  detailedPrompt,
+  visualPrompt,
 }: {
   open: boolean;
   onClose: () => void;
-  prompt: string;
+  detailedPrompt: string;
+  visualPrompt: string;
 }) {
   const { toast } = useToast();
   const [copied, setCopied] = useState(false);
+  const [tab, setTab] = useState<'detailed' | 'visual'>('detailed');
+
+  const activePrompt = tab === 'detailed' ? detailedPrompt : visualPrompt;
+
+  useEffect(() => {
+    if (open) {
+      setCopied(false);
+      setTab('detailed');
+    }
+  }, [open]);
 
   useEffect(() => {
     if (open) setCopied(false);
-  }, [open]);
+  }, [open, tab]);
 
   const handleCopy = async () => {
     try {
-      await navigator.clipboard.writeText(prompt);
+      await navigator.clipboard.writeText(activePrompt);
       setCopied(true);
       toast({
         title: 'Prompt copied',
@@ -55,16 +68,23 @@ export function CopyAiPromptModal({
     >
       <DialogContent className="max-w-3xl">
         <DialogHeader>
-          <DialogTitle>Copy AI Prompt (Detailed Suggestion)</DialogTitle>
+          <DialogTitle>Copy AI Prompt</DialogTitle>
           <DialogDescription>
-            Copy this prompt and paste it into Claude for best results. Gemini or ChatGPT also works.
-            The prompt is intentionally compact (top positions + optimizer output), not your entire portfolio.
+            Choose a prompt style, copy it, and paste into Claude for best results. Gemini or ChatGPT also works.
+            Prompts are intentionally compact (top positions + optimizer output), not your entire portfolio.
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-2">
+          <Tabs value={tab} onValueChange={(v) => setTab(v as any)} className="w-full">
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="detailed" className="text-xs">Detailed</TabsTrigger>
+              <TabsTrigger value="visual" className="text-xs">Visual / Diagram</TabsTrigger>
+            </TabsList>
+          </Tabs>
+
           <div className="flex items-center justify-between gap-3">
-            <div className="text-xs text-muted-foreground">Prompt</div>
+            <div className="text-xs text-muted-foreground">Prompt ({tab === 'detailed' ? 'Detailed' : 'Visual / Diagram'})</div>
             <Button size="sm" onClick={handleCopy} className="gap-2">
               {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
               {copied ? 'Copied' : 'Copy'}
@@ -72,7 +92,7 @@ export function CopyAiPromptModal({
           </div>
           <Textarea
             readOnly
-            value={prompt}
+            value={activePrompt}
             className="h-[420px] font-mono text-xs leading-relaxed"
           />
 
@@ -86,6 +106,10 @@ export function CopyAiPromptModal({
               <div className="flex items-start gap-2">
                 <ArrowRight className="w-4 h-4 mt-0.5 text-slate-500" />
                 <span>Paste into <span className="font-semibold text-slate-200">Claude</span> for best results (Gemini/ChatGPT also works).</span>
+              </div>
+              <div className="flex items-start gap-2">
+                <ArrowRight className="w-4 h-4 mt-0.5 text-slate-500" />
+                <span>Use <span className="font-semibold text-slate-200">Visual / Diagram</span> to get a dashboard-style answer on the first try.</span>
               </div>
               <div className="flex items-start gap-2">
                 <ArrowRight className="w-4 h-4 mt-0.5 text-slate-500" />

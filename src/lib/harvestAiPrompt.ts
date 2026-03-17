@@ -112,9 +112,18 @@ export function buildHarvestDetailPrompt(params: {
   const ltcgExemptionRemaining = Math.max(0, 125000 - safeNum((computedTax as any).ltcgExemptionUsed));
 
   const header =
-`You are a careful Indian equity capital-gains tax assistant specialising in tax-loss harvesting.
+`You are a careful Indian equity capital-gains tax assistant specialising in tax-loss harvesting AND practical stock-level decision support.
 
 Goal: Give a detailed tax-harvesting suggestion for FY ${selectedFY} using ONLY the compact context below (do not ask for my full portfolio unless absolutely necessary).
+
+IMPORTANT (how I want you to think):
+- "Selected sells" is what I am planning right now (based on my app's optimizer).
+- "Skipped" are candidates the optimizer avoided.
+- Before recommending actions, do quick research on each major stock mentioned (what it does, its position in the industry/sector, quality/moat, key risks/catalysts).
+  - If you have web/browsing access, use it for recent context and list the sources you relied on.
+  - If you do NOT have web access, say so explicitly and rely on general knowledge + the numbers I provided.
+- Help me decide SELL NOW vs WAIT vs HOLD — balance tax benefit with long-term conviction/portfolio quality.
+- If you disagree with the optimizer, propose a better plan and explain why.
 
 Rules / assumptions to follow:
 - STCL offsets STCG first, then any remaining STCL offsets LTCG.
@@ -125,10 +134,12 @@ Rules / assumptions to follow:
 - Brokerage/slippage: mention it, but keep estimates conservative.
 
 Output format (please follow):
-1) A recommended sell list table (symbol, STCL/LTCL, qty, loss booked, est tax saving, key reason)
-2) A step-by-step execution checklist for the next ${daysLeft} days
-3) What to avoid / defer (near-LTCG, low net saving, exemption effects)
-4) Risks & verification checklist (data quality, missing cost basis, etc.)
+1) TL;DR (3 bullets): what to sell now, what to wait, what to avoid
+2) A recommended sell list table (symbol, STCL/LTCL, qty, loss booked, est tax saving, key reason, confidence)
+3) Decision notes: 1–2 bullets per recommended sell with business/industry-position context + why selling now is acceptable
+4) A step-by-step execution checklist for the next ${daysLeft} days
+5) What to avoid / defer (near-LTCG, low net saving, exemption effects)
+6) Risks & verification checklist (data quality, missing cost basis, wash-sale proxy, etc.)
 `;
 
   const context =
@@ -186,8 +197,40 @@ ${skippedBlock}
 `SUPPORTING PROMPTS (optional follow-ups)
 - If LTCG exemption remaining is high, explain whether harvesting LTCL is pointless right now.
 - If I still want to maintain exposure after selling, suggest simple "proxy" alternatives (same sector/theme) and how to execute without a wash-sale risk.
-- Tell me the minimum extra info you need (if any) to increase accuracy (e.g., my income slab for intraday/F&O, actual brokerage model).
+- If you did research, list the sources/inputs you used. If you could not research, list the assumptions you made.
+- Tell me the minimum extra info you need (if any) to increase accuracy (e.g., my income slab for intraday/F&O, actual brokerage model, my conviction on top holdings).
 `;
 
   return [header, context, supporting].join('\n');
+}
+
+export function buildHarvestVisualPrompt(params: {
+  holdings: Holding[];
+  computedTax: TaxSummary;
+  selectedFY: string;
+  fyDaysLeft: number;
+  optimalResult: OptimalHarvestResult | null;
+  maxTopLoss?: number;
+  maxTopGain?: number;
+  maxSelected?: number;
+  maxSkipped?: number;
+}): string {
+  const detail = buildHarvestDetailPrompt(params);
+
+  const visualHeader =
+`VISUAL OUTPUT MODE (read this first)
+
+I want you to respond visually on the FIRST try.
+
+Instructions:
+- Start your answer with a single Markdown "dashboard" using monospace / ASCII boxes.
+- Then add a compact decision flow diagram (ASCII) that explains SELL NOW vs WAIT vs HOLD.
+- Then include the sell list table + checklist.
+
+Constraints:
+- Use ONLY the symbols and numbers in the context.
+- Do NOT invent prices, sector labels, or news. If you don't have web access, say so and keep it assumption-based.
+`;
+
+  return [visualHeader, detail].join('\n\n');
 }

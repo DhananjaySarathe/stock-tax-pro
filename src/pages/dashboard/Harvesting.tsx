@@ -7,7 +7,7 @@ import { autoSelectOptimalHarvest, type OptimalHarvestResult } from '@/lib/harve
 import { HarvestOptimalModal } from '@/components/itr/HarvestOptimalModal';
 import { AiInsightsModal } from '@/components/itr/AiInsightsModal';
 import { CopyAiPromptModal } from '@/components/itr/CopyAiPromptModal';
-import { buildHarvestDetailPrompt } from '@/lib/harvestAiPrompt';
+import { buildHarvestDetailPrompt, buildHarvestVisualPrompt } from '@/lib/harvestAiPrompt';
 import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -93,6 +93,16 @@ export default function Harvesting() {
 
   const detailPrompt = useMemo(() => {
     return buildHarvestDetailPrompt({
+      holdings,
+      computedTax,
+      selectedFY,
+      fyDaysLeft,
+      optimalResult,
+    });
+  }, [holdings, computedTax, selectedFY, fyDaysLeft, optimalResult]);
+
+  const visualPrompt = useMemo(() => {
+    return buildHarvestVisualPrompt({
       holdings,
       computedTax,
       selectedFY,
@@ -847,7 +857,8 @@ export default function Harvesting() {
       <CopyAiPromptModal
         open={showPromptModal}
         onClose={() => setShowPromptModal(false)}
-        prompt={detailPrompt}
+        detailedPrompt={detailPrompt}
+        visualPrompt={visualPrompt}
       />
     </div>
   );
