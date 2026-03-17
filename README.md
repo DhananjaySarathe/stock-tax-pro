@@ -1,4 +1,4 @@
-# StockTax Pro
+# StockTax Pro.
 
 > A comprehensive tax planning platform for Indian stock traders and investors
 
