@@ -28,7 +28,7 @@ function GlowDot({ pulse = false }: { pulse?: boolean }) {
 }
 
 // ── component ─────────────────────────────────────────────────────────────────
-export default function MobileLanding() {
+export default function MobileLanding({ onOpenIntro }: { onOpenIntro?: () => void }) {
   const navigate = useNavigate();
   const [tradeVolume, setTradeVolume] = useState(60);
   const [exitPrice, setExitPrice] = useState(45);
@@ -46,12 +46,21 @@ export default function MobileLanding() {
           <TrendingUp className="w-5 h-5 text-primary" />
           <span className="text-base font-bold tracking-tight text-foreground">StockTax Pro</span>
         </div>
-        <button
-          onClick={() => navigate('/upload')}
-          className="px-4 py-2 text-xs font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
-        >
-          Get Started
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenIntro}
+            className="px-3 py-2 text-[11px] font-bold transition-colors rounded-md border border-border text-foreground hover:bg-muted/30"
+          >
+            Tax Loss Harvesting
+          </button>
+          <button
+            onClick={() => navigate('/upload')}
+            className="px-4 py-2 text-xs font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
+          >
+            Get Started
+          </button>
+        </div>
       </nav>
 
       {/* ── HERO ────────────────────────────────────────────────────────────── */}
