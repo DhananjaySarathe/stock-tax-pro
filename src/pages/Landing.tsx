@@ -1,19 +1,39 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { TrendingUp, ArrowRight, Clock3 } from 'lucide-react';
+import { TrendingUp, ArrowRight, Clock3, GraduationCap } from 'lucide-react';
 import HeroSection from '@/components/landing/HeroSection';
+import WalkthroughSection from '@/components/landing/WalkthroughSection';
 import TaxBreakdownSection from '@/components/landing/TaxBreakdownSection';
 import DashboardIntelligenceSection from '@/components/landing/DashboardIntelligenceSection';
 import HarvestingSimulatorSection from '@/components/landing/HarvestingSimulatorSection';
 import AuditReportsSection from '@/components/landing/AuditReportsSection';
 import AlgorithmSection from '@/components/landing/AlgorithmSection';
+import LearningSection from '@/components/landing/LearningSection';
 import MobileLanding from '@/components/landing/MobileLanding';
+import TaxLossHarvestingIntroPopup from '@/components/landing/TaxLossHarvestingIntroPopup';
 import { useIsMobile } from '@/hooks/use-mobile';
 
 export default function Landing() {
   const navigate = useNavigate();
   const isMobile = useIsMobile();
   const [scrolled, setScrolled] = useState(false);
+  const [introOpen, setIntroOpen] = useState(false);
+
+  const INTRO_STORAGE_KEY = 'tlh-what-is-harvesting-video-shown:v1';
+  const INTRO_OPEN_DELAY_MS = 5000;
+
+  const markIntroShown = () => {
+    try {
+      localStorage.setItem(INTRO_STORAGE_KEY, '1');
+    } catch {
+      // noop
+    }
+  };
+
+  const openIntro = () => {
+    markIntroShown();
+    setIntroOpen(true);
+  };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 50);
@@ -21,10 +41,41 @@ export default function Landing() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  if (isMobile) return <MobileLanding />;
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const hasShown = () => {
+      try {
+        return !!localStorage.getItem(INTRO_STORAGE_KEY);
+      } catch {
+        return false;
+      }
+    };
+
+    if (hasShown()) return;
+
+    const timerId = window.setTimeout(() => {
+      if (hasShown()) return;
+      markIntroShown();
+      setIntroOpen(true);
+    }, INTRO_OPEN_DELAY_MS);
+
+    return () => window.clearTimeout(timerId);
+  }, []);
+
+  if (isMobile) {
+    return (
+      <>
+        <TaxLossHarvestingIntroPopup open={introOpen} onOpenChange={setIntroOpen} />
+        <MobileLanding onOpenIntro={openIntro} />
+      </>
+    );
+  }
 
   return (
-    <div className="min-h-screen bg-background grid-bg">
+    <>
+      <TaxLossHarvestingIntroPopup open={introOpen} onOpenChange={setIntroOpen} />
+      <div className="min-h-screen bg-background grid-bg">
       {/* Navbar */}
       <nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'bg-background/90 backdrop-blur-xl border-b border-border' : 'bg-background/50 backdrop-blur-md'}`}>
         <div className="max-w-[1200px] mx-auto px-6 h-16 flex items-center justify-between">
@@ -39,6 +90,21 @@ export default function Landing() {
           </div>
           <div className="flex items-center gap-3">
             {/* <button className="hidden px-4 py-2 text-sm transition-colors text-muted-foreground hover:text-foreground sm:block">Sign In</button> */}
+            <button
+              type="button"
+              onClick={() => navigate('/learning')}
+              className="px-4 py-2 text-sm font-semibold transition-colors rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15 inline-flex items-center gap-2"
+            >
+              <GraduationCap className="w-4 h-4" />
+              Learn (10 lessons)
+            </button>
+            <button
+              type="button"
+              onClick={openIntro}
+              className="px-4 py-2 text-sm font-semibold transition-colors rounded-lg border border-border text-foreground hover:bg-muted/30"
+            >
+              Tax Loss Harvesting
+            </button>
             <button onClick={() => navigate('/upload')} className="px-5 py-2 text-sm font-semibold transition-opacity rounded-lg bg-primary text-primary-foreground hover:opacity-90 glow-teal">
               Get Started Free
             </button>
@@ -48,6 +114,9 @@ export default function Landing() {
 
       {/* 1. Hero & Calculation Demo */}
       <HeroSection />
+
+      {/* Walkthrough video */}
+      <WalkthroughSection />
 
       {/* 2. Tax Breakdown Dashboard */}
       <div id="breakdown">
@@ -69,6 +138,9 @@ export default function Landing() {
       <div id="architecture">
         <AlgorithmSection />
       </div>
+
+      {/* Learning */}
+      <LearningSection />
 
       {/* Urgency Banner */}
       <section className="px-6 py-5 bg-warning-amber/5 border-y border-warning-amber/10">
@@ -120,6 +192,7 @@ export default function Landing() {
           </div>
         </div>
       </footer>
-    </div>
+      </div>
+    </>
   );
 }

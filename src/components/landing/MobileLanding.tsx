@@ -17,6 +17,8 @@ import {
   Clock3,
   CheckCircle2,
 } from 'lucide-react';
+import WalkthroughSection from '@/components/landing/WalkthroughSection';
+import LearningSection from '@/components/landing/LearningSection';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function GlowDot({ pulse = false }: { pulse?: boolean }) {
@@ -28,7 +30,7 @@ function GlowDot({ pulse = false }: { pulse?: boolean }) {
 }
 
 // ── component ─────────────────────────────────────────────────────────────────
-export default function MobileLanding() {
+export default function MobileLanding({ onOpenIntro }: { onOpenIntro?: () => void }) {
   const navigate = useNavigate();
   const [tradeVolume, setTradeVolume] = useState(60);
   const [exitPrice, setExitPrice] = useState(45);
@@ -46,12 +48,28 @@ export default function MobileLanding() {
           <TrendingUp className="w-5 h-5 text-primary" />
           <span className="text-base font-bold tracking-tight text-foreground">StockTax Pro</span>
         </div>
-        <button
-          onClick={() => navigate('/upload')}
-          className="px-4 py-2 text-xs font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
-        >
-          Get Started
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={onOpenIntro}
+            className="px-3 py-2 text-[11px] font-bold transition-colors rounded-md border border-border text-foreground hover:bg-muted/30"
+          >
+            Tax Loss Harvesting
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/learning')}
+            className="px-3 py-2 text-[11px] font-bold transition-colors rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15"
+          >
+            Learn
+          </button>
+          <button
+            onClick={() => navigate('/upload')}
+            className="px-4 py-2 text-xs font-bold transition-all rounded-md bg-primary text-primary-foreground glow-teal hover:brightness-110"
+          >
+            Get Started
+          </button>
+        </div>
       </nav>
 
       {/* ── HERO ────────────────────────────────────────────────────────────── */}
@@ -104,6 +122,9 @@ export default function MobileLanding() {
           </div>
         </div>
       </section>
+
+      {/* ── WALKTHROUGH VIDEO ─────────────────────────────────────────────── */}
+      <WalkthroughSection />
 
       {/* ── DASHBOARD INTELLIGENCE ──────────────────────────────────────────── */}
       <section className="px-5 py-12">
@@ -274,6 +295,9 @@ export default function MobileLanding() {
           </div>
         </div>
       </section>
+
+      {/* ── LEARNING GUIDE ───────────────────────────────────────────────── */}
+      <LearningSection className="px-5 py-12" />
 
       {/* ── HARVESTING OPPORTUNITIES ─────────────────────────────────────────── */}
       <section className="px-5 py-12">
