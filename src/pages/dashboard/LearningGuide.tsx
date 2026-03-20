@@ -11,6 +11,7 @@ import {
   BookOpen, ArrowRight, Search, X, Trophy, Lightbulb,
   Clock, ExternalLink,
 } from 'lucide-react';
+import LessonVideo from '@/components/learning/LessonVideo';
 
 // ─── localStorage helpers ─────────────────────────────────────────────────────
 const PROGRESS_KEY = 'tlh-learning-progress';
@@ -46,7 +47,7 @@ function H({ t, q }: { t: string; q: string }) {
     <>
       {parts.map((p, i) =>
         p.toLowerCase() === q.toLowerCase()
-          ? <mark key={i} className="bg-yellow-400/40 text-yellow-100 rounded-sm px-0.5">{p}</mark>
+          ? <mark key={i} className="bg-primary/15 text-foreground rounded-sm px-0.5">{p}</mark>
           : <span key={i}>{p}</span>
       )}
     </>
@@ -57,10 +58,10 @@ function H({ t, q }: { t: string; q: string }) {
 type KTVariant = 'green' | 'amber' | 'red' | 'blue';
 function KT({ v, children }: { v: KTVariant; children: React.ReactNode }) {
   const styles: Record<KTVariant, string> = {
-    green: 'border-l-emerald-500 bg-emerald-500/10 border-emerald-500/20',
-    amber: 'border-l-amber-500  bg-amber-500/10  border-amber-500/20',
-    red:   'border-l-red-500    bg-red-500/10    border-red-500/20',
-    blue:  'border-l-blue-500   bg-blue-500/10   border-blue-500/20',
+    green: 'border-l-emerald-500 bg-card/40 border-border',
+    amber: 'border-l-amber-500  bg-card/40 border-border',
+    red:   'border-l-red-500    bg-card/40 border-border',
+    blue:  'border-l-blue-500   bg-card/40 border-border',
   };
   const icons: Record<KTVariant, React.ReactNode> = {
     green: <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />,
@@ -1203,6 +1204,7 @@ export default function LearningGuide() {
           >
             {filtered.map(ch => {
               const isRead = readIds.has(ch.id);
+              const isOpen = openItems.includes(ch.id);
               return (
                 <AccordionItem
                   key={ch.id}
@@ -1238,7 +1240,10 @@ export default function LearningGuide() {
                   </AccordionTrigger>
 
                   <AccordionContent className="px-5 pb-5 pt-1 border-t border-border/40">
-                    {ch.content}
+                    <div className="space-y-4">
+                      {isOpen && <LessonVideo lessonNumber={Number(ch.n)} title={ch.title} />}
+                      {ch.content}
+                    </div>
                   </AccordionContent>
                 </AccordionItem>
               );

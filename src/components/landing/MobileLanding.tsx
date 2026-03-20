@@ -17,6 +17,7 @@ import {
   Clock3,
   CheckCircle2,
 } from 'lucide-react';
+import WalkthroughSection from '@/components/landing/WalkthroughSection';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function GlowDot({ pulse = false }: { pulse?: boolean }) {
@@ -113,6 +114,9 @@ export default function MobileLanding({ onOpenIntro }: { onOpenIntro?: () => voi
           </div>
         </div>
       </section>
+
+      {/* ── WALKTHROUGH VIDEO ─────────────────────────────────────────────── */}
+      <WalkthroughSection />
 
       {/* ── DASHBOARD INTELLIGENCE ──────────────────────────────────────────── */}
       <section className="px-5 py-12">

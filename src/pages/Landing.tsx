@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { TrendingUp, ArrowRight, Clock3 } from 'lucide-react';
 import HeroSection from '@/components/landing/HeroSection';
+import WalkthroughSection from '@/components/landing/WalkthroughSection';
 import TaxBreakdownSection from '@/components/landing/TaxBreakdownSection';
 import DashboardIntelligenceSection from '@/components/landing/DashboardIntelligenceSection';
 import HarvestingSimulatorSection from '@/components/landing/HarvestingSimulatorSection';
@@ -104,6 +105,9 @@ export default function Landing() {
 
       {/* 1. Hero & Calculation Demo */}
       <HeroSection />
+
+      {/* Walkthrough video */}
+      <WalkthroughSection />
 
       {/* 2. Tax Breakdown Dashboard */}
       <div id="breakdown">
