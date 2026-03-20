@@ -18,6 +18,7 @@ import {
   CheckCircle2,
 } from 'lucide-react';
 import WalkthroughSection from '@/components/landing/WalkthroughSection';
+import LearningSection from '@/components/landing/LearningSection';
 
 // ── helpers ──────────────────────────────────────────────────────────────────
 function GlowDot({ pulse = false }: { pulse?: boolean }) {
@@ -54,6 +55,13 @@ export default function MobileLanding({ onOpenIntro }: { onOpenIntro?: () => voi
             className="px-3 py-2 text-[11px] font-bold transition-colors rounded-md border border-border text-foreground hover:bg-muted/30"
           >
             Tax Loss Harvesting
+          </button>
+          <button
+            type="button"
+            onClick={() => navigate('/learning')}
+            className="px-3 py-2 text-[11px] font-bold transition-colors rounded-md border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15"
+          >
+            Learn
           </button>
           <button
             onClick={() => navigate('/upload')}
@@ -287,6 +295,9 @@ export default function MobileLanding({ onOpenIntro }: { onOpenIntro?: () => voi
           </div>
         </div>
       </section>
+
+      {/* ── LEARNING GUIDE ───────────────────────────────────────────────── */}
+      <LearningSection className="px-5 py-12" />
 
       {/* ── HARVESTING OPPORTUNITIES ─────────────────────────────────────────── */}
       <section className="px-5 py-12">

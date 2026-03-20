@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { TrendingUp, ArrowRight, Clock3 } from 'lucide-react';
+import { TrendingUp, ArrowRight, Clock3, GraduationCap } from 'lucide-react';
 import HeroSection from '@/components/landing/HeroSection';
 import WalkthroughSection from '@/components/landing/WalkthroughSection';
 import TaxBreakdownSection from '@/components/landing/TaxBreakdownSection';
@@ -8,6 +8,7 @@ import DashboardIntelligenceSection from '@/components/landing/DashboardIntellig
 import HarvestingSimulatorSection from '@/components/landing/HarvestingSimulatorSection';
 import AuditReportsSection from '@/components/landing/AuditReportsSection';
 import AlgorithmSection from '@/components/landing/AlgorithmSection';
+import LearningSection from '@/components/landing/LearningSection';
 import MobileLanding from '@/components/landing/MobileLanding';
 import TaxLossHarvestingIntroPopup from '@/components/landing/TaxLossHarvestingIntroPopup';
 import { useIsMobile } from '@/hooks/use-mobile';
@@ -91,6 +92,14 @@ export default function Landing() {
             {/* <button className="hidden px-4 py-2 text-sm transition-colors text-muted-foreground hover:text-foreground sm:block">Sign In</button> */}
             <button
               type="button"
+              onClick={() => navigate('/learning')}
+              className="px-4 py-2 text-sm font-semibold transition-colors rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/15 inline-flex items-center gap-2"
+            >
+              <GraduationCap className="w-4 h-4" />
+              Learn (10 lessons)
+            </button>
+            <button
+              type="button"
               onClick={openIntro}
               className="px-4 py-2 text-sm font-semibold transition-colors rounded-lg border border-border text-foreground hover:bg-muted/30"
             >
@@ -129,6 +138,9 @@ export default function Landing() {
       <div id="architecture">
         <AlgorithmSection />
       </div>
+
+      {/* Learning */}
+      <LearningSection />
 
       {/* Urgency Banner */}
       <section className="px-6 py-5 bg-warning-amber/5 border-y border-warning-amber/10">

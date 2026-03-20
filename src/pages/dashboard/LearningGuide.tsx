@@ -1013,6 +1013,8 @@ const CHAPTERS: Chapter[] = [
   },
 ];
 
+export const LEARNING_CHAPTERS = CHAPTERS;
+
 // ─── Quick Reference panel ────────────────────────────────────────────────────
 function QuickReferencePanel() {
   const navigate = useNavigate();

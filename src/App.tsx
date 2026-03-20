@@ -4,6 +4,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Landing from "./pages/Landing";
+import LearningCourse from "./pages/LearningCourse";
 import UploadPage from "./pages/Upload";
 import DashboardLayout from "./pages/DashboardLayout";
 import Overview from "./pages/dashboard/Overview";
@@ -33,6 +34,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Navigate to="/landing" replace />} />
           <Route path="/landing" element={<Landing />} />
+          <Route path="/learning" element={<LearningCourse />} />
           <Route path="/upload" element={<UploadPage />} />
           <Route path="/dashboard" element={<DashboardLayout />}>
             <Route index element={<Navigate to="overview" replace />} />
